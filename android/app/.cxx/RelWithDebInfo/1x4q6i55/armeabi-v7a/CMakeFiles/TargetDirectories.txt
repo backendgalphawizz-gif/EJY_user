@@ -1,0 +1,2 @@
+C:/AnjaliCollection/Ejy/EJY-shubam35/EJY-shubam35/android/app/.cxx/RelWithDebInfo/1x4q6i55/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/AnjaliCollection/Ejy/EJY-shubam35/EJY-shubam35/android/app/.cxx/RelWithDebInfo/1x4q6i55/armeabi-v7a/CMakeFiles/rebuild_cache.dir

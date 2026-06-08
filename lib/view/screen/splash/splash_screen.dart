@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/screen/auth/auth_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/screen/dashboard/dashboard_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/screen/maintenance/maintenance_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/screen/onboarding/onboarding_screen.dart';
+import 'package:provider/provider.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({Key? key}) : super(key: key);
+
+  @override
+  SplashScreenState createState() => SplashScreenState();
+}
+
+class SplashScreenState extends State<SplashScreen> {
+  final GlobalKey<ScaffoldMessengerState> _globalKey = GlobalKey();
+  late StreamSubscription<ConnectivityResult> _onConnectivityChanged;
+  bool _routeInProgress = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    bool firstTime = true;
+    _onConnectivityChanged =
+        Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
+      if (!firstTime) {
+        final isNotConnected = result != ConnectivityResult.wifi &&
+            result != ConnectivityResult.mobile;
+        if (!isNotConnected) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        }
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          backgroundColor: isNotConnected ? Colors.red : Colors.green,
+          duration: Duration(seconds: isNotConnected ? 6000 : 3),
+          content: Text(
+            isNotConnected
+                ? getTranslated('no_connection', context)!
+                : getTranslated('connected', context)!,
+            textAlign: TextAlign.center,
+          ),
+        ));
+        if (!isNotConnected) {
+          _route();
+        }
+      }
+      firstTime = false;
+    });
+
+    _route();
+  }
+
+  @override
+  void dispose() {
+    _onConnectivityChanged.cancel();
+    super.dispose();
+  }
+
+  void _route() {
+    if (_routeInProgress) return;
+    _routeInProgress = true;
+
+    Provider.of<SplashProvider>(context, listen: false)
+        .initConfig(context)
+        .then((bool isSuccess) {
+      if (!mounted) return;
+      if (!isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not load app settings. Opening app anyway — please try again shortly.',
+            ),
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+      _openNextScreen();
+    }).catchError((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Startup error. Please check your connection and retry.'),
+          duration: Duration(seconds: 4),
+        ),
+      );
+      _openNextScreen();
+    }).whenComplete(() {
+      _routeInProgress = false;
+    });
+  }
+
+  void _openNextScreen() {
+    Provider.of<SplashProvider>(context, listen: false).initSharedPrefData();
+    Timer(const Duration(milliseconds: 1800), () {
+      if (!mounted) return;
+      if (false) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => const MaintenanceScreen(),
+          ),
+        );
+      } else {
+        if (Provider.of<AuthProvider>(context, listen: false).isLoggedIn()) {
+          Provider.of<AuthProvider>(context, listen: false)
+              .updateToken(context);
+          Provider.of<ProfileProvider>(context, listen: false)
+              .getUserInfo(context);
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const DashBoardScreen()),
+          );
+        } else {
+          if (Provider.of<SplashProvider>(context, listen: false)
+              .showIntro()!) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => OnBoardingScreen(
+                  indicatorColor: ColorResources.grey,
+                  selectedIndicatorColor: Theme.of(context).primaryColor,
+                ),
+              ),
+            );
+          } else {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (_) => const AuthScreen()),
+            );
+          }
+        }
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).primaryColor;
+
+    return Scaffold(
+      key: _globalKey,
+      body: Provider.of<SplashProvider>(context).hasConnection
+          ? Container(
+              width: double.infinity,
+              height: double.infinity,
+              color: primary,
+              child: Center(
+                child: Image.asset(
+                  Images.ejyHeader,
+                  height: 120,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Image.asset(
+                    Images.logoWithNameWhite,
+                    height: 120,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            )
+          : const NoInternetOrDataScreen(
+              isNoInternet: true,
+              child: SplashScreen(),
+            ),
+    );
+  }
+}

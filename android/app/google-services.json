@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "734432402341",
+    "project_id": "ejy-app",
+    "storage_bucket": "ejy-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734432402341:android:230aef175d97cb4031e64c",
+        "android_client_info": {
+          "package_name": "com.ejyuser"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMABUamSZMGDjS-hoDrCKI1kzDaNHP4Vw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
