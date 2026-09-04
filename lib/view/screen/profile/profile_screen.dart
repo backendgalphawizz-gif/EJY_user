@@ -23,6 +23,7 @@ import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_pas
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/more/widget/sign_out_confirmation_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 // import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
@@ -131,7 +132,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final pickedFile = await picker.pickImage(
+    final pickedFile = await ImagePickHelper.pickImage(
         source: source, imageQuality: 50, maxHeight: 500, maxWidth: 500);
     if (pickedFile != null) {
       setState(() {
@@ -690,8 +691,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                                   //   MaterialPageRoute(
                                   //     builder: (context) => PlacePicker(
                                   //       apiKey: Platform.isAndroid
-                                  //           ? "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM"
-                                  //           : "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM",
+                                  //           ? "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ"
+                                  //           : "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ",
                                   //       onPlacePicked: (result) {
                                   //         _addressController.text =
                                   //             result.formattedAddress ?? '';

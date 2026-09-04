@@ -8,6 +8,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -621,7 +622,7 @@ class _KYCScreenState extends State<KYCScreen> {
   final picker = ImagePicker();
 
   Future getImageGallery() async {
-    final pickedFile = await picker.pickImage(
+    final pickedFile = await ImagePickHelper.pickImage(
         source: ImageSource.gallery,
         imageQuality: 70,
         maxWidth: 300,

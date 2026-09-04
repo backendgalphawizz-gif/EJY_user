@@ -376,8 +376,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
       if (firstName.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text(AuthValidationMessages.firstNameRequired),
+          content: Text(AuthValidationMessages.firstNameRequired),
           backgroundColor: Colors.red,
         ));
       } else if (lastName.isEmpty) {
@@ -422,8 +421,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
 
       else if (confirmPassword.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-              AuthValidationMessages.confirmPasswordRequired),
+          content: Text(AuthValidationMessages.confirmPasswordRequired),
           backgroundColor: Colors.red,
         ));
       } else if (password != confirmPassword) {
@@ -583,787 +581,789 @@ class SignUpWidgetState extends State<SignUpWidget> {
             children: [
               if (!_phoneVerified) _buildRegisterOtpSection(context),
               if (_phoneVerified) ...[
-              // for first and last name
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault),
-                child: Row(
-                  children: [
-                    Expanded(
-                        child: CustomTextField(
-                      hintText: getTranslated('FIRST_NAME', context),
-                      textInputType: TextInputType.name,
-                      focusNode: _fNameFocus,
-                      nextNode: _lNameFocus,
-                      isPhoneNumber: false,
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
-                      capitalization: TextCapitalization.words,
-                      controller: _firstNameController,
-                    )),
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-                    Expanded(
-                        child: CustomTextField(
-                      hintText: getTranslated('LAST_NAME', context),
-                      focusNode: _lNameFocus,
-                      nextNode: _emailFocus,
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
-                      capitalization: TextCapitalization.words,
-                      controller: _lastNameController,
-                    )),
-                  ],
-                ),
-              ),
-
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: CustomTextField(
-                  hintText: getTranslated('ENTER_YOUR_EMAIL', context),
-                  prefixIcon: const Icon(Icons.email_outlined),
-                  focusNode: _emailFocus,
-                  nextNode: _phoneFocus,
-                  textInputType: TextInputType.emailAddress,
-                  controller: _emailController,
-                ),
-              ),
-
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: Row(children: [
-                  IgnorePointer(
-                    child: CodePickerWidget(
-                      onChanged: (CountryCode countryCode) {
-                        _countryDialCode = countryCode.dialCode;
-                      },
-                      initialSelection: _countryDialCode,
-                      favorite: [_countryDialCode!],
-                      showDropDownButton: true,
-                      padding: EdgeInsets.zero,
-                      showFlagMain: true,
-                      textStyle: TextStyle(
-                          color:
-                              Theme.of(context).textTheme.displayLarge!.color),
-                    ),
+                // for first and last name
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault),
+                  child: Row(
+                    children: [
+                      Expanded(
+                          child: CustomTextField(
+                        hintText: getTranslated('FIRST_NAME', context),
+                        textInputType: TextInputType.name,
+                        focusNode: _fNameFocus,
+                        nextNode: _lNameFocus,
+                        isPhoneNumber: false,
+                        prefixIcon: const Icon(Icons.person_outline_rounded),
+                        capitalization: TextCapitalization.words,
+                        controller: _firstNameController,
+                      )),
+                      const SizedBox(width: Dimensions.paddingSizeDefault),
+                      Expanded(
+                          child: CustomTextField(
+                        hintText: getTranslated('LAST_NAME', context),
+                        focusNode: _lNameFocus,
+                        nextNode: _emailFocus,
+                        prefixIcon: const Icon(Icons.person_outline_rounded),
+                        capitalization: TextCapitalization.words,
+                        controller: _lastNameController,
+                      )),
+                    ],
                   ),
-                  Expanded(
-                      child: CustomTextField(
-                    hintText: getTranslated('ENTER_MOBILE_NUMBER', context),
-                    prefixIcon: const Icon(Icons.phone),
-                    controller: _phoneController,
-                    focusNode: _phoneFocus,
-                    nextNode: _referalFocus,
-                    isPhoneNumber: true,
-                    isReadOnly: true,
-                    textInputAction: TextInputAction.next,
-                    textInputType: TextInputType.phone,
-                  )),
-                ]),
-              ),
-              // Row(
-              //   children: [
-              //     Expanded(
-              //       child: Container(
-              //         margin: const EdgeInsets.only(
-              //             left: Dimensions.marginSizeDefault,
-              //             right: Dimensions.marginSizeDefault,
-              //             top: Dimensions.marginSizeSmall),
-              //         child: CustomTextField(
-              //           hintText: getTranslated('ENTER_YOUR_REFERAl', context),
-              //           prefixIcon: const Icon(Icons.discount),
-              //           focusNode: _referalFocus,
-              //           isPhoneNumber: true,
-              //           nextNode: _zipNode,
-              //           textInputType: TextInputType.phone,
-              //           controller: _referalcodeController,
-              //         ),
-              //       ),
-              //     ),
-              //     InkWell(
-              //         onTap: () {
-              //           getRerferData();
-              //         },
-              //         child: Icon(Icons.search)),
-              //     SizedBox(
-              //       width: 10,
-              //     )
-              //   ],
-              // ),
-              //
-              // Container(
-              //   margin: const EdgeInsets.only(
-              //       left: Dimensions.marginSizeDefault,
-              //       right: Dimensions.marginSizeDefault,
-              //       top: Dimensions.marginSizeSmall),
-              //   child: CustomTextField(
-              //     hintText: 'Refer Name',
-              //     isReadOnly: true,
-              //     prefixIcon: const Icon(Icons.person),
-              //     // focusNode: _emailFocus,
-              //     // nextNode: _phoneFocus,
-              //     textInputType: TextInputType.emailAddress,
-              //     controller: _referNameController,
-              //   ),
-              // ),
+                ),
 
-              // Padding(
-              //   padding: const EdgeInsets.only(left: 20),
-              //   child: Row(
-              //     mainAxisAlignment: MainAxisAlignment.start,
-              //     children: [
-              //       _referModel == null
-              //           ? SizedBox()
-              //           : Text(_referModel?.data.name ?? ''),
-              //     ],
-              //   ),
-              // ),
-
-              // const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
-              // Text(
-              //   getTranslated('zip', context)!,
-              //   style: robotoRegular.copyWith(color: ColorResources.getHint(context)),
-              // ),
-              // const SizedBox(height: Dimensions.paddingSizeSmall),
-              Consumer<LocationProvider>(
-                  builder: (context, locationProvider, child) {
-                return Container(
+                Container(
                   margin: const EdgeInsets.only(
                       left: Dimensions.marginSizeDefault,
                       right: Dimensions.marginSizeDefault,
                       top: Dimensions.marginSizeSmall),
-                  decoration: BoxDecoration(
-                    border: null,
-                    color: Theme.of(context).highlightColor,
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: [
-                      BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 3,
-                          offset:
-                              const Offset(0, 1)) // changes position of shadow
-                    ],
+                  child: CustomTextField(
+                    hintText: getTranslated('ENTER_YOUR_EMAIL', context),
+                    prefixIcon: const Icon(Icons.email_outlined),
+                    focusNode: _emailFocus,
+                    nextNode: _phoneFocus,
+                    textInputType: TextInputType.emailAddress,
+                    controller: _emailController,
                   ),
-                  child: Column(
-                    children: [
-                      InkWell(
-                        child: Container(
-                          margin: const EdgeInsets.only(
-                              left: Dimensions.marginSizeDefault,
-                              right: Dimensions.marginSizeDefault,
-                              top: Dimensions.marginSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                size: 20,
-                              ),
-                              SizedBox(
-                                width: 15,
-                              ),
-                              Expanded(
-                                  child: Text(
-                                _addressController.text == ''
-                                    ? 'Address'
-                                    : _addressController.text,
-                                style: TextStyle(fontSize: 16),
-                              )),
-                            ],
-                          ),
-                          width: MediaQuery.sizeOf(context).width,
-                          height: 50,
-                          // CustomTextField(
-                          //   hintText:'Address',
-                          //   isReadOnly: true,
-                          //   prefixIcon: const Icon(Icons.location_on_outlined),
-                          //   // focusNode: _emailFocus,
-                          //   // nextNode: _phoneFocus,
-                          //   textInputType: TextInputType.text,
-                          //   controller: _addressController,
-                          // ),
-                        ),
-                        onTap: () {
-                          MapLocationHelper.openPicker(
-                            context,
-                            lat: lat,
-                            lng: long,
-                            existingAddress: _addressController.text,
-                            autoFillIfEmpty: true,
-                            onPicked: _applyPickedLocation,
-                          );
-                          // Navigator.push(
-                          //   context,
-                          //   MaterialPageRoute(
-                          //     builder: (context) => PlacePicker(
-                          //       selectInitialPosition: true,
-                          //       apiKey: Platform.isAndroid
-                          //           ? "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM"
-                          //           : "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM",
-                          //       onPlacePicked: (result) {
-                          //         print(
-                          //             'Full Address: ${result.formattedAddress}');
-                          //
-                          //         // Extract components from address
-                          //         for (var component
-                          //             in result.addressComponents!) {
-                          //           if (component.types.contains(
-                          //               'administrative_area_level_1')) {
-                          //             state = component.longName; // State
-                          //             _stateController.text =
-                          //                 component.longName; // State
-                          //           } else if (component.types
-                          //               .contains('locality')) {
-                          //             city = component.longName; // City
-                          //             _cityController.text =
-                          //                 component.longName; // City
-                          //           } else if (component.types
-                          //                   .contains('sublocality_level_1') ||
-                          //               component.types
-                          //                   .contains('neighborhood')) {
-                          //             area = component.longName; // Area
-                          //             _areaController.text =
-                          //                 component.longName; // Area
-                          //           } else if (component.types
-                          //               .contains('postal_code')) {
-                          //             pincode = component.longName; // Pincode
-                          //             _zipCodeController.text =
-                          //                 component.longName; // Pincode
-                          //           }
-                          //         }
-                          //
-                          //         print('State: $state');
-                          //         print('City: $city');
-                          //         print('Area: $area');
-                          //         print('Pincode: $pincode');
-                          //
-                          //         setState(() {
-                          //           _addressController.text =
-                          //               result.formattedAddress.toString();
-                          //           lat = result.geometry!.location.lat;
-                          //           _latController.text = result
-                          //               .geometry!.location.lat
-                          //               .toString();
-                          //           _longController.text = result
-                          //               .geometry!.location.lng
-                          //               .toString();
-                          //         });
-                          //         Navigator.of(context).pop();
-                          //       },
-                          //       initialPosition:
-                          //           const LatLng(22.719568, 75.857727),
-                          //       useCurrentLocation: true,
-                          //     ),
-                          //   ),
-                          // );
+                ),
+
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault,
+                      top: Dimensions.marginSizeSmall),
+                  child: Row(children: [
+                    IgnorePointer(
+                      child: CodePickerWidget(
+                        onChanged: (CountryCode countryCode) {
+                          _countryDialCode = countryCode.dialCode;
                         },
+                        initialSelection: _countryDialCode,
+                        favorite: [_countryDialCode!],
+                        showDropDownButton: true,
+                        padding: EdgeInsets.zero,
+                        showFlagMain: true,
+                        textStyle: TextStyle(
+                            color: Theme.of(context)
+                                .textTheme
+                                .displayLarge!
+                                .color),
                       ),
-                      //
-                      // InkWell(
-                      //
-                      //   child: CustomTextField(
-                      //     hintText: 'Address',
-                      //     textInputAction: TextInputAction.next,
-                      //     focusNode: _zipNode,
-                      //     nextNode: _passwordFocus,
-                      //     controller: _addressController,
-                      //   ),
-                      //   onTap: () {
-                      //     Navigator.push(
-                      //       context,
-                      //       MaterialPageRoute(
-                      //         builder: (context) => PlacePicker(
-                      //           apiKey: Platform.isAndroid
-                      //               ? "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM"
-                      //               : "AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM",
-                      //           onPlacePicked: (result) {
-                      //             print('Full Address: ${result.formattedAddress}');
-                      //
-                      //             // Extract components from address
-                      //             for (var component in result.addressComponents!) {
-                      //               if (component.types.contains('administrative_area_level_1')) {
-                      //                 state = component.longName; // State
-                      //                 _stateController.text = component.longName; // State
-                      //               } else if (component.types.contains('locality')) {
-                      //                 city = component.longName; // City
-                      //                 _cityController.text = component.longName; // City
-                      //               } else if (component.types.contains('sublocality_level_1') ||
-                      //                   component.types.contains('neighborhood')) {
-                      //                 area = component.longName; // Area
-                      //                 _areaController.text = component.longName; // Area
-                      //               } else if (component.types.contains('postal_code')) {
-                      //                 pincode = component.longName; // Pincode
-                      //                 _zipCodeController.text = component.longName; // Pincode
-                      //               }
-                      //             }
-                      //
-                      //             print('State: $state');
-                      //             print('City: $city');
-                      //             print('Area: $area');
-                      //             print('Pincode: $pincode');
-                      //
-                      //             setState(() {
-                      //               _addressController.text = result.formattedAddress.toString();
-                      //               lat = result.geometry!.location.lat;
-                      //               _latController.text = result.geometry!.location.lat.toString();
-                      //               _longController.text = result.geometry!.location.lng.toString();
-                      //             });
-                      //             Navigator.of(context).pop();
-                      //           },
-                      //           initialPosition: const LatLng(22.719568, 75.857727),
-                      //           useCurrentLocation: true,
-                      //         ),
-                      //       ),
-                      //     );
-                      //   },
-                      // )
-                      // Provider.of<LocationProvider>(context, listen: false)
-                      //             .registerZipList
-                      //             .length ==
-                      //         0
-                      //     ? CustomTextField(
-                      //         hintText: getTranslated('zip', context),
-                      //         textInputAction: TextInputAction.next,
-                      //         focusNode: _zipNode,
-                      //         nextNode: _passwordFocus,
-                      //         controller: _zipCodeController,
-                      //       )
-                      //     : Row(
-                      //         children: [
-                      //           Expanded(
-                      //             child: DropdownButtonHideUnderline(
-                      //               child: DropdownButton2<RegisterZipModel>(
-                      //                 isExpanded: true,
-                      //                 hint: Text(
-                      //                   'Select Zip Code',
-                      //                   style: TextStyle(
-                      //                     fontSize: 14,
-                      //                     color: Theme.of(context).hintColor,
-                      //                   ),
-                      //                 ),
-                      //                 items: locationProvider.registerZipList
-                      //                     .map((item) => DropdownMenuItem(
-                      //                           value: item,
-                      //                           child: Text(
-                      //                             item.zipcode ?? '',
-                      //                             style: const TextStyle(
-                      //                               fontSize: 14,
-                      //                             ),
-                      //                           ),
-                      //                         ))
-                      //                     .toList(),
-                      //                 value: locationProvider.selectedZip,
-                      //                 onChanged: (value) {
-                      //                   setState(() async {
-                      //                     locationProvider.selectedZip = value;
-                      //                     _zipCodeController.text =
-                      //                         value?.zipcode ?? '';
-                      //
-                      //                     _zipCodeController.text =
-                      //                         value!.zipcode!;
-                      //
-                      //                     await Provider.of<LocationProvider>(
-                      //                             context,
-                      //                             listen: false)
-                      //                         .getDeliveryRestrictedCityByZip(
-                      //                             context, value.id!);
-                      //
-                      //                     if (Provider.of<LocationProvider>(
-                      //                                 context,
-                      //                                 listen: false)
-                      //                             .stateCityData !=
-                      //                         null) {
-                      //                       _stateController.text =
-                      //                           Provider.of<LocationProvider>(
-                      //                                   context,
-                      //                                   listen: false)
-                      //                               .stateCityData!
-                      //                               .data!
-                      //                               .state
-                      //                               .toString();
-                      //                       _cityController.text =
-                      //                           Provider.of<LocationProvider>(
-                      //                                   context,
-                      //                                   listen: false)
-                      //                               .stateCityData!
-                      //                               .data!
-                      //                               .city
-                      //                               .toString();
-                      //                     }
-                      //                   });
-                      //                 },
-                      //                 buttonStyleData: const ButtonStyleData(
-                      //                   padding: EdgeInsets.symmetric(
-                      //                       horizontal: 16),
-                      //                   height: 40,
-                      //                   width: 200,
-                      //                 ),
-                      //                 dropdownStyleData:
-                      //                     const DropdownStyleData(
-                      //                   maxHeight: 200,
-                      //                 ),
-                      //                 menuItemStyleData:
-                      //                     const MenuItemStyleData(
-                      //                   height: 40,
-                      //                 ),
-                      //                 dropdownSearchData: DropdownSearchData(
-                      //                   searchController: searchController,
-                      //                   searchInnerWidgetHeight: 50,
-                      //                   // searchInnerWidget: Container(
-                      //                   //   height: 55,
-                      //                   //   padding: const EdgeInsets.only(
-                      //                   //     top: 8,
-                      //                   //     bottom: 4,
-                      //                   //     right: 8,
-                      //                   //     left: 8,
-                      //                   //   ),
-                      //                   //   child: Container(
-                      //                   //     height: 50,
-                      //                   //     child: Expanded(
-                      //                   //       child: TextFormField(
-                      //                   //         keyboardType:
-                      //                   //             TextInputType.number,
-                      //                   //         expands: true,
-                      //                   //         maxLines: null,
-                      //                   //         maxLength: 6,
-                      //                   //         controller: searchController,
-                      //                   //         decoration: InputDecoration(
-                      //                   //           isDense: true,
-                      //                   //           contentPadding:
-                      //                   //               const EdgeInsets
-                      //                   //                   .symmetric(
-                      //                   //             horizontal: 10,
-                      //                   //             vertical: 8,
-                      //                   //           ),
-                      //                   //           hintText:
-                      //                   //               'Search for zipcode...',
-                      //                   //           hintStyle: const TextStyle(
-                      //                   //               fontSize: 12),
-                      //                   //           counterText: '',
-                      //                   //           counterStyle:
-                      //                   //               TextStyle(fontSize: 0),
-                      //                   //           border: OutlineInputBorder(
-                      //                   //             borderRadius:
-                      //                   //                 BorderRadius.circular(
-                      //                   //                     8),
-                      //                   //           ),
-                      //                   //         ),
-                      //                   //       ),
-                      //                   //     ),
-                      //                   //   ),
-                      //                   // ),
-                      //
-                      //                   searchInnerWidget: Container(
-                      //                     height: 55,
-                      //                     padding: const EdgeInsets.only(
-                      //                       top: 8,
-                      //                       bottom: 4,
-                      //                       right: 8,
-                      //                       left: 8,
-                      //                     ),
-                      //                     child: Column(
-                      //                       children: [
-                      //                         Expanded(
-                      //                           child: TextFormField(
-                      //                             keyboardType:
-                      //                                 TextInputType.number,
-                      //                             expands: true,
-                      //                             maxLines: null,
-                      //                             maxLength: 6,
-                      //                             controller: searchController,
-                      //                             decoration: InputDecoration(
-                      //                               isDense: true,
-                      //                               contentPadding:
-                      //                                   const EdgeInsets
-                      //                                       .symmetric(
-                      //                                 horizontal: 10,
-                      //                                 vertical: 8,
-                      //                               ),
-                      //                               hintText:
-                      //                                   'Search for zipcode...',
-                      //                               hintStyle: const TextStyle(
-                      //                                   fontSize: 12),
-                      //                               counterText: '',
-                      //                               counterStyle:
-                      //                                   TextStyle(fontSize: 0),
-                      //                               border: OutlineInputBorder(
-                      //                                 borderRadius:
-                      //                                     BorderRadius.circular(
-                      //                                         8),
-                      //                               ),
-                      //                             ),
-                      //                           ),
-                      //                         ),
-                      //                       ],
-                      //                     ),
-                      //                   ),
-                      //
-                      //                   searchMatchFn: (item, searchValue) {
-                      //                     return item.value!.zipcode
-                      //                         .toString()
-                      //                         .contains(searchValue);
-                      //                   },
-                      //                 ),
-                      //                 //This to clear the search value when you close the menu
-                      //                 onMenuStateChange: (isOpen) {
-                      //                   if (!isOpen) {
-                      //                     searchController.clear();
-                      //                   }
-                      //                 },
-                      //               ),
-                      //             ),
-                      //           ),
-                      //         ],
-                      //       ),
-                      // Padding(
-                      //     padding: const EdgeInsets.only(right: 10),
-                      //     child: Container(
-                      //       height: 60,
-                      //       decoration: BoxDecoration(
-                      //         border: Border.all(
-                      //             color:
-                      //                 Color.fromARGB(255, 204, 204, 204)),
-                      //         borderRadius: BorderRadius.circular(8),
-                      //       ),
-                      //       child: DropdownButtonHideUnderline(
-                      //         child: DropdownButton2<RegisterZipModel>(
-                      //           isExpanded: true,
-                      //           hint: Text(
-                      //             'Select Zip Code',
-                      //             style: TextStyle(
-                      //               fontSize: 14,
-                      //               color: Theme.of(context).hintColor,
-                      //               fontWeight: FontWeight.bold,
-                      //             ),
-                      //           ),
-                      //           items: [
-                      //             DropdownMenuItem(
-                      //               enabled: false,
-                      //               child: Container(
-                      //                 padding: EdgeInsets.all(8.0),
-                      //                 child: TextField(
-                      //                   controller: searchController,
-                      //                   decoration: InputDecoration(
-                      //                     hintText: 'Search',
-                      //                     border: OutlineInputBorder(
-                      //                       borderRadius:
-                      //                           BorderRadius.circular(8.0),
-                      //                     ),
-                      //                   ),
-                      //                   onChanged: (value) {
-                      //                     // Filter the list based on the search query
-                      //                     setState(() {
-                      //                       locationProvider
-                      //                               .filteredZipList =
-                      //                           locationProvider
-                      //                               .registerZipList
-                      //                               .where((zip) {
-                      //                         return zip.zipcode!
-                      //                             .toLowerCase()
-                      //                             .contains(
-                      //                                 value.toLowerCase());
-                      //                       }).toList();
-                      //                     });
-                      //                   },
-                      //                 ),
-                      //               ),
-                      //             ),
-                      //             ...locationProvider.filteredZipList
-                      //                 .map((RegisterZipModel zip) {
-                      //               return DropdownMenuItem(
-                      //                 value: zip,
-                      //                 child: Text(
-                      //                   zip.zipcode!,
-                      //                   style:
-                      //                       const TextStyle(fontSize: 14),
-                      //                 ),
-                      //               );
-                      //             }).toList(),
-                      //           ],
-                      //           value: locationProvider.selectedZip,
-                      //           onChanged:
-                      //               (RegisterZipModel? newValue) async {
-                      //             setState(() {
-                      //               locationProvider.selectedZip = newValue;
-                      //             });
-                      //
-                      //             if (newValue != null) {
-                      //               _zipCodeController.text =
-                      //                   newValue.zipcode!;
-                      //
-                      //               await Provider.of<LocationProvider>(
-                      //                       context,
-                      //                       listen: false)
-                      //                   .getDeliveryRestrictedCityByZip(
-                      //                       context, newValue.id!);
-                      //
-                      //               if (Provider.of<LocationProvider>(
-                      //                           context,
-                      //                           listen: false)
-                      //                       .stateCityData !=
-                      //                   null) {
-                      //                 _stateController.text =
-                      //                     Provider.of<LocationProvider>(
-                      //                             context,
-                      //                             listen: false)
-                      //                         .stateCityData!
-                      //                         .data!
-                      //                         .state
-                      //                         .toString();
-                      //                 _cityController.text =
-                      //                     Provider.of<LocationProvider>(
-                      //                             context,
-                      //                             listen: false)
-                      //                         .stateCityData!
-                      //                         .data!
-                      //                         .city
-                      //                         .toString();
-                      //               }
-                      //             }
-                      //           },
-                      //           buttonStyleData: const ButtonStyleData(
-                      //             padding:
-                      //                 EdgeInsets.symmetric(horizontal: 16),
-                      //             height: 40,
-                      //             width: double.infinity,
-                      //           ),
-                      //           dropdownStyleData: const DropdownStyleData(
-                      //             maxHeight: 500,
-                      //           ),
-                      //           menuItemStyleData: const MenuItemStyleData(
-                      //             height: 40,
-                      //           ),
-                      //           onMenuStateChange: (isOpen) {
-                      //             if (!isOpen) {
-                      //               // searchController.clear();
-                      //               // setState(() {
-                      //               //   locationProvider.filteredZipList =
-                      //               //       locationProvider.registerZipList;
-                      //               // });
-                      //
-                      //               if (!isOpen) {
-                      //                 searchController.clear();
-                      //                 locationProvider.filterVendors(
-                      //                     searchController.text);
-                      //               }
-                      //             }
-                      //           },
-                      //         ),
-                      //       ),
-                      //     ),
-                      //   ),
+                    ),
+                    Expanded(
+                        child: CustomTextField(
+                      hintText: getTranslated('ENTER_MOBILE_NUMBER', context),
+                      prefixIcon: const Icon(Icons.phone),
+                      controller: _phoneController,
+                      focusNode: _phoneFocus,
+                      nextNode: _referalFocus,
+                      isPhoneNumber: true,
+                      isReadOnly: true,
+                      textInputAction: TextInputAction.next,
+                      textInputType: TextInputType.phone,
+                    )),
+                  ]),
+                ),
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: Container(
+                //         margin: const EdgeInsets.only(
+                //             left: Dimensions.marginSizeDefault,
+                //             right: Dimensions.marginSizeDefault,
+                //             top: Dimensions.marginSizeSmall),
+                //         child: CustomTextField(
+                //           hintText: getTranslated('ENTER_YOUR_REFERAl', context),
+                //           prefixIcon: const Icon(Icons.discount),
+                //           focusNode: _referalFocus,
+                //           isPhoneNumber: true,
+                //           nextNode: _zipNode,
+                //           textInputType: TextInputType.phone,
+                //           controller: _referalcodeController,
+                //         ),
+                //       ),
+                //     ),
+                //     InkWell(
+                //         onTap: () {
+                //           getRerferData();
+                //         },
+                //         child: Icon(Icons.search)),
+                //     SizedBox(
+                //       width: 10,
+                //     )
+                //   ],
+                // ),
+                //
+                // Container(
+                //   margin: const EdgeInsets.only(
+                //       left: Dimensions.marginSizeDefault,
+                //       right: Dimensions.marginSizeDefault,
+                //       top: Dimensions.marginSizeSmall),
+                //   child: CustomTextField(
+                //     hintText: 'Refer Name',
+                //     isReadOnly: true,
+                //     prefixIcon: const Icon(Icons.person),
+                //     // focusNode: _emailFocus,
+                //     // nextNode: _phoneFocus,
+                //     textInputType: TextInputType.emailAddress,
+                //     controller: _referNameController,
+                //   ),
+                // ),
 
-                      // Padding(
-                      //         padding:
-                      //             const EdgeInsets.symmetric(horizontal: 8.0),
-                      //         child: DropdownSearch<RegisterZipModel>(
-                      //           items: locationProvider.registerZipList,
-                      //           itemAsString: (RegisterZipModel u) =>
-                      //               u.zipcode!,
-                      //           onChanged: (value) async {
-                      //             _zipCodeController.text = value!.zipcode!;
-                      //
-                      //             await Provider.of<LocationProvider>(context,
-                      //                     listen: false)
-                      //                 .getDeliveryRestrictedCityByZip(
-                      //                     context, value.id!);
-                      //
-                      //             if (Provider.of<LocationProvider>(context,
-                      //                         listen: false)
-                      //                     .stateCityData !=
-                      //                 null) {
-                      //               _stateController.text =
-                      //                   Provider.of<LocationProvider>(context,
-                      //                           listen: false)
-                      //                       .stateCityData!
-                      //                       .data!
-                      //                       .state
-                      //                       .toString();
-                      //               _cityController.text =
-                      //                   Provider.of<LocationProvider>(context,
-                      //                           listen: false)
-                      //                       .stateCityData!
-                      //                       .data!
-                      //                       .city
-                      //                       .toString();
-                      //             }
-                      //           },
-                      //           dropdownDecoratorProps:
-                      //               const DropDownDecoratorProps(
-                      //             dropdownSearchDecoration: InputDecoration(
-                      //                 labelText: "zip",
-                      //                 border: InputBorder.none),
-                      //           ),
-                      //         ),
-                      //       ),
-                    ],
+                // Padding(
+                //   padding: const EdgeInsets.only(left: 20),
+                //   child: Row(
+                //     mainAxisAlignment: MainAxisAlignment.start,
+                //     children: [
+                //       _referModel == null
+                //           ? SizedBox()
+                //           : Text(_referModel?.data.name ?? ''),
+                //     ],
+                //   ),
+                // ),
+
+                // const SizedBox(height: Dimensions.paddingSizeDefaultAddress),
+                // Text(
+                //   getTranslated('zip', context)!,
+                //   style: robotoRegular.copyWith(color: ColorResources.getHint(context)),
+                // ),
+                // const SizedBox(height: Dimensions.paddingSizeSmall),
+                Consumer<LocationProvider>(
+                    builder: (context, locationProvider, child) {
+                  return Container(
+                    margin: const EdgeInsets.only(
+                        left: Dimensions.marginSizeDefault,
+                        right: Dimensions.marginSizeDefault,
+                        top: Dimensions.marginSizeSmall),
+                    decoration: BoxDecoration(
+                      border: null,
+                      color: Theme.of(context).highlightColor,
+                      borderRadius: BorderRadius.circular(6),
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 3,
+                            offset: const Offset(
+                                0, 1)) // changes position of shadow
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        InkWell(
+                          child: Container(
+                            margin: const EdgeInsets.only(
+                                left: Dimensions.marginSizeDefault,
+                                right: Dimensions.marginSizeDefault,
+                                top: Dimensions.marginSizeSmall),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  size: 20,
+                                ),
+                                SizedBox(
+                                  width: 15,
+                                ),
+                                Expanded(
+                                    child: Text(
+                                  _addressController.text == ''
+                                      ? 'Address'
+                                      : _addressController.text,
+                                  style: TextStyle(fontSize: 16),
+                                )),
+                              ],
+                            ),
+                            width: MediaQuery.sizeOf(context).width,
+                            height: 50,
+                            // CustomTextField(
+                            //   hintText:'Address',
+                            //   isReadOnly: true,
+                            //   prefixIcon: const Icon(Icons.location_on_outlined),
+                            //   // focusNode: _emailFocus,
+                            //   // nextNode: _phoneFocus,
+                            //   textInputType: TextInputType.text,
+                            //   controller: _addressController,
+                            // ),
+                          ),
+                          onTap: () {
+                            MapLocationHelper.openPicker(
+                              context,
+                              lat: lat,
+                              lng: long,
+                              existingAddress: _addressController.text,
+                              autoFillIfEmpty: true,
+                              onPicked: _applyPickedLocation,
+                            );
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //     builder: (context) => PlacePicker(
+                            //       selectInitialPosition: true,
+                            //       apiKey: Platform.isAndroid
+                            //           ? "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ"
+                            //           : "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ",
+                            //       onPlacePicked: (result) {
+                            //         print(
+                            //             'Full Address: ${result.formattedAddress}');
+                            //
+                            //         // Extract components from address
+                            //         for (var component
+                            //             in result.addressComponents!) {
+                            //           if (component.types.contains(
+                            //               'administrative_area_level_1')) {
+                            //             state = component.longName; // State
+                            //             _stateController.text =
+                            //                 component.longName; // State
+                            //           } else if (component.types
+                            //               .contains('locality')) {
+                            //             city = component.longName; // City
+                            //             _cityController.text =
+                            //                 component.longName; // City
+                            //           } else if (component.types
+                            //                   .contains('sublocality_level_1') ||
+                            //               component.types
+                            //                   .contains('neighborhood')) {
+                            //             area = component.longName; // Area
+                            //             _areaController.text =
+                            //                 component.longName; // Area
+                            //           } else if (component.types
+                            //               .contains('postal_code')) {
+                            //             pincode = component.longName; // Pincode
+                            //             _zipCodeController.text =
+                            //                 component.longName; // Pincode
+                            //           }
+                            //         }
+                            //
+                            //         print('State: $state');
+                            //         print('City: $city');
+                            //         print('Area: $area');
+                            //         print('Pincode: $pincode');
+                            //
+                            //         setState(() {
+                            //           _addressController.text =
+                            //               result.formattedAddress.toString();
+                            //           lat = result.geometry!.location.lat;
+                            //           _latController.text = result
+                            //               .geometry!.location.lat
+                            //               .toString();
+                            //           _longController.text = result
+                            //               .geometry!.location.lng
+                            //               .toString();
+                            //         });
+                            //         Navigator.of(context).pop();
+                            //       },
+                            //       initialPosition:
+                            //           const LatLng(22.719568, 75.857727),
+                            //       useCurrentLocation: true,
+                            //     ),
+                            //   ),
+                            // );
+                          },
+                        ),
+                        //
+                        // InkWell(
+                        //
+                        //   child: CustomTextField(
+                        //     hintText: 'Address',
+                        //     textInputAction: TextInputAction.next,
+                        //     focusNode: _zipNode,
+                        //     nextNode: _passwordFocus,
+                        //     controller: _addressController,
+                        //   ),
+                        //   onTap: () {
+                        //     Navigator.push(
+                        //       context,
+                        //       MaterialPageRoute(
+                        //         builder: (context) => PlacePicker(
+                        //           apiKey: Platform.isAndroid
+                        //               ? "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ"
+                        //               : "AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ",
+                        //           onPlacePicked: (result) {
+                        //             print('Full Address: ${result.formattedAddress}');
+                        //
+                        //             // Extract components from address
+                        //             for (var component in result.addressComponents!) {
+                        //               if (component.types.contains('administrative_area_level_1')) {
+                        //                 state = component.longName; // State
+                        //                 _stateController.text = component.longName; // State
+                        //               } else if (component.types.contains('locality')) {
+                        //                 city = component.longName; // City
+                        //                 _cityController.text = component.longName; // City
+                        //               } else if (component.types.contains('sublocality_level_1') ||
+                        //                   component.types.contains('neighborhood')) {
+                        //                 area = component.longName; // Area
+                        //                 _areaController.text = component.longName; // Area
+                        //               } else if (component.types.contains('postal_code')) {
+                        //                 pincode = component.longName; // Pincode
+                        //                 _zipCodeController.text = component.longName; // Pincode
+                        //               }
+                        //             }
+                        //
+                        //             print('State: $state');
+                        //             print('City: $city');
+                        //             print('Area: $area');
+                        //             print('Pincode: $pincode');
+                        //
+                        //             setState(() {
+                        //               _addressController.text = result.formattedAddress.toString();
+                        //               lat = result.geometry!.location.lat;
+                        //               _latController.text = result.geometry!.location.lat.toString();
+                        //               _longController.text = result.geometry!.location.lng.toString();
+                        //             });
+                        //             Navigator.of(context).pop();
+                        //           },
+                        //           initialPosition: const LatLng(22.719568, 75.857727),
+                        //           useCurrentLocation: true,
+                        //         ),
+                        //       ),
+                        //     );
+                        //   },
+                        // )
+                        // Provider.of<LocationProvider>(context, listen: false)
+                        //             .registerZipList
+                        //             .length ==
+                        //         0
+                        //     ? CustomTextField(
+                        //         hintText: getTranslated('zip', context),
+                        //         textInputAction: TextInputAction.next,
+                        //         focusNode: _zipNode,
+                        //         nextNode: _passwordFocus,
+                        //         controller: _zipCodeController,
+                        //       )
+                        //     : Row(
+                        //         children: [
+                        //           Expanded(
+                        //             child: DropdownButtonHideUnderline(
+                        //               child: DropdownButton2<RegisterZipModel>(
+                        //                 isExpanded: true,
+                        //                 hint: Text(
+                        //                   'Select Zip Code',
+                        //                   style: TextStyle(
+                        //                     fontSize: 14,
+                        //                     color: Theme.of(context).hintColor,
+                        //                   ),
+                        //                 ),
+                        //                 items: locationProvider.registerZipList
+                        //                     .map((item) => DropdownMenuItem(
+                        //                           value: item,
+                        //                           child: Text(
+                        //                             item.zipcode ?? '',
+                        //                             style: const TextStyle(
+                        //                               fontSize: 14,
+                        //                             ),
+                        //                           ),
+                        //                         ))
+                        //                     .toList(),
+                        //                 value: locationProvider.selectedZip,
+                        //                 onChanged: (value) {
+                        //                   setState(() async {
+                        //                     locationProvider.selectedZip = value;
+                        //                     _zipCodeController.text =
+                        //                         value?.zipcode ?? '';
+                        //
+                        //                     _zipCodeController.text =
+                        //                         value!.zipcode!;
+                        //
+                        //                     await Provider.of<LocationProvider>(
+                        //                             context,
+                        //                             listen: false)
+                        //                         .getDeliveryRestrictedCityByZip(
+                        //                             context, value.id!);
+                        //
+                        //                     if (Provider.of<LocationProvider>(
+                        //                                 context,
+                        //                                 listen: false)
+                        //                             .stateCityData !=
+                        //                         null) {
+                        //                       _stateController.text =
+                        //                           Provider.of<LocationProvider>(
+                        //                                   context,
+                        //                                   listen: false)
+                        //                               .stateCityData!
+                        //                               .data!
+                        //                               .state
+                        //                               .toString();
+                        //                       _cityController.text =
+                        //                           Provider.of<LocationProvider>(
+                        //                                   context,
+                        //                                   listen: false)
+                        //                               .stateCityData!
+                        //                               .data!
+                        //                               .city
+                        //                               .toString();
+                        //                     }
+                        //                   });
+                        //                 },
+                        //                 buttonStyleData: const ButtonStyleData(
+                        //                   padding: EdgeInsets.symmetric(
+                        //                       horizontal: 16),
+                        //                   height: 40,
+                        //                   width: 200,
+                        //                 ),
+                        //                 dropdownStyleData:
+                        //                     const DropdownStyleData(
+                        //                   maxHeight: 200,
+                        //                 ),
+                        //                 menuItemStyleData:
+                        //                     const MenuItemStyleData(
+                        //                   height: 40,
+                        //                 ),
+                        //                 dropdownSearchData: DropdownSearchData(
+                        //                   searchController: searchController,
+                        //                   searchInnerWidgetHeight: 50,
+                        //                   // searchInnerWidget: Container(
+                        //                   //   height: 55,
+                        //                   //   padding: const EdgeInsets.only(
+                        //                   //     top: 8,
+                        //                   //     bottom: 4,
+                        //                   //     right: 8,
+                        //                   //     left: 8,
+                        //                   //   ),
+                        //                   //   child: Container(
+                        //                   //     height: 50,
+                        //                   //     child: Expanded(
+                        //                   //       child: TextFormField(
+                        //                   //         keyboardType:
+                        //                   //             TextInputType.number,
+                        //                   //         expands: true,
+                        //                   //         maxLines: null,
+                        //                   //         maxLength: 6,
+                        //                   //         controller: searchController,
+                        //                   //         decoration: InputDecoration(
+                        //                   //           isDense: true,
+                        //                   //           contentPadding:
+                        //                   //               const EdgeInsets
+                        //                   //                   .symmetric(
+                        //                   //             horizontal: 10,
+                        //                   //             vertical: 8,
+                        //                   //           ),
+                        //                   //           hintText:
+                        //                   //               'Search for zipcode...',
+                        //                   //           hintStyle: const TextStyle(
+                        //                   //               fontSize: 12),
+                        //                   //           counterText: '',
+                        //                   //           counterStyle:
+                        //                   //               TextStyle(fontSize: 0),
+                        //                   //           border: OutlineInputBorder(
+                        //                   //             borderRadius:
+                        //                   //                 BorderRadius.circular(
+                        //                   //                     8),
+                        //                   //           ),
+                        //                   //         ),
+                        //                   //       ),
+                        //                   //     ),
+                        //                   //   ),
+                        //                   // ),
+                        //
+                        //                   searchInnerWidget: Container(
+                        //                     height: 55,
+                        //                     padding: const EdgeInsets.only(
+                        //                       top: 8,
+                        //                       bottom: 4,
+                        //                       right: 8,
+                        //                       left: 8,
+                        //                     ),
+                        //                     child: Column(
+                        //                       children: [
+                        //                         Expanded(
+                        //                           child: TextFormField(
+                        //                             keyboardType:
+                        //                                 TextInputType.number,
+                        //                             expands: true,
+                        //                             maxLines: null,
+                        //                             maxLength: 6,
+                        //                             controller: searchController,
+                        //                             decoration: InputDecoration(
+                        //                               isDense: true,
+                        //                               contentPadding:
+                        //                                   const EdgeInsets
+                        //                                       .symmetric(
+                        //                                 horizontal: 10,
+                        //                                 vertical: 8,
+                        //                               ),
+                        //                               hintText:
+                        //                                   'Search for zipcode...',
+                        //                               hintStyle: const TextStyle(
+                        //                                   fontSize: 12),
+                        //                               counterText: '',
+                        //                               counterStyle:
+                        //                                   TextStyle(fontSize: 0),
+                        //                               border: OutlineInputBorder(
+                        //                                 borderRadius:
+                        //                                     BorderRadius.circular(
+                        //                                         8),
+                        //                               ),
+                        //                             ),
+                        //                           ),
+                        //                         ),
+                        //                       ],
+                        //                     ),
+                        //                   ),
+                        //
+                        //                   searchMatchFn: (item, searchValue) {
+                        //                     return item.value!.zipcode
+                        //                         .toString()
+                        //                         .contains(searchValue);
+                        //                   },
+                        //                 ),
+                        //                 //This to clear the search value when you close the menu
+                        //                 onMenuStateChange: (isOpen) {
+                        //                   if (!isOpen) {
+                        //                     searchController.clear();
+                        //                   }
+                        //                 },
+                        //               ),
+                        //             ),
+                        //           ),
+                        //         ],
+                        //       ),
+                        // Padding(
+                        //     padding: const EdgeInsets.only(right: 10),
+                        //     child: Container(
+                        //       height: 60,
+                        //       decoration: BoxDecoration(
+                        //         border: Border.all(
+                        //             color:
+                        //                 Color.fromARGB(255, 204, 204, 204)),
+                        //         borderRadius: BorderRadius.circular(8),
+                        //       ),
+                        //       child: DropdownButtonHideUnderline(
+                        //         child: DropdownButton2<RegisterZipModel>(
+                        //           isExpanded: true,
+                        //           hint: Text(
+                        //             'Select Zip Code',
+                        //             style: TextStyle(
+                        //               fontSize: 14,
+                        //               color: Theme.of(context).hintColor,
+                        //               fontWeight: FontWeight.bold,
+                        //             ),
+                        //           ),
+                        //           items: [
+                        //             DropdownMenuItem(
+                        //               enabled: false,
+                        //               child: Container(
+                        //                 padding: EdgeInsets.all(8.0),
+                        //                 child: TextField(
+                        //                   controller: searchController,
+                        //                   decoration: InputDecoration(
+                        //                     hintText: 'Search',
+                        //                     border: OutlineInputBorder(
+                        //                       borderRadius:
+                        //                           BorderRadius.circular(8.0),
+                        //                     ),
+                        //                   ),
+                        //                   onChanged: (value) {
+                        //                     // Filter the list based on the search query
+                        //                     setState(() {
+                        //                       locationProvider
+                        //                               .filteredZipList =
+                        //                           locationProvider
+                        //                               .registerZipList
+                        //                               .where((zip) {
+                        //                         return zip.zipcode!
+                        //                             .toLowerCase()
+                        //                             .contains(
+                        //                                 value.toLowerCase());
+                        //                       }).toList();
+                        //                     });
+                        //                   },
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //             ...locationProvider.filteredZipList
+                        //                 .map((RegisterZipModel zip) {
+                        //               return DropdownMenuItem(
+                        //                 value: zip,
+                        //                 child: Text(
+                        //                   zip.zipcode!,
+                        //                   style:
+                        //                       const TextStyle(fontSize: 14),
+                        //                 ),
+                        //               );
+                        //             }).toList(),
+                        //           ],
+                        //           value: locationProvider.selectedZip,
+                        //           onChanged:
+                        //               (RegisterZipModel? newValue) async {
+                        //             setState(() {
+                        //               locationProvider.selectedZip = newValue;
+                        //             });
+                        //
+                        //             if (newValue != null) {
+                        //               _zipCodeController.text =
+                        //                   newValue.zipcode!;
+                        //
+                        //               await Provider.of<LocationProvider>(
+                        //                       context,
+                        //                       listen: false)
+                        //                   .getDeliveryRestrictedCityByZip(
+                        //                       context, newValue.id!);
+                        //
+                        //               if (Provider.of<LocationProvider>(
+                        //                           context,
+                        //                           listen: false)
+                        //                       .stateCityData !=
+                        //                   null) {
+                        //                 _stateController.text =
+                        //                     Provider.of<LocationProvider>(
+                        //                             context,
+                        //                             listen: false)
+                        //                         .stateCityData!
+                        //                         .data!
+                        //                         .state
+                        //                         .toString();
+                        //                 _cityController.text =
+                        //                     Provider.of<LocationProvider>(
+                        //                             context,
+                        //                             listen: false)
+                        //                         .stateCityData!
+                        //                         .data!
+                        //                         .city
+                        //                         .toString();
+                        //               }
+                        //             }
+                        //           },
+                        //           buttonStyleData: const ButtonStyleData(
+                        //             padding:
+                        //                 EdgeInsets.symmetric(horizontal: 16),
+                        //             height: 40,
+                        //             width: double.infinity,
+                        //           ),
+                        //           dropdownStyleData: const DropdownStyleData(
+                        //             maxHeight: 500,
+                        //           ),
+                        //           menuItemStyleData: const MenuItemStyleData(
+                        //             height: 40,
+                        //           ),
+                        //           onMenuStateChange: (isOpen) {
+                        //             if (!isOpen) {
+                        //               // searchController.clear();
+                        //               // setState(() {
+                        //               //   locationProvider.filteredZipList =
+                        //               //       locationProvider.registerZipList;
+                        //               // });
+                        //
+                        //               if (!isOpen) {
+                        //                 searchController.clear();
+                        //                 locationProvider.filterVendors(
+                        //                     searchController.text);
+                        //               }
+                        //             }
+                        //           },
+                        //         ),
+                        //       ),
+                        //     ),
+                        //   ),
+
+                        // Padding(
+                        //         padding:
+                        //             const EdgeInsets.symmetric(horizontal: 8.0),
+                        //         child: DropdownSearch<RegisterZipModel>(
+                        //           items: locationProvider.registerZipList,
+                        //           itemAsString: (RegisterZipModel u) =>
+                        //               u.zipcode!,
+                        //           onChanged: (value) async {
+                        //             _zipCodeController.text = value!.zipcode!;
+                        //
+                        //             await Provider.of<LocationProvider>(context,
+                        //                     listen: false)
+                        //                 .getDeliveryRestrictedCityByZip(
+                        //                     context, value.id!);
+                        //
+                        //             if (Provider.of<LocationProvider>(context,
+                        //                         listen: false)
+                        //                     .stateCityData !=
+                        //                 null) {
+                        //               _stateController.text =
+                        //                   Provider.of<LocationProvider>(context,
+                        //                           listen: false)
+                        //                       .stateCityData!
+                        //                       .data!
+                        //                       .state
+                        //                       .toString();
+                        //               _cityController.text =
+                        //                   Provider.of<LocationProvider>(context,
+                        //                           listen: false)
+                        //                       .stateCityData!
+                        //                       .data!
+                        //                       .city
+                        //                       .toString();
+                        //             }
+                        //           },
+                        //           dropdownDecoratorProps:
+                        //               const DropDownDecoratorProps(
+                        //             dropdownSearchDecoration: InputDecoration(
+                        //                 labelText: "zip",
+                        //                 border: InputBorder.none),
+                        //           ),
+                        //         ),
+                        //       ),
+                      ],
+                    ),
+                  );
+                }),
+
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault,
+                      top: Dimensions.marginSizeSmall),
+                  child: CustomTextField(
+                    hintText: getTranslated('ENTER_YOUR_STATE', context),
+                    isReadOnly: true,
+                    prefixIcon: const Icon(Icons.map_outlined),
+                    textInputType: TextInputType.text,
+                    controller: _stateController,
                   ),
-                );
-              }),
-
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: CustomTextField(
-                  hintText: getTranslated('ENTER_YOUR_STATE', context),
-                  isReadOnly: true,
-                  prefixIcon: const Icon(Icons.map_outlined),
-                  textInputType: TextInputType.text,
-                  controller: _stateController,
                 ),
-              ),
 
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: CustomTextField(
-                  isReadOnly: true,
-                  hintText: getTranslated('ENTER_YOUR_CITY', context),
-                  prefixIcon: const Icon(Icons.location_city_outlined),
-                  textInputType: TextInputType.text,
-                  controller: _cityController,
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault,
+                      top: Dimensions.marginSizeSmall),
+                  child: CustomTextField(
+                    isReadOnly: true,
+                    hintText: getTranslated('ENTER_YOUR_CITY', context),
+                    prefixIcon: const Icon(Icons.location_city_outlined),
+                    textInputType: TextInputType.text,
+                    controller: _cityController,
+                  ),
                 ),
-              ),
 
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: CustomPasswordTextField(
-                  hintTxt: getTranslated('PASSWORD', context),
-                  prefixIcon: const Icon(Icons.lock_open_outlined),
-                  controller: _passwordController,
-                  focusNode: _passwordFocus,
-                  nextNode: _confirmPasswordFocus,
-                  textInputAction: TextInputAction.next,
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault,
+                      top: Dimensions.marginSizeSmall),
+                  child: CustomPasswordTextField(
+                    hintTxt: getTranslated('PASSWORD', context),
+                    prefixIcon: const Icon(Icons.lock_open_outlined),
+                    controller: _passwordController,
+                    focusNode: _passwordFocus,
+                    nextNode: _confirmPasswordFocus,
+                    textInputAction: TextInputAction.next,
+                  ),
                 ),
-              ),
 
-              Container(
-                margin: const EdgeInsets.only(
-                    left: Dimensions.marginSizeDefault,
-                    right: Dimensions.marginSizeDefault,
-                    top: Dimensions.marginSizeSmall),
-                child: CustomPasswordTextField(
-                  hintTxt: getTranslated('RE_ENTER_PASSWORD', context),
-                  prefixIcon: const Icon(Icons.lock_open_outlined),
-                  controller: _confirmPasswordController,
-                  focusNode: _confirmPasswordFocus,
-                  textInputAction: TextInputAction.done,
+                Container(
+                  margin: const EdgeInsets.only(
+                      left: Dimensions.marginSizeDefault,
+                      right: Dimensions.marginSizeDefault,
+                      top: Dimensions.marginSizeSmall),
+                  child: CustomPasswordTextField(
+                    hintTxt: getTranslated('RE_ENTER_PASSWORD', context),
+                    prefixIcon: const Icon(Icons.lock_open_outlined),
+                    controller: _confirmPasswordController,
+                    focusNode: _confirmPasswordFocus,
+                    textInputAction: TextInputAction.done,
+                  ),
                 ),
-              ),
               ],
             ],
           ),

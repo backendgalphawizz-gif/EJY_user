@@ -43,6 +43,8 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>GMSApiKey</key>
+	<string>AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app need camera access for taking photo for user profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

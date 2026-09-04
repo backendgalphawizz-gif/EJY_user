@@ -10,6 +10,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -293,7 +294,7 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
   }
 
   Future<void> _pickImage(int index) async {
-    final picked = await ImagePicker().pickImage(
+    final picked = await ImagePickHelper.pickImage(
       source: ImageSource.gallery,
       maxWidth: 800,
       maxHeight: 800,

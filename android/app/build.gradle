@@ -41,7 +41,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace "com.ejyuser"
-    compileSdkVersion 35
+    compileSdk 36
     ndkVersion "28.2.13676358"
     aaptOptions {
         cruncherEnabled = false
@@ -60,7 +60,7 @@ android {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "com.ejyuser"
         minSdkVersion 23
-        targetSdkVersion 35
+        targetSdk 36
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
@@ -101,8 +101,9 @@ flutter {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    implementation "com.google.firebase:firebase-messaging:21.0.1"
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+    implementation platform("com.google.firebase:firebase-bom:33.16.0")
+    implementation "com.google.firebase:firebase-messaging"
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
 
 

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -38,8 +39,7 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
   final _amountController = TextEditingController();
 
   Future<void> _pickImage() async {
-    final ImagePicker _picker = ImagePicker();
-    final XFile? image = await _picker.pickImage(
+    final XFile? image = await ImagePickHelper.pickImage(
         source: ImageSource.gallery,
         maxHeight: 400,
         maxWidth: 400,

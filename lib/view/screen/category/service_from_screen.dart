@@ -14,6 +14,7 @@ import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.
 import 'package:flutter_sixvalley_ecommerce/view/screen/checkout/widget/wallet_payment.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/payment/payment_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 // import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/coupon_provider.dart';
 import 'package:flutter/material.dart';
@@ -191,6 +192,29 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _openAddressMapPicker() async {
+    FocusScope.of(context).unfocus();
+    await MapLocationHelper.openPicker(
+      context,
+      lat: lat,
+      lng: long,
+      existingAddress: addressController.text,
+      autoFillIfEmpty: false,
+      onPicked: (picked) {
+        setState(() {
+          state = picked.state;
+          city = picked.city;
+          area = picked.area;
+          pincode = picked.pincode;
+          addressController.text = picked.formattedAddress;
+          lat = picked.lat;
+          long = picked.lng;
+        });
+        _addressFieldKey.currentState?.didChange(picked.formattedAddress);
+      },
+    );
+  }
+
   @override
   void dispose() {
     _closeCouponDropdown();
@@ -313,13 +337,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   Future<void> _selectImages() async {
     try {
-      final List<XFile>? selectedImages = await _picker.pickMultiImage(
+      final List<XFile> selectedImages = await ImagePickHelper.pickMultiImage(
           maxWidth: 400, maxHeight: 400, imageQuality: 100);
-      if (selectedImages != null) {
-        setState(() {
-          _images.addAll(selectedImages);
-        });
-      }
+      setState(() {
+        _images.addAll(selectedImages);
+      });
     } catch (e) {
       print('Error picking images: $e');
     }
@@ -338,6 +360,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
   TextEditingController emailController = TextEditingController();
   TextEditingController addressController = TextEditingController();
   final _formKey = GlobalKey<FormState>(); // Form key for validation
+  final _addressFieldKey = GlobalKey<FormFieldState<String>>();
 
   @override
   Widget build(BuildContext context) {
@@ -526,49 +549,66 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   ),
                   const SizedBox(height: 15),
 
-                  // Address Field
-                  TextFormField(
-                    onTap: () {
-                      MapLocationHelper.openPicker(
-                        context,
-                        lat: lat,
-                        lng: long,
-                        existingAddress: addressController.text,
-                        autoFillIfEmpty: true,
-                        onPicked: (picked) {
-                          setState(() {
-                            state = picked.state;
-                            city = picked.city;
-                            area = picked.area;
-                            pincode = picked.pincode;
-                            addressController.text = picked.formattedAddress;
-                            lat = picked.lat;
-                            long = picked.lng;
-                          });
-                        },
-                      );
-                    },
-                    controller: addressController,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
+                  // Address Field (tap opens map picker)
+                  FormField<String>(
+                    key: _addressFieldKey,
+                    initialValue: addressController.text,
+                    validator: (_) {
+                      if (addressController.text.trim().isEmpty) {
                         return 'Please enter your address';
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.location_on_outlined,
-                        size: 25,
-                      ),
-                      isDense: true,
-                      hintText: 'Address',
-                      border: OutlineInputBorder(
+                    builder: (field) {
+                      final addressText = addressController.text.trim();
+                      return InkWell(
+                        onTap: _openAddressMapPicker,
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
-                    ),
+                        child: InputDecorator(
+                          isEmpty: addressText.isEmpty,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor:
+                                ColorResources.lightSkyBlue.withOpacity(.3),
+                            prefixIcon: const Icon(
+                              Icons.location_on_outlined,
+                              size: 25,
+                            ),
+                            isDense: true,
+                            hintText: 'Address',
+                            errorText: field.errorText,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide:
+                                  const BorderSide(color: Colors.black),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide:
+                                  const BorderSide(color: Colors.black),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide:
+                                  const BorderSide(color: Colors.black),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: Colors.red),
+                            ),
+                          ),
+                          child: Text(
+                            addressText,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 15),

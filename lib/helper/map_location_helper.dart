@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart' as platform_geocoding;
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_webapi/geocoding.dart';
 import 'package:map_location_picker/map_location_picker.dart';
+
+import 'platform_geocoding_config.dart';
 
 /// Parsed address from Google geocoding / map picker.
 class PickedLocation {
@@ -29,9 +32,10 @@ class MapLocationHelper {
   MapLocationHelper._();
 
   static const String googleMapsApiKey =
-      'AIzaSyBWG0ZCi63QT7H6rDeP7FUTxP12GHhwrZM';
+      'AIzaSyDOKnbHXplvh0mDZ9yEIq-W9zp-VkoXmqQ';
 
   static const LatLng _fallbackPosition = LatLng(22.7196, 75.8577);
+  static bool _pickerOpen = false;
 
   static bool hasValidCoords(double? lat, double? lng) {
     if (lat == null || lng == null) return false;
@@ -54,8 +58,7 @@ class MapLocationHelper {
 
       if (types.contains('administrative_area_level_1')) {
         state = name;
-      } else if (types.contains('locality') ||
-          types.contains('postal_town')) {
+      } else if (types.contains('locality') || types.contains('postal_town')) {
         city = name;
       } else if (types.contains('administrative_area_level_2')) {
         adminLevel2 = name;
@@ -110,13 +113,44 @@ class MapLocationHelper {
     }
   }
 
-  /// Saved coords first; otherwise device GPS; otherwise Indore fallback.
+  static Future<LatLng?> geocodeAddress(String address) async {
+    try {
+      final geocoding = GoogleMapsGeocoding(apiKey: googleMapsApiKey);
+      final response =
+          await geocoding.searchByAddress(address, region: 'in');
+      if (!response.isDenied &&
+          !response.isInvalid &&
+          response.results.isNotEmpty) {
+        final location = response.results.first.geometry?.location;
+        if (location != null) {
+          return LatLng(location.lat, location.lng);
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final locations = await platform_geocoding.locationFromAddress(address);
+      if (locations.isNotEmpty) {
+        return LatLng(locations.first.latitude, locations.first.longitude);
+      }
+    } catch (_) {}
+
+    return null;
+  }
+
+  /// Saved coords first; otherwise geocode saved address; then GPS; then fallback.
   static Future<LatLng> resolveInitialPosition({
     double? lat,
     double? lng,
+    String? existingAddress,
   }) async {
     if (hasValidCoords(lat, lng)) {
       return LatLng(lat!, lng!);
+    }
+    final address = existingAddress?.trim();
+    if (address != null && address.isNotEmpty) {
+      final fromAddress = await geocodeAddress(address);
+      if (fromAddress != null) return fromAddress;
     }
     return await getCurrentLatLng() ?? _fallbackPosition;
   }
@@ -129,15 +163,28 @@ class MapLocationHelper {
       final geocoding = GoogleMapsGeocoding(apiKey: googleMapsApiKey);
       final response = await geocoding.searchByLocation(
         Location(lat: coords.latitude, lng: coords.longitude),
+        language: 'en',
       );
-      if (response.results.isEmpty) return null;
-      return fromGeocodingResult(response.results.first);
+      if (!response.isDenied &&
+          !response.isInvalid &&
+          response.results.isNotEmpty) {
+        return fromGeocodingResult(response.results.first);
+      }
+    } catch (_) {}
+
+    try {
+      final result = await PlatformGeoCodingConfig.reverseGeocodePosition(
+        coords,
+        googleMapsApiKey,
+      );
+      if (result == null) return null;
+      return fromGeocodingResult(result);
     } catch (_) {
       return null;
     }
   }
 
-  /// Opens map at current/saved location with address loaded immediately.
+  /// Opens map at saved coords / saved address / GPS / fallback.
   static Future<void> openPicker(
     BuildContext context, {
     double? lat,
@@ -146,56 +193,65 @@ class MapLocationHelper {
     String? existingAddress,
     required void Function(PickedLocation picked) onPicked,
   }) async {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    if (_pickerOpen || !context.mounted) return;
+    _pickerOpen = true;
 
-    PickedLocation? prefilled;
-    if (autoFillIfEmpty && (existingAddress == null || existingAddress.isEmpty)) {
-      prefilled = await fetchCurrentAddress();
-    }
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
 
-    final initial = await resolveInitialPosition(
-      lat: prefilled?.lat ?? lat,
-      lng: prefilled?.lng ?? lng,
-    );
+      LatLng? initialLatLng;
+      if (autoFillIfEmpty &&
+          (existingAddress == null || existingAddress.trim().isEmpty)) {
+        final prefilled = await fetchCurrentAddress();
+        initialLatLng = prefilled != null
+            ? LatLng(prefilled.lat, prefilled.lng)
+            : null;
+      }
 
-    if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-    if (!context.mounted) return;
+      final initial = initialLatLng ??
+          await resolveInitialPosition(
+            lat: lat,
+            lng: lng,
+            existingAddress: existingAddress,
+          );
 
-    if (prefilled != null) {
-      onPicked(prefilled);
-    }
+      if (context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+      if (!context.mounted) return;
 
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (pickerContext) => MapLocationPicker(
-          config: MapLocationPickerConfig(
-            apiKey: googleMapsApiKey,
-            initialPosition: initial,
-            initialZoom: 16,
-            myLocationButtonEnabled: true,
-            myLocationEnabled: true,
-            hasLocationPermission: true,
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (pickerContext) => MapLocationPicker(
+            geoCodingConfig:
+                PlatformGeoCodingConfig(apiKey: googleMapsApiKey),
+            config: MapLocationPickerConfig(
+              apiKey: googleMapsApiKey,
+              initialPosition: initial,
+              initialZoom: 16,
+              myLocationButtonEnabled: false,
+              myLocationEnabled: false,
+              hasLocationPermission: false,
+              locationButton: const SizedBox.shrink(),
+              onNext: (result) {
+                if (result != null) {
+                  onPicked(fromGeocodingResult(result));
+                  Navigator.of(pickerContext).pop();
+                }
+              },
             ),
-            onNext: (result) {
-              if (result != null) {
-                onPicked(fromGeocodingResult(result));
-                Navigator.of(pickerContext).pop();
-              }
-            },
           ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _pickerOpen = false;
+    }
   }
 }

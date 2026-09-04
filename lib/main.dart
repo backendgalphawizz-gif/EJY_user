@@ -42,6 +42,7 @@ import 'package:flutter_sixvalley_ecommerce/theme/light_theme.dart';
 import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/dio/dio_client.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_config.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/app_system_ui.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/splash/splash_screen.dart';
@@ -62,6 +63,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
+  // Gallery without READ_MEDIA_* — Android system Photo Picker.
+  ImagePickHelper.configureAndroidPhotoPicker();
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
   await FlutterDownloader.initialize(debug: true, ignoreSsl: true);

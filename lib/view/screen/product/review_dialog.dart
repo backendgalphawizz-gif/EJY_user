@@ -11,6 +11,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -108,8 +109,8 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
                     child: InkWell(
                       onTap: () async {
                         if(index == 0 || _files[index-1].path.isNotEmpty) {
-                          ImagePicker imagePicker = ImagePicker();
-                          XFile? pickedFile = await imagePicker.pickImage(source: ImageSource.gallery,
+                          XFile? pickedFile = await ImagePickHelper.pickImage(
+                              source: ImageSource.gallery,
                               maxWidth: 500, maxHeight: 500, imageQuality: 50);
                           if(pickedFile != null) {
                             _files[index] = File(pickedFile.path);

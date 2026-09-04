@@ -10,6 +10,7 @@ import 'package:flutter_sixvalley_ecommerce/data/model/response/refund_result_mo
 import 'package:flutter_sixvalley_ecommerce/data/model/response/shipping_method_model.dart';
 import 'package:flutter_sixvalley_ecommerce/data/repository/order_repo.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_checker.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'dart:async';
@@ -264,8 +265,8 @@ class OrderProvider with ChangeNotifier {
       _imageFile = null;
       _refundImage = [];
     } else {
-      _imageFile = await ImagePicker()
-          .pickImage(source: ImageSource.gallery, imageQuality: 20);
+      _imageFile = await ImagePickHelper.pickImage(
+          source: ImageSource.gallery, imageQuality: 20);
       if (_imageFile != null) {
         _refundImage.add(_imageFile);
       }

@@ -10,6 +10,16 @@ int? _parseInt(dynamic value) {
   return int.tryParse(text);
 }
 
+double? _parseDouble(dynamic value) {
+  if (value == null) return null;
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
+  if (value is num) return value.toDouble();
+  final text = value.toString().trim();
+  if (text.isEmpty) return null;
+  return double.tryParse(text);
+}
+
 String? _parseString(dynamic value) {
   if (value == null) return null;
   return value.toString();
@@ -169,7 +179,7 @@ class ServiceHistoryData {
   String? complaint;
   String? bookingDatetime;
   String? alternateDatetime;
-  int? paidAmount;
+  double? paidAmount;
   int? isPaid;
   String? googleAddress;
   String? latitude;
@@ -224,11 +234,11 @@ class ServiceHistoryData {
         complaint: json["complaint"],
         bookingDatetime: json["booking_datetime"] ?? "",
         alternateDatetime: json["alternate_datetime"] ?? "",
-        paidAmount: json["paid_amount"],
+        paidAmount: _parseDouble(json["paid_amount"]),
         isPaid: json["is_paid"],
         googleAddress: json["google_address"],
-        latitude: json["latitude"],
-        longitude: json["longitude"],
+        latitude: json["latitude"]?.toString(),
+        longitude: json["longitude"]?.toString(),
         status: json["status"],
         statusUpdateBy: json["status_update_by"],
         createdAt: DateTime.tryParse(json["created_at"] ?? ""),
