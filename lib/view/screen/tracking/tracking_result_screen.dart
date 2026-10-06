@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_loader.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/dashboard/dashboard_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/tracking/painter/line_dashed_painter.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +31,7 @@ class TrackingResultScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(title: getTranslated('DELIVERY_STATUS', context)),
@@ -48,9 +50,9 @@ class TrackingResultScreen extends StatelessWidget {
                               Container(
                                 margin: const EdgeInsets.all(
                                     Dimensions.marginSizeDefault),
-                                decoration: BoxDecoration(
-                                    color: Theme.of(context).highlightColor,
-                                    borderRadius: BorderRadius.circular(5)),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: Dimensions.paddingSizeSmall),
+                                decoration: appCardDecoration(context),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -90,7 +92,7 @@ class TrackingResultScreen extends StatelessWidget {
                                       height: 1,
                                       margin: const EdgeInsets.all(
                                           Dimensions.paddingSizeSmall),
-                                      color: ColorResources.getPrimary(context),
+                                      color: AppColors.outline(context),
                                     ),
                                     const SizedBox(
                                         height: Dimensions.paddingSizeSmall),
@@ -162,24 +164,28 @@ class TrackingResultScreen extends StatelessWidget {
                             ],
                           )
                         : status == AppConstants.failed
-                            ? const Center(child: Text('Failed'))
+                            ? const AppEmptyView(
+                                icon: Icons.error_outline_rounded,
+                                title: 'Failed')
                             : status == AppConstants.returned
-                                ? const Center(child: Text('Returned'))
-                                : const Center(child: Text('Cancelled'))
-                    : Center(
-                        child: CustomLoader(
-                            color: Theme.of(context).primaryColor));
+                                ? const AppEmptyView(
+                                    icon: Icons.assignment_return_outlined,
+                                    title: 'Returned')
+                                : const AppEmptyView(
+                                    icon: Icons.cancel_outlined,
+                                    title: 'Cancelled')
+                    : const AppLoadingView();
               },
             ),
           ),
 
           // for footer button
           Container(
-            height: 45,
+            height: 50,
             margin: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             decoration: BoxDecoration(
-                color: ColorResources.getImageBg(context),
-                borderRadius: BorderRadius.circular(6)),
+                color: AppColors.primarySoft(context),
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
             child: TextButton(
               style: TextButton.styleFrom(padding: const EdgeInsets.all(0)),
               onPressed: () => Navigator.of(context).pushAndRemoveUntil(
@@ -221,7 +227,7 @@ class CustomStepper extends StatelessWidget {
     Color myColor;
     if (title == getTranslated('processing', context) ||
         title == getTranslated('pending', context)) {
-      myColor = ColorResources.grey;
+      myColor = AppColors.textMuted(context);
     } else {
       myColor = color;
     }
@@ -241,7 +247,7 @@ class CustomStepper extends StatelessWidget {
               ),
               Column(
                 children: [
-                  Text(title!, style: titilliumRegular),
+                  Text(title!, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary(context))),
                   Text(date!, style: titilliumRegular),
                 ],
               )

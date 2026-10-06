@@ -13,7 +13,9 @@ import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -88,7 +90,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       builder: (BuildContext ctx) {
         return SafeArea(
@@ -100,7 +102,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: AppColors.outline(ctx),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -292,6 +294,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       bottom: true,
       child: Scaffold(
         key: _scaffoldKey,
+        backgroundColor: AppColors.background(context),
         body: Consumer<ProfileProvider>(
           builder: (context, profile, child) {
             // Provider.of<
@@ -315,8 +318,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                     fit: BoxFit.fill,
                     height: 500,
                     color: Provider.of<ThemeProvider>(context).darkTheme
-                        ? Colors.black
-                        : Color(0xffFF3030),
+                        ? AppColors.darkSurface
+                        : Theme.of(context).primaryColor,
                   ),
                 ),
                 Container(
@@ -328,8 +331,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(getTranslated('PROFILE', context)!,
-                        style: titilliumRegular.copyWith(
-                            fontSize: 20, color: Colors.white),
+                        style: AppTextStyles.titleLarge.copyWith(
+                            color: Colors.white),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                   ]),
@@ -380,7 +383,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                   right: -10,
                                   child: CircleAvatar(
                                     backgroundColor:
-                                        ColorResources.lightSkyBlue,
+                                        Theme.of(context).primaryColor,
                                     radius: 14,
                                     child: IconButton(
                                       onPressed: _choose,
@@ -396,8 +399,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                           ),
                           Text(
                             '${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
-                            style: titilliumSemiBold.copyWith(
-                                color: ColorResources.white, fontSize: 20.0),
+                            style: AppTextStyles.titleLarge.copyWith(
+                                color: ColorResources.white),
                           )
                         ],
                       ),
@@ -405,12 +408,12 @@ class ProfileScreenState extends State<ProfileScreen> {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                              color: ColorResources.getIconBg(context),
+                              color: AppColors.background(context),
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(
-                                    Dimensions.marginSizeDefault),
+                                    Dimensions.radiusExtraLarge),
                                 topRight: Radius.circular(
-                                    Dimensions.marginSizeDefault),
+                                    Dimensions.radiusExtraLarge),
                               )),
                           child: ListView(
                             physics: const BouncingScrollPhysics(),
@@ -427,8 +430,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                                         Row(
                                           children: [
                                             Icon(Icons.person,
-                                                color: ColorResources
-                                                    .getLightSkyBlue(context),
+                                                color: Theme.of(context)
+                                                    .primaryColor,
                                                 size: 20),
                                             const SizedBox(
                                                 width: Dimensions
@@ -460,8 +463,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                                         Row(
                                           children: [
                                             Icon(Icons.person,
-                                                color: ColorResources
-                                                    .getLightSkyBlue(context),
+                                                color: Theme.of(context)
+                                                    .primaryColor,
                                                 size: 20),
                                             const SizedBox(
                                                 width: Dimensions
@@ -499,8 +502,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                       children: [
                                         Icon(Icons.alternate_email,
                                             color:
-                                                ColorResources.getLightSkyBlue(
-                                                    context),
+                                                Theme.of(context).primaryColor,
                                             size: 20),
                                         const SizedBox(
                                           width:
@@ -574,8 +576,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                       children: [
                                         Icon(Icons.dialpad,
                                             color:
-                                                ColorResources.getLightSkyBlue(
-                                                    context),
+                                                Theme.of(context).primaryColor,
                                             size: 20),
                                         const SizedBox(
                                             width: Dimensions
@@ -607,19 +608,22 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 child: Padding(
                                   padding:
                                       const EdgeInsets.only(left: 8, right: 8),
-                                  child: Card(
-                                    elevation: null,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8)),
+                                  child: Material(
+                                    color: Colors.transparent,
                                     child: Container(
                                       //
                                       // margin: const EdgeInsets.only(
                                       //     left: Dimensions.marginSizeDefault,
                                       //     right: Dimensions.marginSizeDefault,
                                       //     top: Dimensions.marginSizeSmall),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
+                                        color: AppColors.surfaceVariant(context),
+                                        border: Border.all(
+                                            color: AppColors.outline(context)),
+                                        borderRadius: BorderRadius.circular(
+                                            Dimensions.radiusDefault),
                                       ),
                                       child: Row(
                                         children: [
@@ -635,7 +639,17 @@ class ProfileScreenState extends State<ProfileScreen> {
                                             _addressController.text == ''
                                                 ? 'Address'
                                                 : _addressController.text,
-                                            style: TextStyle(fontSize: 16),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.bodyMedium
+                                                .copyWith(
+                                                    color: _addressController
+                                                                .text ==
+                                                            ''
+                                                        ? AppColors.textMuted(
+                                                            context)
+                                                        : AppColors.textPrimary(
+                                                            context)),
                                           )),
                                         ],
                                       ),
@@ -998,10 +1012,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 onTap: _updateUserAccount,
                                 buttonText:
                                     getTranslated('UPDATE_ACCOUNT', context))
-                            : Center(
-                                child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Theme.of(context).primaryColor))),
+                            : const AppLoadingView(),
                       ),
                     ],
                   ),
@@ -1033,7 +1044,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               style: Theme.of(context)
                   .textTheme
                   .titleSmall!
-                  .copyWith(color: Theme.of(context).colorScheme.surfaceTint),
+                  .copyWith(color: Theme.of(context).primaryColor),
             ),
           ),
           onTap: () async {

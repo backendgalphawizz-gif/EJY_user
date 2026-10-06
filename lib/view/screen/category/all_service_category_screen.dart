@@ -4,7 +4,10 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/category_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -22,7 +25,7 @@ class AllServiceCategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).highlightColor,
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(
@@ -46,8 +49,10 @@ class AllServiceCategoryScreen extends StatelessWidget {
                             itemCount:
                                 categoryProvider.serviceCategoryList.length,
                             crossAxisCount: 3,
-
-                            padding: const EdgeInsets.all(0),
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            padding: const EdgeInsets.all(
+                                Dimensions.paddingSizeDefault),
                             // physics: const NeverScrollableScrollPhysics(),
                             // shrinkWrap: true,
                             staggeredTileBuilder: (int index) =>
@@ -56,6 +61,8 @@ class AllServiceCategoryScreen extends StatelessWidget {
                               Category category =
                                   categoryProvider.serviceCategoryList[index];
                               return InkWell(
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusDefault),
                                 onTap: () {
                                   Navigator.push(
                                       context,
@@ -83,10 +90,7 @@ class AllServiceCategoryScreen extends StatelessWidget {
                             },
                           )),
                     ])
-                  : Center(
-                      child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).primaryColor)));
+                  : const AppLoadingView();
             },
           )),
           SizedBox(
@@ -195,20 +199,24 @@ class CategoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.paddingSizeExtraSmall),
+      decoration: appCardDecoration(context),
       child:
           Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(4.0),
           child: Container(
-            height: 90,
-            width: 90,
-            // decoration: BoxDecoration(
-            //   border: Border.all(width: 2, color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor),
-            //   borderRadius: BorderRadius.circular(10),
-            // ),
+            height: 72,
+            width: 72,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(50),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
               child: FadeInImage.assetNetwork(
                 placeholder: Images.placeholder,
                 fit: BoxFit.cover,
@@ -227,8 +235,10 @@ class CategoryItem extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: titilliumSemiBold.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Colors.black
+              style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                  color: AppColors.textPrimary(context)
                   //  color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor,
                   )),
         ),

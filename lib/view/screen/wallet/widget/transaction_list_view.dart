@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/transaction_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/transaction_widget.dart';
@@ -74,10 +76,12 @@ class _TransactionListViewState extends State<TransactionListView> {
           Padding(
             padding: const EdgeInsets.only(
                 left: Dimensions.homePagePadding,
-                right: Dimensions.homePagePadding),
+                right: Dimensions.homePagePadding,
+                bottom: Dimensions.paddingSizeSmall),
             child: Text(
               '${getTranslated('transaction_history', context)}',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+              style: AppTextStyles.titleMedium
+                  .copyWith(color: AppColors.textPrimary(context)),
             ),
           ),
           !transactionProvider.firstLoading
@@ -93,7 +97,9 @@ class _TransactionListViewState extends State<TransactionListView> {
                             child: TransactionWidget(
                                 transactionModel: transactionList[index]));
                       })
-                  : const SizedBox.shrink()
+                  : const AppEmptyView(
+                      compact: true,
+                      icon: Icons.receipt_long_outlined)
               : ProductShimmer(
                   isHomePage: true,
                   isEnabled: transactionProvider.firstLoading),

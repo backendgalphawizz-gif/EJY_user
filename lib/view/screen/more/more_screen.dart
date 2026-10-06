@@ -8,6 +8,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wishlist_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_logo.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/guest_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/cart/cart_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/category/all_category_screen.dart';
@@ -98,6 +100,7 @@ class _MoreScreenState extends State<MoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body: Stack(children: [
         Positioned(
           top: 0,
@@ -108,7 +111,7 @@ class _MoreScreenState extends State<MoreScreen> {
             height: 150,
             fit: BoxFit.fill,
             color: Provider.of<ThemeProvider>(context).darkTheme
-                ? Colors.black
+                ? AppColors.darkSurface
                 : Theme.of(context).primaryColor,
           ),
         ),
@@ -204,9 +207,10 @@ class _MoreScreenState extends State<MoreScreen> {
         Container(
           margin: const EdgeInsets.only(top: 135),
           decoration: BoxDecoration(
-            color: ColorResources.getIconBg(context),
+            color: AppColors.background(context),
             borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+                topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+                topRight: Radius.circular(Dimensions.radiusExtraLarge)),
           ),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -530,17 +534,39 @@ class _MoreScreenState extends State<MoreScreen> {
                   // ),
                   isGuestMode
                       ? const SizedBox()
-                      : ListTile(
-                          leading: Icon(Icons.exit_to_app,
-                              color: ColorResources.getPrimary(context),
-                              size: 25),
-                          title: Text(getTranslated('sign_out', context)!,
-                              style: titilliumRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeLarge)),
-                          onTap: () => showAnimatedDialog(
-                              context, const SignOutConfirmationDialog(),
-                              isFlip: true),
+                      : Container(
+                          margin: const EdgeInsets.fromLTRB(
+                              Dimensions.paddingSizeDefault,
+                              Dimensions.paddingSizeSmall,
+                              Dimensions.paddingSizeDefault,
+                              0),
+                          clipBehavior: Clip.antiAlias,
+                          decoration: appCardDecoration(context),
+                          child: ListTile(
+                            leading: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .error
+                                    .withValues(alpha: .1),
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusDefault),
+                              ),
+                              child: Icon(Icons.logout_rounded,
+                                  color: Theme.of(context).colorScheme.error,
+                                  size: 22),
+                            ),
+                            title: Text(getTranslated('sign_out', context)!,
+                                style: AppTextStyles.titleSmall.copyWith(
+                                    color: Theme.of(context).colorScheme.error)),
+                            onTap: () => showAnimatedDialog(
+                                context, const SignOutConfirmationDialog(),
+                                isFlip: true),
+                          ),
                         ),
+                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                 ]),
           ),
         ),
@@ -589,13 +615,15 @@ class SquareButton extends StatelessWidget {
             height: width / 4,
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: ColorResources.getPrimary(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+              color: AppColors.primarySoft(context),
+              border: Border.all(
+                  color: Theme.of(context).primaryColor.withValues(alpha: .15)),
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Image.asset(image, color: Theme.of(context).highlightColor),
+                Image.asset(image, color: Theme.of(context).primaryColor),
                 hasCount
                     ? Positioned(
                         top: -4,
@@ -622,8 +650,8 @@ class SquareButton extends StatelessWidget {
           child: Text(title!,
               maxLines: 1,
               overflow: TextOverflow.clip,
-              style: titilliumRegular.copyWith(
-                  fontSize: Dimensions.fontSizeDefault)),
+              style: AppTextStyles.labelMedium.copyWith(
+                  color: AppColors.textPrimary(context))),
         ),
       ]),
     );
@@ -643,13 +671,31 @@ class TitleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Image.asset(image, width: 25, height: 25, fit: BoxFit.fill),
-      title: Text(title!,
-          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge)),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => navigateTo),
+    return Container(
+      margin: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault, vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      decoration: appCardDecoration(context),
+      child: ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          ),
+          child: Image.asset(image, fit: BoxFit.contain),
+        ),
+        title: Text(title!,
+            style: AppTextStyles.titleSmall
+                .copyWith(color: AppColors.textPrimary(context))),
+        trailing: Icon(Icons.chevron_right_rounded,
+            color: AppColors.textMuted(context)),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => navigateTo),
+        ),
       ),
     );
   }

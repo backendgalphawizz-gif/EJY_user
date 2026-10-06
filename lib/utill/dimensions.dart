@@ -44,4 +44,20 @@ class Dimensions {
   static const double logoHeight = 80.0;
   static const double cardHeight = 260.0;
   static const double cardHeight1 = 250.0;
+
+  static const double radiusExtraSmall = 6.0;
+  static const double radiusSmall = 8.0;
+  static const double radiusDefault = 12.0;
+  static const double radiusLarge = 16.0;
+  static const double radiusExtraLarge = 24.0;
+  static const double radiusPill = 100.0;
+
+  static const double elevationNone = 0.0;
+  static const double elevationLow = 1.0;
+  static const double elevationDefault = 3.0;
+  static const double elevationHigh = 8.0;
+
+  static const double buttonHeight = 48.0;
+  static const double inputHeight = 52.0;
+  static const double appBarHeight = 56.0;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_logo.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/auth_validation_messages.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
+import 'package:pin_code_fields/pin_code_fields.dart';
 
 /// Responsive sizing for auth screens (all device heights/widths).
 class AuthLayout {
@@ -44,24 +46,19 @@ class AuthTheme {
       Theme.of(context).primaryColor;
 
   static BoxDecoration inputBox(BuildContext context) => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: primary(context).withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: AppColors.outline(context)),
+        boxShadow: AppColors.cardShadow(context),
       );
 
   static BoxDecoration cardSurface(BuildContext context) => BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: AppColors.surface(context),
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(Dimensions.radiusExtraLarge + 4)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
@@ -81,11 +78,13 @@ class AuthFormStyles {
     Widget? prefixIcon,
   }) {
     final primary = AuthTheme.primary(context);
+    final radius = BorderRadius.circular(Dimensions.radiusDefault);
+    final outline = AppColors.outline(context);
     return InputDecoration(
       hintText: hintText,
       hintStyle: titilliumRegular.copyWith(
         color: ColorResources.getHint(context),
-        fontSize: Dimensions.fontSizeSmall,
+        fontSize: Dimensions.fontSizeDefault,
       ),
       prefixIcon: prefixIcon ??
           Icon(Icons.phone_android_outlined, color: primary, size: 22),
@@ -93,28 +92,46 @@ class AuthFormStyles {
       contentPadding:
           const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.surface(context),
       counterText: '',
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+        borderRadius: radius,
+        borderSide: BorderSide(color: outline),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: Colors.grey.shade200),
+        borderRadius: radius,
+        borderSide: BorderSide(color: outline),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: radius,
         borderSide: BorderSide(color: primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: primary.withOpacity(0.8)),
+        borderRadius: radius,
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: primary, width: 1.5),
+        borderRadius: radius,
+        borderSide:
+            BorderSide(color: Theme.of(context).colorScheme.error, width: 1.5),
       ),
+    );
+  }
+
+  static PinTheme pinTheme(BuildContext context) {
+    final primary = AuthTheme.primary(context);
+    return PinTheme(
+      shape: PinCodeFieldShape.box,
+      fieldHeight: 54,
+      fieldWidth: 50,
+      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      borderWidth: 1.2,
+      selectedColor: primary,
+      selectedFillColor: AppColors.surface(context),
+      inactiveFillColor: AppColors.surfaceVariant(context),
+      inactiveColor: AppColors.outline(context),
+      activeColor: primary,
+      activeFillColor: AppColors.primarySoft(context),
     );
   }
 
@@ -167,8 +184,8 @@ class AuthHeaderSection extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.white.withOpacity(0.12),
-                  Colors.white.withOpacity(0.88),
+                  AppColors.background(context).withValues(alpha: 0.12),
+                  AppColors.background(context).withValues(alpha: 0.9),
                 ],
               ),
             ),
@@ -204,10 +221,10 @@ class AuthHeaderSection extends StatelessWidget {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: titleH2Header.copyWith(
-                                fontWeight: FontWeight.w600,
-                                height: 1.1,
-                                fontSize: compact ? 17 : 20,
+                              style: AppTextStyles.headlineMedium.copyWith(
+                                height: 1.15,
+                                fontSize: compact ? 18 : 21,
+                                color: AppColors.textPrimary(context),
                               ),
                             ),
                             if (subtitle != null) ...[
@@ -217,13 +234,15 @@ class AuthHeaderSection extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: titilliumRegular.copyWith(
-                                  color: ColorResources.getHint(context),
-                                  fontSize: Dimensions.fontSizeSmall,
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.textSecondary(context),
+                                  fontSize: compact
+                                      ? Dimensions.fontSizeSmall
+                                      : Dimensions.fontSizeDefault,
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 8),
                             Container(
                               width: 32,
                               height: 3,
@@ -249,9 +268,9 @@ class AuthHeaderSection extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: Material(
-                    color: Colors.white.withOpacity(0.9),
+                    color: AppColors.surface(context).withValues(alpha: 0.95),
                     shape: const CircleBorder(),
-                    elevation: 2,
+                    elevation: 1,
                     child: IconButton(
                       icon: Icon(Icons.arrow_back_ios_new,
                           size: 18, color: primary),
@@ -312,8 +331,9 @@ class AuthMethodSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: ColorResources.getGrey(context),
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceVariant(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault + 2),
+        border: Border.all(color: AppColors.outline(context)),
       ),
       child: Row(
         children: [
@@ -355,11 +375,11 @@ class AuthMethodSelector extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: vPad, horizontal: 4),
           decoration: BoxDecoration(
             color: selected ? primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault - 2),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: primary.withOpacity(0.35),
+                      color: primary.withValues(alpha: 0.28),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -374,8 +394,9 @@ class AuthMethodSelector extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               style: (selected ? titilliumSemiBold : titilliumRegular).copyWith(
-                color:
-                    selected ? Colors.white : ColorResources.getHint(context),
+                color: selected
+                    ? Colors.white
+                    : AppColors.textSecondary(context),
                 fontSize: fontSize,
                 height: 1.15,
               ),
@@ -404,15 +425,12 @@ class AuthPrimaryButton extends StatelessWidget {
     final topPad = AuthLayout.isCompact(context) ? 14.0 : 22.0;
     return Padding(
       padding: EdgeInsets.only(top: topPad, bottom: 4),
-      child: isLoading
-          ? Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  AuthTheme.primary(context),
-                ),
-              ),
-            )
-          : CustomButton(onTap: onTap, buttonText: buttonText, radius: 14),
+      child: CustomButton(
+        onTap: onTap,
+        buttonText: buttonText,
+        radius: Dimensions.radiusDefault,
+        isLoading: isLoading,
+      ),
     );
   }
 }
@@ -434,15 +452,15 @@ class AuthFooterLink extends StatelessWidget {
     final primary = AuthTheme.primary(context);
     final compact = AuthLayout.isCompact(context);
     return Material(
-      color: Colors.white,
+      color: AppColors.surface(context),
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.symmetric(
-          vertical: compact ? 6 : 10,
+          vertical: compact ? 8 : 12,
           horizontal: AuthLayout.horizontalPadding(context),
         ),
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Colors.grey.shade100)),
+          border: Border(top: BorderSide(color: AppColors.outline(context))),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -468,8 +486,6 @@ class AuthFooterLink extends StatelessWidget {
                   fontSize: compact
                       ? Dimensions.fontSizeSmall
                       : Dimensions.fontSizeDefault,
-                  decoration: TextDecoration.underline,
-                  decorationColor: primary,
                 ),
               ),
             ),

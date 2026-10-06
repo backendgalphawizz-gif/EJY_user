@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 
 class CustomPasswordTextField extends StatefulWidget {
   final TextEditingController? controller;
@@ -27,44 +28,41 @@ class CustomPasswordTextFieldState extends State<CustomPasswordTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).highlightColor,
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(color: Colors.grey.withOpacity(0.2), spreadRadius: 1, blurRadius: 7, offset: const Offset(0, 1)) // changes position of shadow
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: TextFormField(
-          cursorColor: Theme.of(context).primaryColor,
-          controller: widget.controller,
-          obscureText: _obscureText,
-          focusNode: widget.focusNode,
-          textInputAction: widget.textInputAction ?? TextInputAction.next,
-          onFieldSubmitted: (v) {
-            setState(() {
-              widget.textInputAction == TextInputAction.done
-                  ? FocusScope.of(context).consumeKeyboardToken()
-                  : FocusScope.of(context).requestFocus(widget.nextNode);
-            });
-          },
-          validator: (value) {
-            return null;
-          },
-          decoration: InputDecoration(
-              suffixIcon: IconButton(icon: Icon(_obscureText ? Icons.visibility_off : Icons.visibility), onPressed: _toggle),
-              hintText: widget.hintTxt ?? '',
-              contentPadding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15),
-              isDense: true,
-              filled: true,
-              prefixIcon: widget.prefixIcon?? SizedBox(),
-              fillColor: Theme.of(context).highlightColor,
-              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).primaryColor)),
-              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-              border: InputBorder.none),
+      child: TextFormField(
+        cursorColor: Theme.of(context).primaryColor,
+        controller: widget.controller,
+        obscureText: _obscureText,
+        focusNode: widget.focusNode,
+        style: robotoRegular.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        ),
+        textInputAction: widget.textInputAction ?? TextInputAction.next,
+        onFieldSubmitted: (v) {
+          setState(() {
+            widget.textInputAction == TextInputAction.done
+                ? FocusScope.of(context).consumeKeyboardToken()
+                : FocusScope.of(context).requestFocus(widget.nextNode);
+          });
+        },
+        validator: (value) {
+          return null;
+        },
+        decoration: appInputDecoration(
+          context,
+          hintText: widget.hintTxt,
+          prefixIcon: widget.prefixIcon,
+          suffixIcon: IconButton(
+            icon: Icon(
+              _obscureText
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              size: 20,
+              color: Theme.of(context).hintColor,
+            ),
+            onPressed: _toggle,
+          ),
         ),
       ),
     );

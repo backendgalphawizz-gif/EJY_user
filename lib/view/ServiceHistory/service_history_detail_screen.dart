@@ -6,7 +6,10 @@ import 'package:flutter_sixvalley_ecommerce/provider/service_review_provider.dar
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_booking_header.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_image_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/guest_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_review_bottom_sheet.dart';
 import 'package:provider/provider.dart';
@@ -130,7 +133,7 @@ class _ServiceHistoryDetailScreenState
     final data = widget.serviceHistoryData;
     if (data == null) {
       return Scaffold(
-        backgroundColor: ServiceHistoryUi.pageBg,
+        backgroundColor: ServiceHistoryUi.pageBgOf(context),
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -139,7 +142,10 @@ class _ServiceHistoryDetailScreenState
             isSkip: false,
           ),
         ),
-        body: const Center(child: Text('No service data')),
+        body: const AppEmptyView(
+          icon: Icons.home_repair_service_outlined,
+          title: 'No service data',
+        ),
       );
     }
     final bottomPad = 28.0 + MediaQuery.of(context).padding.bottom;
@@ -161,7 +167,7 @@ class _ServiceHistoryDetailScreenState
     final isCompleted = data.status == 2;
 
     return Scaffold(
-      backgroundColor: ServiceHistoryUi.pageBg,
+      backgroundColor: ServiceHistoryUi.pageBgOf(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -239,7 +245,7 @@ class _ServiceHistoryDetailScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                decoration: ServiceHistoryUi.cardDecoration(),
+                decoration: ServiceHistoryUi.cardDecoration(context),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,10 +285,10 @@ class _ServiceHistoryDetailScreenState
                                   children: [
                                     Text(
                                       serviceTitle,
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800,
-                                        color: ServiceHistoryUi.textDark,
+                                      style: AppTextStyles.headlineMedium
+                                          .copyWith(
+                                        color: ServiceHistoryUi.textDarkOf(
+                                            context),
                                         height: 1.2,
                                       ),
                                     ),
@@ -300,7 +306,7 @@ class _ServiceHistoryDetailScreenState
                                 icon: Icons.payments_outlined,
                                 label: 'Amount',
                                 value: '₹${data?.paidAmount ?? 0}',
-                                iconColor: const Color(0xFF10B981),
+                                iconColor: AppColors.success,
                               ),
                               const SizedBox(width: 10),
                               ServiceHistoryPaymentRow(
@@ -407,10 +413,8 @@ class _ServiceHistoryDetailScreenState
                         Expanded(
                           child: Text(
                             seller.display(seller.name, fallback: 'Seller'),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: ServiceHistoryUi.textDark,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              color: ServiceHistoryUi.textDarkOf(context),
                             ),
                           ),
                         ),
@@ -464,7 +468,7 @@ class _ServiceHistoryDetailScreenState
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 margin: const EdgeInsets.only(bottom: 8),
-                decoration: ServiceHistoryUi.cardDecoration(radius: 12),
+                decoration: ServiceHistoryUi.cardDecoration(context, radius: 12),
                 child: Text(
                   data?.complaint?.trim().isNotEmpty == true
                       ? data!.complaint!
@@ -473,8 +477,8 @@ class _ServiceHistoryDetailScreenState
                     fontSize: 15,
                     height: 1.45,
                     color: data?.complaint?.trim().isNotEmpty == true
-                        ? ServiceHistoryUi.textDark
-                        : ServiceHistoryUi.textMuted,
+                        ? ServiceHistoryUi.textDarkOf(context)
+                        : ServiceHistoryUi.textMutedOf(context),
                     fontStyle: data?.complaint?.trim().isNotEmpty == true
                         ? FontStyle.normal
                         : FontStyle.italic,

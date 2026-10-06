@@ -6,10 +6,13 @@ import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart'
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../utill/app_colors.dart';
 import '../../../utill/color_resources.dart';
 import '../../../utill/custom_themes.dart';
 import '../../../utill/images.dart';
-import '../../basewidget/no_internet_screen.dart';
+import '../../basewidget/app_card.dart';
+import '../../basewidget/app_state_views.dart';
+import '../../basewidget/product_shimmer.dart';
 
 class RepurchaseHistory extends StatefulWidget {
   const RepurchaseHistory();
@@ -47,6 +50,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
         .initRepurchaseFrechEarningsList(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       appBar: const PreferredSize(
           preferredSize: Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -58,6 +62,9 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
             isScrollable: true,
             controller: _tabController,
             labelColor: Theme.of(context).primaryColor,
+            unselectedLabelColor: AppColors.textSecondary(context),
+            indicatorColor: Theme.of(context).primaryColor,
+            tabAlignment: TabAlignment.start,
             tabs: const <Widget>[
               Tab(text: 'Self Purchase Bonus'),
               Tab(text: 'Bonus'),
@@ -108,14 +115,8 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                           child: Container(
                             padding: const EdgeInsets.all(
                                 Dimensions.paddingSizeSmall),
-                            margin: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: ColorResources.getImageBg(context),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: ColorResources.getSellerTxt(context),
-                                  width: 2),
-                            ),
+                            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
+                            decoration: appCardDecoration(context),
                             // margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall,left: 10,right: 10),
                             // // color: Theme.of(context).cardColor,
                             // decoration: BoxDecoration(
@@ -164,23 +165,16 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                                   SizedBox(height: 5),
                                   Container(
                                     padding: EdgeInsets.all(1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
+                                    decoration: BoxDecoration(color: AppColors.primarySoft(context), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
                                     constraints: BoxConstraints(
                                       minWidth: 11,
                                       minHeight: 11,
                                     ),
                                     child: Padding(
-                                      padding: EdgeInsets.only(
-                                          top: 1, left: 5, right: 5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       child: Text(
                                         "₹ ${notification.frenchRepurchaseList![index].amount}",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                        ),
+                                        style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
@@ -195,7 +189,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                         );
                       },
                     ))
-                : const NoInternetOrDataScreen(isNoInternet: false)
+                : const AppEmptyView(icon: Icons.receipt_long_outlined)
             : const NotificationShimmer();
       },
     );
@@ -226,14 +220,8 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                           child: Container(
                             padding: const EdgeInsets.all(
                                 Dimensions.paddingSizeSmall),
-                            margin: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: ColorResources.getImageBg(context),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: ColorResources.getSellerTxt(context),
-                                  width: 2),
-                            ),
+                            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
+                            decoration: appCardDecoration(context),
                             // margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall,left: 10,right: 10),
                             // // color: Theme.of(context).cardColor,
                             // decoration: BoxDecoration(
@@ -291,23 +279,16 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                                   SizedBox(height: 5),
                                   Container(
                                     padding: EdgeInsets.all(1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
+                                    decoration: BoxDecoration(color: AppColors.primarySoft(context), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
                                     constraints: BoxConstraints(
                                       minWidth: 11,
                                       minHeight: 11,
                                     ),
                                     child: Padding(
-                                      padding: EdgeInsets.only(
-                                          top: 1, left: 5, right: 5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       child: Text(
                                         "₹ ${notification.rebonusRepurchaseList![index].amount}",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                        ),
+                                        style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
@@ -322,7 +303,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                         );
                       },
                     ))
-                : const NoInternetOrDataScreen(isNoInternet: false)
+                : const AppEmptyView(icon: Icons.receipt_long_outlined)
             : const NotificationShimmer();
       },
     );
@@ -353,14 +334,8 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                           child: Container(
                             padding: const EdgeInsets.all(
                                 Dimensions.paddingSizeSmall),
-                            margin: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: ColorResources.getImageBg(context),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: ColorResources.getSellerTxt(context),
-                                  width: 2),
-                            ),
+                            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
+                            decoration: appCardDecoration(context),
                             // margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall,left: 10,right: 10),
                             // // color: Theme.of(context).cardColor,
                             // decoration: BoxDecoration(
@@ -408,23 +383,16 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                                   SizedBox(height: 5),
                                   Container(
                                     padding: EdgeInsets.all(1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
+                                    decoration: BoxDecoration(color: AppColors.primarySoft(context), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
                                     constraints: BoxConstraints(
                                       minWidth: 11,
                                       minHeight: 11,
                                     ),
                                     child: Padding(
-                                      padding: EdgeInsets.only(
-                                          top: 1, left: 5, right: 5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                       child: Text(
                                         "₹ ${notification.bonusRepurchaseList![index].amount}",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 10,
-                                        ),
+                                        style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                                         textAlign: TextAlign.center,
                                       ),
                                     ),
@@ -439,7 +407,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                         );
                       },
                     ))
-                : const NoInternetOrDataScreen(isNoInternet: false)
+                : const AppEmptyView(icon: Icons.receipt_long_outlined)
             : const NotificationShimmer();
       },
     );
@@ -476,13 +444,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                                 Dimensions.paddingSizeSmall),
                             margin: const EdgeInsets.all(
                                 Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: ColorResources.getImageBg(context),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: ColorResources.getSellerTxt(context),
-                                  width: 2),
-                            ),
+                            decoration: appCardDecoration(context),
                             child: ListTile(
                               leading: ClipOval(
                                   child: FadeInImage.assetNetwork(
@@ -506,23 +468,16 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                                   "${notification.selfRepurchaseList![index].type}"),
                               trailing: Container(
                                 padding: EdgeInsets.all(1),
-                                decoration: BoxDecoration(
-                                  color: Colors.red,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
+                                decoration: BoxDecoration(color: AppColors.primarySoft(context), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
                                 constraints: BoxConstraints(
                                   minWidth: 11,
                                   minHeight: 11,
                                 ),
                                 child: Padding(
-                                  padding: EdgeInsets.only(
-                                      top: 1, left: 5, right: 5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                   child: Text(
                                     "₹ ${notification.selfRepurchaseList![index].amount}",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                    ),
+                                    style: TextStyle(color: Theme.of(context).primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
@@ -535,7 +490,7 @@ class _RepurchaseHistoryState extends State<RepurchaseHistory>
                       },
                     ),
                   )
-                : const NoInternetOrDataScreen(isNoInternet: false)
+                : const AppEmptyView(icon: Icons.receipt_long_outlined)
             : const NotificationShimmer();
       },
     );
@@ -557,8 +512,8 @@ class NotificationShimmer extends StatelessWidget {
           color: ColorResources.getGrey(context),
           alignment: Alignment.center,
           child: Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: shimmerBase(context),
+            highlightColor: shimmerHighlight(context),
             enabled:
                 Provider.of<NotificationProvider>(context).notificationList ==
                     null,

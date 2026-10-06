@@ -9,49 +9,49 @@ import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_booking_
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_image_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/amount_widget.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 
 /// Shared styling for My Services list & Service Details.
 class ServiceHistoryUi {
   ServiceHistoryUi._();
 
   static const Color primary = AppColors.brandPrimary;
-  static const Color pageBg = Color(0xFFF4F5F8);
+  static const Color pageBg = AppColors.lightBackground;
   static const Color cardBg = Colors.white;
-  static const Color textMuted = Color(0xFF6B7280);
-  static const Color textDark = Color(0xFF1F2937);
+  static const Color textMuted = AppColors.lightTextSecondary;
+  static const Color textDark = AppColors.lightTextPrimary;
 
-  static BoxDecoration cardDecoration({double radius = 16}) {
-    return BoxDecoration(
-      color: cardBg,
-      borderRadius: BorderRadius.circular(radius),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.06),
-          blurRadius: 12,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    );
+  static Color pageBgOf(BuildContext context) => AppColors.background(context);
+  static Color textMutedOf(BuildContext context) =>
+      AppColors.textSecondary(context);
+  static Color textDarkOf(BuildContext context) =>
+      AppColors.textPrimary(context);
+
+  static BoxDecoration cardDecoration(BuildContext context,
+      {double radius = Dimensions.radiusLarge}) {
+    return appCardDecoration(context, radius: radius);
   }
 
   /// Matches admin booking status dropdown: Pending, Confirm, Completed, Cancelled.
   static ServiceStatusInfo statusInfo(int? status) {
     switch (status) {
       case 0:
-        return ServiceStatusInfo(
-            'Pending', const Color(0xFFF59E0B), Icons.schedule);
+        return const ServiceStatusInfo(
+            'Pending', AppColors.warning, Icons.schedule);
       case 1:
-        return ServiceStatusInfo(
-            'Confirm', const Color(0xFF3B82F6), Icons.task_alt);
+        return const ServiceStatusInfo(
+            'Confirm', AppColors.info, Icons.task_alt);
       case 2:
-        return ServiceStatusInfo(
-            'Completed', const Color(0xFF10B981), Icons.check_circle);
+        return const ServiceStatusInfo(
+            'Completed', AppColors.success, Icons.check_circle);
       case 3:
       case 4:
-        return ServiceStatusInfo(
-            'Cancelled', const Color(0xFFEF4444), Icons.cancel);
+        return const ServiceStatusInfo(
+            'Cancelled', AppColors.error, Icons.cancel);
       default:
-        return ServiceStatusInfo('Pending', const Color(0xFFF59E0B), Icons.schedule);
+        return const ServiceStatusInfo(
+            'Pending', AppColors.warning, Icons.schedule);
     }
   }
 }
@@ -71,11 +71,10 @@ class ServiceStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = ServiceHistoryUi.statusInfo(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: info.color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: info.color.withOpacity(0.35)),
+        color: info.color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(Dimensions.radiusPill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -84,11 +83,7 @@ class ServiceStatusChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             info.label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: info.color,
-            ),
+            style: AppTextStyles.labelMedium.copyWith(color: info.color),
           ),
         ],
       ),
@@ -110,14 +105,14 @@ class ServiceHistoryListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timeSlot = ServiceBookingHeader.formatBookingTimeSlot(item);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 14),
-          decoration: ServiceHistoryUi.cardDecoration(),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: ServiceHistoryUi.cardDecoration(context),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -135,7 +130,8 @@ class ServiceHistoryListCard extends StatelessWidget {
                           directUrl: item.serviceThumbnailFullUrl,
                           width: 56,
                           height: 56,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius:
+                              BorderRadius.circular(Dimensions.radiusDefault),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -149,34 +145,43 @@ class ServiceHistoryListCard extends StatelessWidget {
                                             true
                                         ? item.service!.name!
                                         : 'Service'),
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: ServiceHistoryUi.textDark,
+                                style: AppTextStyles.titleMedium.copyWith(
+                                  color: ServiceHistoryUi.textDarkOf(context),
                                   height: 1.25,
                                 ),
                               ),
                               if (timeSlot.isNotEmpty) ...[
                                 const SizedBox(height: 4),
-                                Text(
-                                  timeSlot,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: ServiceHistoryUi.textMuted,
-                                  ),
+                                Row(
+                                  children: [
+                                    Icon(Icons.schedule_rounded,
+                                        size: 13,
+                                        color:
+                                            AppColors.textMuted(context)),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        timeSlot,
+                                        style: AppTextStyles.bodySmall.copyWith(
+                                          color: ServiceHistoryUi.textMutedOf(
+                                              context),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
-                          color: ServiceHistoryUi.textMuted,
+                          color: AppColors.textMuted(context),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Divider(height: 1),
+                    Divider(height: 1, color: AppColors.outline(context)),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -186,22 +191,22 @@ class ServiceHistoryListCard extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(10),
+                                color: AppColors.success.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusSmall),
                               ),
                               child: const Icon(
                                 Icons.payments_outlined,
                                 size: 18,
-                                color: Color(0xFF10B981),
+                                color: AppColors.success,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               '₹${item.paidAmount ?? 0}',
-                              style: const TextStyle(
-                                fontSize: 18,
+                              style: AppTextStyles.titleLarge.copyWith(
                                 fontWeight: FontWeight.w700,
-                                color: ServiceHistoryUi.textDark,
+                                color: ServiceHistoryUi.textDarkOf(context),
                               ),
                             ),
                           ],
@@ -236,14 +241,12 @@ class ServiceHistorySectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10, top: 4),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: ServiceHistoryUi.primary),
+          Icon(icon, size: 20, color: Theme.of(context).primaryColor),
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: ServiceHistoryUi.textDark,
+            style: AppTextStyles.titleMedium.copyWith(
+              color: ServiceHistoryUi.textDarkOf(context),
             ),
           ),
         ],
@@ -268,7 +271,7 @@ class ServiceHistoryInfoCard extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
-      decoration: ServiceHistoryUi.cardDecoration(),
+      decoration: ServiceHistoryUi.cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -300,27 +303,30 @@ class ServiceHistoryInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).primaryColor;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: ServiceHistoryUi.primary.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.primarySoft(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
           ),
-          child: Icon(icon, size: 18, color: ServiceHistoryUi.primary),
+          child: Icon(icon, size: 18, color: primary),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 15,
-              color: ServiceHistoryUi.textDark,
-              height: 1.4,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              value,
+              style: AppTextStyles.bodyLarge.copyWith(
+                color: ServiceHistoryUi.textDarkOf(context),
+                height: 1.4,
+              ),
+              maxLines: maxLines,
             ),
-            maxLines: maxLines,
           ),
         ),
       ],
@@ -348,9 +354,9 @@ class ServiceHistoryPaymentRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
-          color: iconColor.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: iconColor.withOpacity(0.2)),
+          color: iconColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(color: iconColor.withValues(alpha: 0.2)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,19 +365,17 @@ class ServiceHistoryPaymentRow extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: ServiceHistoryUi.textMuted,
+              style: AppTextStyles.caption.copyWith(
+                color: ServiceHistoryUi.textMutedOf(context),
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 14,
+              style: AppTextStyles.titleSmall.copyWith(
                 fontWeight: FontWeight.w700,
-                color: ServiceHistoryUi.textDark,
+                color: ServiceHistoryUi.textDarkOf(context),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -395,10 +399,11 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary =
         ServiceBookingPriceSummary.fromServiceHistory(context, data);
+    final primary = Theme.of(context).primaryColor;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: ServiceHistoryUi.cardDecoration(),
+      decoration: ServiceHistoryUi.cardDecoration(context),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -406,17 +411,15 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            color: ServiceHistoryUi.primary.withOpacity(0.08),
+            color: AppColors.primarySoft(context),
             child: Row(
               children: [
-                const Icon(Icons.receipt_long, color: ServiceHistoryUi.primary, size: 22),
+                Icon(Icons.receipt_long, color: primary, size: 22),
                 const SizedBox(width: 8),
                 Text(
                   getTranslated('order_summary', context) ?? 'Order Summary',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: ServiceHistoryUi.textDark,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: ServiceHistoryUi.textDarkOf(context),
                   ),
                 ),
               ],
@@ -452,8 +455,8 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
                   ),
                 ),
                 Divider(
-                  height: Dimensions.paddingSizeSmall,
-                  color: Theme.of(context).hintColor,
+                  height: Dimensions.paddingSizeLarge,
+                  color: AppColors.outline(context),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -464,8 +467,8 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
                     children: [
                       Text(
                         getTranslated('TOTAL_PAYABLE', context) ?? 'Total Payable:',
-                        style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
+                        style: AppTextStyles.titleSmall.copyWith(
+                          color: ServiceHistoryUi.textDarkOf(context),
                         ),
                       ),
                       Text(
@@ -473,8 +476,9 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
                           context,
                           summary.totalPayable,
                         ),
-                        style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
+                        style: AppTextStyles.titleMedium.copyWith(
+                          color: primary,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -494,45 +498,10 @@ class ServiceHistoryEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: ServiceHistoryUi.primary.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.home_repair_service_outlined,
-                size: 56,
-                color: ServiceHistoryUi.primary,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'No services yet',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: ServiceHistoryUi.textDark,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Your booked services will appear here',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: ServiceHistoryUi.textMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return const AppEmptyView(
+      icon: Icons.home_repair_service_outlined,
+      title: 'No services yet',
+      message: 'Your booked services will appear here',
     );
   }
 }

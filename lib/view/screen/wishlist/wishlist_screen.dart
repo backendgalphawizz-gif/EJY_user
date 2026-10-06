@@ -4,9 +4,11 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/localization_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wishlist_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/not_loggedin_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wishlist/widget/wishlist_widget.dart';
 import 'package:provider/provider.dart';
@@ -41,6 +43,7 @@ class _WishListScreenState extends State<WishListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       resizeToAvoidBottomInset: true,
       body: Column(
         children: [
@@ -67,7 +70,7 @@ class _WishListScreenState extends State<WishListScreen> {
                                     );
                                   },
                                   child: ListView.builder(
-                                    padding: const EdgeInsets.all(0),
+                                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                                     itemCount:
                                         wishListProvider.wishList!.length,
                                     itemBuilder: (context, index) =>
@@ -78,8 +81,8 @@ class _WishListScreenState extends State<WishListScreen> {
                                     ),
                                   ),
                                 )
-                              : const NoInternetOrDataScreen(
-                                  isNoInternet: false)
+                              : const AppEmptyView(
+                                  icon: Icons.favorite_border_rounded)
                           : const WishListShimmer();
                     },
                   ),
@@ -100,19 +103,19 @@ class WishListShimmer extends StatelessWidget {
       padding: const EdgeInsets.all(0),
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
-          baseColor: Colors.grey[300]!,
-          highlightColor: Colors.grey[100]!,
+          baseColor: shimmerBase(context),
+          highlightColor: shimmerHighlight(context),
           enabled: Provider.of<WishListProvider>(context).wishList == null,
           child: ListTile(
             leading:
-                Container(height: 50, width: 50, color: ColorResources.white),
-            title: Container(height: 20, color: ColorResources.white),
+                Container(height: 50, width: 50, color: shimmerBase(context)),
+            title: Container(height: 20, color: shimmerBase(context)),
             subtitle: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(height: 10, width: 70, color: ColorResources.white),
-                  Container(height: 10, width: 20, color: ColorResources.white),
-                  Container(height: 10, width: 50, color: ColorResources.white),
+                  Container(height: 10, width: 70, color: shimmerBase(context)),
+                  Container(height: 10, width: 20, color: shimmerBase(context)),
+                  Container(height: 10, width: 50, color: shimmerBase(context)),
                 ]),
             trailing: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -121,10 +124,10 @@ class WishListShimmer extends StatelessWidget {
                   Container(
                       height: 15,
                       width: 15,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: ColorResources.white)),
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle, color: shimmerBase(context))),
                   const SizedBox(height: 10),
-                  Container(height: 10, width: 50, color: ColorResources.white),
+                  Container(height: 10, width: 50, color: shimmerBase(context)),
                 ]),
           ),
         );

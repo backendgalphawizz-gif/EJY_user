@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/config_api_log.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
 import 'package:provider/provider.dart';
 class FaqScreen extends StatefulWidget {
   final String? title;
@@ -31,36 +33,54 @@ class FaqScreenState extends State<FaqScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body: Column(children: [
         CustomAppBar(title: widget.title),
 
         Provider.of<SplashProvider>(context).configModel!.faq != null && Provider.of<SplashProvider>(context).configModel!.faq!.isNotEmpty? Expanded(
-          child: ListView.builder(
+          child: ListView.separated(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               itemCount: Provider.of<SplashProvider>(context).configModel!.faq!.length,
+              separatorBuilder: (_, __) => const SizedBox(height: Dimensions.paddingSizeSmall),
               itemBuilder: (ctx, index){
                 return  Consumer<SplashProvider>(
                   builder: (ctx, faq, child){
-                    return Column(crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(child: ExpansionTile(iconColor: Theme.of(context).primaryColor,title: Text(faq.configModel!.faq![index].question!,
-                                style: robotoBold.copyWith(color: ColorResources.getTextTitle(context))),
-                              leading: Icon(Icons.collections_bookmark_outlined,color:ColorResources.getTextTitle(context)),
-                              children: <Widget>[
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(faq.configModel!.faq![index].answer!,style: robotoRegular, textAlign: TextAlign.justify,),
-                                )
-                              ],)),
+                    return Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: appCardDecoration(context),
+                      child: Theme(
+                        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                          iconColor: Theme.of(context).primaryColor,
+                          collapsedIconColor: AppColors.textMuted(context),
+                          tilePadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                              Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
+                          title: Text(faq.configModel!.faq![index].question!,
+                              style: AppTextStyles.titleSmall.copyWith(color: AppColors.textPrimary(context))),
+                          leading: Container(
+                            width: 36, height: 36,
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft(context),
+                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                            ),
+                            child: Icon(Icons.help_outline_rounded, size: 20, color: Theme.of(context).primaryColor),
+                          ),
+                          children: <Widget>[
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(faq.configModel!.faq![index].answer!,
+                                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary(context)),
+                                textAlign: TextAlign.justify,),
+                            )
                           ],
                         ),
-
-                      ],);
+                      ),
+                    );
                   },
                 );
               }),
-        ): const NoInternetOrDataScreen(isNoInternet: false)
+        ): const Expanded(child: AppEmptyView(icon: Icons.help_outline_rounded))
 
       ],),
     );

@@ -7,6 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/my_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/dashboard/dashboard_screen.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -175,21 +176,9 @@ class PaymentScreenState extends State<PaymentScreen> {
             foregroundColor: Colors.white,
             iconTheme: const IconThemeData(color: Colors.white)),
         body: Center(
-          child: Column(
-            children: [
-              Stack(
-                children: [
-                  _isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Theme.of(context).primaryColor)),
-                        )
-                      : const SizedBox.shrink(),
-                ],
-              ),
-            ],
-          ),
+          child: _isLoading
+              ? const AppLoadingView()
+              : const SizedBox.shrink(),
         ),
       ),
     );

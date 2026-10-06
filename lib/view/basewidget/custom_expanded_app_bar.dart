@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
@@ -28,27 +27,36 @@ class CustomExpandedAppBar extends StatelessWidget {
         // Background
         Image.asset(
           Images.morePageHeader, height: 150, fit: BoxFit.fill, width: MediaQuery.of(context).size.width,
-          color: Provider.of<ThemeProvider>(context).darkTheme ? Colors.black : Theme.of(context).primaryColor,
+          color: Provider.of<ThemeProvider>(context).darkTheme ? ColorResources.getHomeBg(context) : Theme.of(context).primaryColor,
         ),
 
         Positioned(
-          top: 40,
-          left: Dimensions.paddingSizeSmall,
+          top: MediaQuery.of(context).padding.top + 4,
+          left: Dimensions.paddingSizeExtraSmall,
           right: Dimensions.paddingSizeSmall,
           child: Row(children: [
-            CupertinoNavigationBarBackButton(color: Colors.white, onPressed: () {
-              Provider.of<SplashProvider>(context, listen: false).setFromSetting(false);
-              Navigator.pop(context);
-            } ),
-            Text(title!, style: titilliumRegular.copyWith(fontSize: 20, color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
+            IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Colors.white),
+              onPressed: () {
+                Provider.of<SplashProvider>(context, listen: false).setFromSetting(false);
+                Navigator.pop(context);
+              },
+            ),
+            Expanded(
+              child: Text(title!, style: AppTextStyles.titleLarge.copyWith(color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ]),
         ),
 
         Container(
           margin: const EdgeInsets.only(top: 120),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: ColorResources.getHomeBg(context),
-            borderRadius: const BorderRadius.only(topLeft: Radius.circular(20), topRight: Radius.circular(20)),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+              topRight: Radius.circular(Dimensions.radiusExtraLarge),
+            ),
           ),
           child: isGuestCheck ? isGuestMode ? const NotLoggedInWidget() : child : child,
         ),

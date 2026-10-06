@@ -7,7 +7,8 @@ import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
@@ -102,6 +103,7 @@ class _PlansScreenState extends State<PlansScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -112,13 +114,7 @@ class _PlansScreenState extends State<PlansScreen> {
       body: Consumer<PlanProvider>(
           builder: (context, orderProvider, child) =>
               Provider.of<PlanProvider>(context).isLoading
-                  ? Center(
-                      child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    )
+                  ? const AppLoadingView()
                   : Padding(
                       padding: const EdgeInsets.only(bottom: 60.0),
                       child: ListView.builder(
@@ -148,23 +144,20 @@ class _PlansScreenState extends State<PlansScreen> {
           Consumer<ProfileProvider>(builder: (context, profile, child) {
         return Consumer<PlanProvider>(builder: (context, orderProvider, child) {
           return Provider.of<PlanProvider>(context).isLoading
-              ? Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Theme.of(context).primaryColor,
-                    ),
-                  ),
-                )
+              ? const SizedBox.shrink()
               : Container(
                   margin: EdgeInsets.only(bottom: 15, right: 20, left: 20),
                   width: double.infinity,
                   child: FloatingActionButton.extended(
                     isExtended: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(Dimensions.radiusDefault)),
                     backgroundColor: seleted == -1
-                        ? ColorResources.getLightSkyBlue(context)
+                        ? Theme.of(context).primaryColor.withValues(alpha: .45)
                         : Theme.of(context).primaryColor,
                     splashColor: seleted == -1
-                        ? ColorResources.getLightSkyBlue(context)
+                        ? Theme.of(context).primaryColor.withValues(alpha: .45)
                         : Theme.of(context).primaryColor,
                     onPressed: () {
                       DateTime dateTime = DateTime.now();
@@ -206,7 +199,7 @@ class _PlansScreenState extends State<PlansScreen> {
                       }
                     },
                     icon: Icon(
-                      Icons.save,
+                      Icons.lock_outline_rounded,
                       color: Colors.white,
                     ),
                     label: Text(
@@ -257,88 +250,123 @@ class _PlanItemState extends State<PlanItem> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+    final bool isSelected = widget.plan.selected == true;
+    final Color primary = Theme.of(context).primaryColor;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      margin: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        // color: ColorResources.getImageBg(context),
-        borderRadius: BorderRadius.circular(10),
-
+        color: isSelected
+            ? AppColors.primarySoft(context)
+            : AppColors.surface(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
         border: Border.all(
-            color: widget.plan.selected == true
-                ? ColorResources.getPrimary(context)
-                : ColorResources.getSellerTxt(context),
-            width: 2),
+            color: isSelected ? primary : AppColors.outline(context),
+            width: isSelected ? 1.6 : 1),
+        boxShadow: isSelected ? null : AppColors.cardShadow(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.plan.title.toString().toUpperCase(),
-            style: robotoBold,
-          ),
-          Html(data: "Description: " + widget.plan.description.toString()),
+          Row(children: [
+            Expanded(
+              child: Text(
+                widget.plan.title.toString().toUpperCase(),
+                style: AppTextStyles.titleMedium
+                    .copyWith(color: AppColors.textPrimary(context)),
+              ),
+            ),
+            Icon(
+              isSelected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: isSelected ? primary : AppColors.textMuted(context),
+            ),
+          ]),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
           Text(
             "Price: ${widget.plan.amount}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: AppTextStyles.headlineMedium.copyWith(color: primary),
           ),
-          SizedBox(
-            height: 10,
-          ),
-          Text(
-            "No of Days: ${widget.plan.days}",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Levels : ${widget.plan.levels!.length} levels",
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                      45), // Adjust the border radius as needed
-                  color: ColorResources.getLightSkyBlue(context), // Blush color
+          Html(data: "Description: " + widget.plan.description.toString()),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            _chip(context, Icons.calendar_today_rounded,
+                "No of Days: ${widget.plan.days}"),
+            _chip(context, Icons.layers_outlined,
+                "Levels : ${widget.plan.levels!.length} levels"),
+          ]),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          InkWell(
+            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+            onTap: () {
+              setState(() {
+                widget.plan.isExpanded = !widget.plan.isExpanded;
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Text(
+                  widget.plan.isExpanded ? 'Hide levels' : 'View levels',
+                  style: AppTextStyles.labelLarge.copyWith(color: primary),
                 ),
-                child: IconButton(
-                    // color: ColorResources.getLightSkyBlue(context),
-                    onPressed: () {
-                      setState(() {
-                        widget.plan.isExpanded = !widget.plan.isExpanded;
-                      });
-                    },
-                    icon: Icon(widget.plan.isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down)),
-              )
-            ],
+                Icon(
+                    widget.plan.isExpanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    color: primary),
+              ]),
+            ),
           ),
-          widget.plan.isExpanded
-              ? Divider(
-                  height: 0.5,
-                )
-              : SizedBox.shrink(),
+          if (widget.plan.isExpanded)
+            Divider(height: 1, color: AppColors.outline(context)),
           for (var level in widget.plan.levels!) ...[
             Visibility(
               visible: widget.plan.isExpanded,
-              child: ListTile(
-                tileColor: ColorResources.getImageBg(context), // Se
-                title: Text("Level: " + level.level.toString()),
-                subtitle: Text("Amount: " + level.amount.toString()),
+              child: Container(
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant(context),
+                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                ),
+                child: Row(children: [
+                  Expanded(
+                    child: Text("Level: " + level.level.toString(),
+                        style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.textPrimary(context))),
+                  ),
+                  Text("Amount: " + level.amount.toString(),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary(context))),
+                ]),
               ),
             ),
           ]
         ],
-        // trailing: Icon(
-        //   _isExpanded! ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-        // ),
-
-        // Ensure the entire tile has a clickable area
-
-        // Add any actions or additional information here
       ),
+    );
+  }
+
+  Widget _chip(BuildContext context, IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceVariant(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: AppColors.textSecondary(context)),
+        const SizedBox(width: 6),
+        Text(label,
+            style: AppTextStyles.labelMedium
+                .copyWith(color: AppColors.textSecondary(context))),
+      ]),
     );
   }
 }

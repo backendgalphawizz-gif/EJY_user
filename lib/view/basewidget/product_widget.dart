@@ -8,6 +8,7 @@ import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/rating_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/product/product_details_screen.dart';
 import 'package:provider/provider.dart';
@@ -32,11 +33,7 @@ class ProductWidget extends StatelessWidget {
         width: MediaQuery.of(context).size.width/2.4,
         height: Dimensions.cardHeight,
         margin: const EdgeInsets.only(left: 9,right: 9,top: 5,bottom: 5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: Theme.of(context).highlightColor,
-          boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), spreadRadius: 1, blurRadius: 5)],
-        ),
+        decoration: appCardDecoration(context),
         child: Stack(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Product Image

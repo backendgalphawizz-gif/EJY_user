@@ -38,7 +38,13 @@ class TitleRow extends StatelessWidget {
               padding: isFlash?  const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall):const EdgeInsets.all(0),
               child: Image.asset(Images.flashDeal, scale: 4,),
             ):const SizedBox(),
-            Text(title!, style: titleHeader),
+            Flexible(
+              child: Text(title!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                      color: ColorResources.getTextTitle(context))),
+            ),
             const Spacer(),
             eventDuration == null
                 ? const Expanded(child: SizedBox.shrink())
@@ -104,14 +110,13 @@ class TitleRow extends StatelessWidget {
                   children: [
                     isDetailsPage == null
                         ? Text(getTranslated('VIEW_ALL', context)!,
-                        style: titilliumRegular.copyWith(
-                          color: ColorResources.getArrowButtonColor(context),
-                          fontSize: Dimensions.fontSizeDefault,
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: Theme.of(context).primaryColor,
                         ))
                         : const SizedBox.shrink(),
-                    Icon(Icons.arrow_forward_outlined,
-                      color: isDetailsPage == null ? ColorResources.getArrowButtonColor(context) : Theme.of(context).hintColor,
-                      size: Dimensions.fontSizeDefault,
+                    Icon(Icons.chevron_right_rounded,
+                      color: isDetailsPage == null ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+                      size: Dimensions.iconSizeSmall,
                     ),
                   ]),
             ):

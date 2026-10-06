@@ -149,17 +149,41 @@ class SplashScreenState extends State<SplashScreen> {
           ? Container(
               width: double.infinity,
               height: double.infinity,
-              color: primary,
-              child: Center(
-                child: Image.asset(
-                  Images.ejyHeader,
-                  height: 120,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                    Images.logoWithNameWhite,
-                    height: 120,
-                    fit: BoxFit.contain,
-                  ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [primary, Color.lerp(primary, Colors.black, 0.18)!],
+                ),
+              ),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    const Spacer(),
+                    Image.asset(
+                      Images.ejyHeader,
+                      height: 120,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        Images.logoWithNameWhite,
+                        height: 120,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 48),
+                      child: SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )

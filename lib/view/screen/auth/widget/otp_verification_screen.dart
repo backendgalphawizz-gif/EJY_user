@@ -7,6 +7,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/auth_validation_messages.dart
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -247,7 +248,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     final primary = AuthTheme.primary(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background(context),
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
@@ -310,18 +311,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           ],
                           animationType: AnimationType.fade,
                           textStyle: titilliumSemiBold.copyWith(fontSize: 20),
-                          pinTheme: PinTheme(
-                            shape: PinCodeFieldShape.box,
-                            fieldHeight: 52,
-                            fieldWidth: 48,
-                            borderRadius: BorderRadius.circular(12),
-                            selectedColor: primary,
-                            selectedFillColor: Colors.white,
-                            inactiveFillColor: ColorResources.getGrey(context),
-                            inactiveColor: Colors.grey.shade300,
-                            activeColor: primary,
-                            activeFillColor: Colors.white,
-                          ),
+                          pinTheme: AuthFormStyles.pinTheme(context),
                           animationDuration:
                               const Duration(milliseconds: 300),
                           backgroundColor: Colors.transparent,
@@ -340,7 +330,8 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           Text(
                             _otpErrorText!,
                             textAlign: TextAlign.center,
-                            style: titilliumRegular.copyWith(color: Colors.red),
+                            style: titilliumRegular.copyWith(
+                                color: Theme.of(context).colorScheme.error),
                           ),
                         ],
                         Center(child: _buildOtpTimerRow(context)),

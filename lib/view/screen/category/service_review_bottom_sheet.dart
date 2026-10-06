@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/body/service_review_body.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/service_review_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
@@ -62,9 +62,10 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
       color: Colors.transparent,
       child: Container(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: AppColors.surface(context),
+          borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(Dimensions.radiusExtraLarge)),
         ),
         child: SafeArea(
           top: false,
@@ -78,7 +79,7 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppColors.outline(context),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -90,14 +91,15 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
                         child: Text(
                           getTranslated('review_your_experience', context) ??
                               'Review your experience',
-                          style: robotoBold.copyWith(fontSize: 18),
+                          style: AppTextStyles.titleLarge.copyWith(
+                              color: AppColors.textPrimary(context)),
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
                         icon: Icon(
-                          Icons.close,
-                          color: ColorResources.getRed(context),
+                          Icons.close_rounded,
+                          color: AppColors.textSecondary(context),
                         ),
                       ),
                     ],
@@ -134,7 +136,7 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
                                         : Icons.star_outline_rounded,
                                     color: filled
                                         ? const Color(0xFFFFB800)
-                                        : Colors.grey.shade400,
+                                        : AppColors.textMuted(context),
                                     size: 32,
                                   ),
                                 );
@@ -149,7 +151,7 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
                               'write_your_experience_here', context),
                           controller: _controller,
                           textInputAction: TextInputAction.done,
-                          fillColor: const Color(0xFFF4F5F8),
+                          fillColor: AppColors.surfaceVariant(context),
                         ),
                         const SizedBox(height: 16),
                         Text(
@@ -192,44 +194,18 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.06),
-                        blurRadius: 8,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
+                    color: AppColors.surface(context),
+                    border: Border(
+                        top: BorderSide(color: AppColors.outline(context))),
                   ),
                   child: Consumer<ServiceReviewProvider>(
                     builder: (context, provider, _) {
-                      if (provider.isSubmitting) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Center(child: CircularProgressIndicator()),
-                        );
-                      }
-                      return SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: () => _submit(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ServiceHistoryUi.primary,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text(
+                      return CustomButton(
+                        onTap: () => _submit(context),
+                        buttonText:
                             getTranslated('submit', context) ?? 'Submit',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
+                        radius: Dimensions.radiusDefault,
+                        isLoading: provider.isSubmitting,
                       );
                     },
                   ),
@@ -251,9 +227,9 @@ class _ServiceReviewBottomSheetState extends State<ServiceReviewBottomSheet> {
         width: 72,
         height: 72,
         decoration: BoxDecoration(
-          color: const Color(0xFFF4F5F8),
+          color: AppColors.surfaceVariant(context),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade300),
+          border: Border.all(color: AppColors.outline(context)),
         ),
         child: file != null
             ? ClipRRect(

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/auth_screen.dart';
 
 class GuestDialog extends StatelessWidget {
@@ -11,57 +13,53 @@ class GuestDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      child: Stack(clipBehavior: Clip.none, fit: StackFit.loose, children: [
-
-        Positioned(
-          left: 0, right: 0, top: -50,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(40),
-            child: Image.asset(Images.login, height: 80, width: 80),
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.only(top: 50),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-
-              Text(getTranslated('THIS_SECTION_IS_LOCK', context)!, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              Text(getTranslated('GOTO_LOGIN_SCREEN_ANDTRYAGAIN', context)!, textAlign: TextAlign.center, style: titilliumRegular),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-
-              Divider(height: 0, color: Theme.of(context).hintColor),
-              Row(children: [
-
-                Expanded(child: InkWell(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge)),
+      child: Padding(
+        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft(context),
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(Images.login, height: 56, width: 56),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            Text(
+              getTranslated('THIS_SECTION_IS_LOCK', context)!,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.titleLarge.copyWith(color: AppColors.textPrimary(context)),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Text(
+              getTranslated('GOTO_LOGIN_SCREEN_ANDTRYAGAIN', context)!,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary(context)),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            Row(children: [
+              Expanded(
+                child: CustomButton(
+                  isOutlined: true,
+                  buttonText: getTranslated('CANCEL', context),
                   onTap: () => Navigator.pop(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(borderRadius: BorderRadius.only(bottomLeft: Radius.circular(10))),
-                    child: Text(getTranslated('CANCEL', context)!, style: titilliumBold.copyWith(color: Theme.of(context).primaryColor)),
-                  ),
-                )),
-
-                Expanded(child: InkWell(
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              Expanded(
+                child: CustomButton(
+                  buttonText: getTranslated('LOGIN', context),
                   onTap: () => Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false),
-                  child: Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: Theme.of(context).primaryColor, borderRadius: const BorderRadius.only(bottomRight: Radius.circular(10))),
-                    child: Text(getTranslated('LOGIN', context)!, style: titilliumBold.copyWith(color: Colors.white)),
-                  ),
-                )),
-
-              ]),
-            ],
-          ),
+                ),
+              ),
+            ]),
+          ],
         ),
-
-      ]),
+      ),
     );
   }
 }

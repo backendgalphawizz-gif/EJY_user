@@ -17,6 +17,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/location_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
@@ -262,18 +263,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
             appContext: context,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            pinTheme: PinTheme(
-              shape: PinCodeFieldShape.box,
-              fieldHeight: 52,
-              fieldWidth: 48,
-              borderRadius: BorderRadius.circular(12),
-              selectedColor: primary,
-              selectedFillColor: Colors.white,
-              inactiveFillColor: ColorResources.getGrey(context),
-              inactiveColor: Colors.grey.shade300,
-              activeColor: primary,
-              activeFillColor: Colors.white,
-            ),
+            pinTheme: AuthFormStyles.pinTheme(context),
             enableActiveFill: true,
             onChanged: (code) {
               _otpInput = code;
@@ -286,7 +276,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
             const SizedBox(height: 8),
             Text(
               _otpErrorText!,
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
           const SizedBox(height: 12),
@@ -737,17 +727,10 @@ class SignUpWidgetState extends State<SignUpWidget> {
                         right: Dimensions.marginSizeDefault,
                         top: Dimensions.marginSizeSmall),
                     decoration: BoxDecoration(
-                      border: null,
-                      color: Theme.of(context).highlightColor,
-                      borderRadius: BorderRadius.circular(6),
-                      boxShadow: [
-                        BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 3,
-                            offset: const Offset(
-                                0, 1)) // changes position of shadow
-                      ],
+                      color: AppColors.surfaceVariant(context),
+                      border: Border.all(color: AppColors.outline(context)),
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusDefault),
                     ),
                     child: Column(
                       children: [
@@ -765,17 +748,29 @@ class SignUpWidgetState extends State<SignUpWidget> {
                                 Icon(
                                   Icons.location_on_outlined,
                                   size: 20,
+                                  color: Theme.of(context).primaryColor,
                                 ),
                                 SizedBox(
-                                  width: 15,
+                                  width: 12,
                                 ),
                                 Expanded(
                                     child: Text(
                                   _addressController.text == ''
                                       ? 'Address'
                                       : _addressController.text,
-                                  style: TextStyle(fontSize: 16),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: _addressController.text == ''
+                                        ? AppColors.textMuted(context)
+                                        : AppColors.textPrimary(context),
+                                  ),
                                 )),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: AppColors.textMuted(context),
+                                ),
                               ],
                             ),
                             width: MediaQuery.sizeOf(context).width,

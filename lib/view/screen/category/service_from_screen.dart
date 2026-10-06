@@ -8,8 +8,13 @@ import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/amount_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/section_header.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/checkout/widget/wallet_payment.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/payment/payment_screen.dart';
@@ -32,7 +37,6 @@ import '../../../provider/plan_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../../../provider/theme_provider.dart';
 import '../../../utill/app_constants.dart';
-import '../../../utill/color_resources.dart';
 import '../../../utill/custom_themes.dart';
 import '../../../utill/dimensions.dart';
 import '../../../utill/images.dart';
@@ -388,28 +392,24 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       top: false,
       bottom: true,
       child: Scaffold(
+        backgroundColor: AppColors.background(context),
         appBar: AppBar(
+          titleSpacing: 0,
           title: Row(children: [
-            InkWell(
-              onTap: () {
+            IconButton(
+              tooltip: 'Home',
+              onPressed: () {
                 Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => HomePage(),
                     ));
               },
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: const Icon(Icons.home, color: Colors.white, size: 20),
-              ),
+              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
             ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
             Text(
               'Book Service',
-              style: robotoRegular.copyWith(
-                fontSize: 18,
-                color: Colors.white,
-              ),
+              style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
             ),
           ]),
           automaticallyImplyLeading: false,
@@ -424,10 +424,12 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
             child: Form(
               key: _formKey,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // SizedBox(
-                  //   height: 20,
-                  // ),
+                  const SectionHeader(
+                    title: 'Contact Details',
+                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                  ),
                   // Name Field
                   TextFormField(
                     controller: nameController,
@@ -438,19 +440,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.person,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Name',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -468,19 +461,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.email,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Email',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -499,21 +483,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.phone_outlined,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Mobile',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
-                    ),
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                    ).copyWith(counterText: ''),
                   ),
                   const SizedBox(height: 15),
 
@@ -531,21 +505,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.phone_outlined,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Alternate Mobile No.',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
-                    ),
+                      prefixIcon: const Icon(Icons.phone_iphone_rounded),
+                    ).copyWith(counterText: ''),
                   ),
                   const SizedBox(height: 15),
 
@@ -563,45 +527,21 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       final addressText = addressController.text.trim();
                       return InkWell(
                         onTap: _openAddressMapPicker,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius:
+                            BorderRadius.circular(Dimensions.radiusDefault),
                         child: InputDecorator(
                           isEmpty: addressText.isEmpty,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor:
-                                ColorResources.lightSkyBlue.withOpacity(.3),
-                            prefixIcon: const Icon(
-                              Icons.location_on_outlined,
-                              size: 25,
-                            ),
-                            isDense: true,
+                          decoration: appInputDecoration(
+                            context,
                             hintText: 'Address',
-                            errorText: field.errorText,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            errorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Colors.red),
-                            ),
-                          ),
+                            prefixIcon: const Icon(Icons.location_on_outlined),
+                            suffixIcon: Icon(Icons.map_outlined,
+                                color: Theme.of(context).primaryColor),
+                          ).copyWith(errorText: field.errorText),
                           child: Text(
                             addressText,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.black,
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: AppColors.textPrimary(context),
                             ),
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
@@ -611,70 +551,107 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 15),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Select Time Slot',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
+                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                  const SectionHeader(
+                    title: 'Select Time Slot',
+                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
 
-                  InkWell(
-                    onTap: () {
-                      _selectDate(context);
-                    },
-                    child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                          color: ColorResources.lightSkyBlue.withOpacity(.3),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: ColorResources.black)),
-                      width: MediaQuery.sizeOf(context).width,
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Icon(Icons.calendar_month),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Text(
-                              selectedDate == null
-                                  ? 'Select Date'
-                                  : _formatDate(),
-                              style: TextStyle(
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.bold)),
-                        ],
+                  Material(
+                    color: AppColors.surfaceVariant(context),
+                    borderRadius:
+                        BorderRadius.circular(Dimensions.radiusDefault),
+                    child: InkWell(
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusDefault),
+                      onTap: () {
+                        _selectDate(context);
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                                Dimensions.radiusDefault),
+                            border:
+                                Border.all(color: AppColors.outline(context))),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                color: Theme.of(context).primaryColor),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                  selectedDate == null
+                                      ? 'Select Date'
+                                      : _formatDate(),
+                                  style: AppTextStyles.bodyLarge.copyWith(
+                                    color: selectedDate == null
+                                        ? AppColors.textMuted(context)
+                                        : AppColors.textPrimary(context),
+                                    fontWeight: FontWeight.w500,
+                                  )),
+                            ),
+                            Icon(Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.textMuted(context)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: 12),
                   timeSlotList.isEmpty
-                      ? const Center(
-                          child: Text(
-                          'No Slot',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ))
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface(context),
+                            borderRadius: BorderRadius.circular(
+                                Dimensions.radiusDefault),
+                            border:
+                                Border.all(color: AppColors.outline(context)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.schedule_rounded,
+                                  size: 18,
+                                  color: AppColors.textMuted(context)),
+                              const SizedBox(width: 6),
+                              Text(
+                                'No Slot',
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                    color: AppColors.textSecondary(context)),
+                              ),
+                            ],
+                          ),
+                        )
                       : SizedBox(
-                          height: 70,
-                          child: ListView.builder(
+                          height: 72,
+                          child: ListView.separated(
                             shrinkWrap: true,
                             scrollDirection: Axis.horizontal,
                             itemCount: timeSlotList?.length ?? 0,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 10),
                             itemBuilder: (context, index) {
+                              final isBooked = timeSlotList?[index]
+                                      .isBooked
+                                      .toString() ==
+                                  '1';
+                              final isSelected = !isBooked &&
+                                  timeSlot?.slotId.toString() ==
+                                      timeSlotList?[index].slotId.toString();
+                              final Color fg = isBooked
+                                  ? AppColors.textMuted(context)
+                                  : isSelected
+                                      ? Colors.white
+                                      : AppColors.textPrimary(context);
                               return InkWell(
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusDefault),
                                   onTap: () {
-                                    if (timeSlotList?[index]
-                                            .isBooked
-                                            .toString() ==
-                                        '1') {
+                                    if (isBooked) {
                                       Fluttertoast.showToast(
                                           msg: 'Slot Already Booked');
                                     } else {
@@ -682,52 +659,62 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                       setState(() {});
                                     }
                                   },
-                                  child: Card(
-                                      elevation: 7,
-                                      child: Container(
-                                        width: 100,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            color: timeSlotList?[index]
-                                                        .isBooked
-                                                        .toString() ==
-                                                    '1'
-                                                ? Colors.grey
-                                                : timeSlot?.slotId.toString() ==
-                                                        timeSlotList?[index]
-                                                            .slotId
-                                                            .toString()
-                                                    ? Colors.lightBlueAccent
-                                                    : Colors.white),
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                timeSlotList[index]
-                                                        .fromTimeDisplay ??
-                                                    timeSlotList[index]
-                                                        .fromTime ??
-                                                    '',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                              Text('To',
-                                                  style:
-                                                      TextStyle(fontSize: 10)),
-                                              Text(
-                                                timeSlotList[index]
-                                                        .toTimeDisplay ??
-                                                    timeSlotList[index]
-                                                        .toTime ??
-                                                    '',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                            ],
+                                  child: AnimatedContainer(
+                                    duration:
+                                        const Duration(milliseconds: 200),
+                                    width: 104,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                          Dimensions.radiusDefault),
+                                      color: isBooked
+                                          ? AppColors.surfaceVariant(context)
+                                          : isSelected
+                                              ? Theme.of(context).primaryColor
+                                              : AppColors.surface(context),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Theme.of(context).primaryColor
+                                            : AppColors.outline(context),
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            timeSlotList[index]
+                                                    .fromTimeDisplay ??
+                                                timeSlotList[index].fromTime ??
+                                                '',
+                                            style: AppTextStyles.labelMedium
+                                                .copyWith(
+                                              color: fg,
+                                              decoration: isBooked
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
                                           ),
-                                        ),
-                                      )));
+                                          Text('To',
+                                              style: AppTextStyles.caption
+                                                  .copyWith(color: fg)),
+                                          Text(
+                                            timeSlotList[index]
+                                                    .toTimeDisplay ??
+                                                timeSlotList[index].toTime ??
+                                                '',
+                                            style: AppTextStyles.labelMedium
+                                                .copyWith(
+                                              color: fg,
+                                              decoration: isBooked
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ));
                             },
                           ),
                         ),
@@ -766,45 +753,36 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   //     ),
                   //   ),
                   // ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  const SizedBox(
-                    height: 20,
+                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                  const SectionHeader(
+                    title: 'Note',
+                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
                   TextFormField(
                     controller: noteController,
                     maxLines: 4,
-                    decoration: InputDecoration(
-                        filled: true,
-                        fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                        hintText: 'Enter Note',
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: Colors.black))),
+                    decoration: appInputDecoration(
+                      context,
+                      hintText: 'Enter Note',
+                    ),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: Dimensions.paddingSizeLarge),
 
                   Padding(
                     padding: const EdgeInsets.only(
-                        left: Dimensions.paddingSizeDefault,
-                        right: Dimensions.paddingSizeDefault,
                         bottom: Dimensions.paddingSizeDefault),
                     child: Container(
-                      height: 50,
+                      height: 52,
                       width: MediaQuery.of(context).size.width,
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                          color: ColorResources.couponColor(context)
-                              .withOpacity(.5),
+                          color: AppColors.primarySoft(context),
                           borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
+                              Dimensions.radiusDefault),
                           border: Border.all(
-                              width: .5,
                               color: Theme.of(context)
                                   .primaryColor
-                                  .withOpacity(.9))),
+                                  .withValues(alpha: 0.35))),
                       child: Row(children: [
                         Expanded(
                           child: CompositedTransformTarget(
@@ -823,10 +801,19 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                         decoration: InputDecoration(
                                           hintText: 'Have a coupon?',
                                           hintStyle: titilliumRegular.copyWith(
+                                              color: AppColors.textMuted(
+                                                  context),
                                               fontSize:
                                                   Dimensions.fontSizeDefault),
                                           filled: false,
                                           border: InputBorder.none,
+                                          enabledBorder: InputBorder.none,
+                                          focusedBorder: InputBorder.none,
+                                          icon: Icon(
+                                              Icons.local_offer_outlined,
+                                              size: 20,
+                                              color: Theme.of(context)
+                                                  .primaryColor),
                                         ),
                                       ),
                                     ),
@@ -881,22 +868,14 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                   }
                                 },
                                 child: Container(
-                                    width: 100,
-                                    height: 60,
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context).primaryColor,
-                                        borderRadius: const BorderRadius.only(
-                                            bottomRight: Radius.circular(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            topRight: Radius.circular(Dimensions
-                                                .paddingSizeExtraSmall))),
+                                    width: 96,
+                                    height: 52,
+                                    color: Theme.of(context).primaryColor,
                                     child: Center(
                                         child: Text(
                                       getTranslated('APPLY', context)!,
-                                      style: titleRegular.copyWith(
-                                          color: Theme.of(context).cardColor,
-                                          fontSize: Dimensions.fontSizeLarge),
+                                      style: AppTextStyles.labelLarge
+                                          .copyWith(color: Colors.white),
                                     ))),
                               )
                             : Padding(
@@ -918,25 +897,16 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     height: Dimensions.paddingSizeSmall,
                   ),
 
-                  Container(
-                    height: 40,
-                    width: MediaQuery.of(context).size.width,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(.055),
-                    ),
-                    child: Center(
-                        child: Text(
-                      getTranslated('order_summary', context)!,
-                      style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
-                    )),
+                  SectionHeader(
+                    title: getTranslated('order_summary', context)!,
+                    padding: const EdgeInsets.only(
+                        bottom: Dimensions.paddingSizeSmall),
                   ),
                   // Total bill
-                  Container(
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: Dimensions.paddingSizeDefault,
+                        vertical: Dimensions.paddingSizeSmall),
                     child: Consumer<OrderProvider>(
                       builder: (context, order, child) {
                         _couponDiscount =
@@ -969,8 +939,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                   amount: PriceConverter.convertPrice(
                                       context, _couponDiscount)),
                               Divider(
-                                  height: 5,
-                                  color: Theme.of(context).hintColor),
+                                  height: 12,
+                                  color: AppColors.outline(context)),
                               AmountWidget(
                                   title:
                                       getTranslated('TOTAL_PAYABLE', context),
@@ -985,22 +955,17 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     height: Dimensions.paddingSizeSmall,
                   ),
                   // Payment Method — COD, Razorpay, Wallet (vertical, no scroll)
-                  Container(
-                    width: double.infinity,
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                  SectionHeader(
+                    title: getTranslated('payment_method', context)!,
+                    padding: const EdgeInsets.only(
+                        top: Dimensions.paddingSizeSmall,
+                        bottom: Dimensions.paddingSizeSmall),
+                  ),
+                  AppCard(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          getTranslated('payment_method', context)!,
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge),
-                        ),
-                        const SizedBox(
-                            height: Dimensions.paddingSizeExtraSmall),
                         ...List.generate(paymentMethods.length, (index) {
                           return CustomCheckBox(
                             index: index,
@@ -1018,65 +983,65 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      InkWell(
-                        onTap: () {
+                      OutlinedButton.icon(
+                        onPressed: () {
                           _selectImages();
                         },
-                        child: Container(
-                          width: 100,
-                          height: 40,
-                          child: Center(
-                              child: Text(
-                            'Add Images',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white),
-                          )),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: Colors.black),
-                        ),
+                        icon: const Icon(Icons.add_photo_alternate_outlined,
+                            size: 20),
+                        label: const Text('Add Images'),
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 130,
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _images.length,
-                      itemBuilder: (context, index) {
-                        return Stack(
-                          alignment: Alignment.topRight,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.all(8.0),
-                              child: Image.file(
-                                File(_images[index].path),
-                                width: 150,
-                                fit: BoxFit.cover,
+                  if (_images.isNotEmpty)
+                    SizedBox(
+                      height: 130,
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _images.length,
+                        itemBuilder: (context, index) {
+                          return Stack(
+                            alignment: Alignment.topRight,
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.all(8.0),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusDefault),
+                                  child: Image.file(
+                                    File(_images[index].path),
+                                    width: 150,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.cancel,
-                                color: Colors.red,
+                              IconButton(
+                                icon: Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.cancel,
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                                onPressed: () => _removeImage(index),
                               ),
-                              onPressed: () => _removeImage(index),
-                            ),
-                          ],
-                        );
-                      },
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
                   const SizedBox(
-                    height: 40,
+                    height: 28,
                   ),
                   Consumer<OrderProvider>(builder: (context, order, child) {
-                    return InkWell(
-                        // onTap: () {
-
-                        // },
+                    return CustomButton(
+                        buttonText: 'Book Now',
+                        radius: Dimensions.radiusDefault,
+                        isLoading: isLoading,
                         onTap: () async {
                           if (_formKey.currentState!.validate()) {
                             if (selectedDate == null) {
@@ -1155,25 +1120,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                               }
                             }
                           }
-                        },
-                        child: Center(
-                            child: isLoading
-                                ? CircularProgressIndicator()
-                                : Container(
-                                    height: 50,
-                                    width: 250,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Center(
-                                        child: Text(
-                                      'Book Now',
-                                      style: TextStyle(
-                                          color: ColorResources.white,
-                                          fontWeight: FontWeight.bold),
-                                    )),
-                                  )));
+                        });
                   }),
                   SizedBox(
                     height: 20,

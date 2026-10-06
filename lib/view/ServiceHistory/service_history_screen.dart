@@ -6,6 +6,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_detail_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
@@ -39,7 +40,7 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ServiceHistoryUi.pageBg,
+      backgroundColor: ServiceHistoryUi.pageBgOf(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -64,12 +65,7 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
         }
 
         if (orderProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(ServiceHistoryUi.primary),
-            ),
-          );
+          return const AppLoadingView();
         }
 
         if (orderProvider.serviceList.isEmpty) {

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/product_type.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/rating_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/home/widget/products_view.dart';
@@ -82,6 +83,7 @@ class _ProductDetailsState extends State<ProductDetails> {
         return true;
       },
       child: Scaffold(
+        backgroundColor: AppColors.background(context),
         appBar: AppBar(
           title: Row(children: [
             InkWell(
@@ -102,8 +104,7 @@ class _ProductDetailsState extends State<ProductDetails> {
             const SizedBox(width: Dimensions.paddingSizeSmall),
             Text(
               getTranslated('product_details', context)!,
-              style: robotoRegular.copyWith(
-                fontSize: 18,
+              style: AppTextStyles.titleLarge.copyWith(
                 color: Colors.white,
               ),
             ),
@@ -195,7 +196,12 @@ class _ProductDetailsState extends State<ProductDetails> {
                                       top: Dimensions.paddingSizeSmall),
                                   padding: const EdgeInsets.all(
                                       Dimensions.paddingSizeDefault),
-                                  color: Theme.of(context).cardColor,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surface(context),
+                                    border: Border.symmetric(
+                                        horizontal: BorderSide(
+                                            color: AppColors.outline(context))),
+                                  ),
                                   child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.center,
@@ -203,9 +209,9 @@ class _ProductDetailsState extends State<ProductDetails> {
                                         Text(
                                           getTranslated(
                                               'customer_reviews', context)!,
-                                          style: titilliumSemiBold.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeLarge),
+                                          style: AppTextStyles.titleMedium.copyWith(
+                                              color: AppColors.textPrimary(
+                                                  context)),
                                         ),
                                         const SizedBox(
                                           height: Dimensions.paddingSizeDefault,
@@ -214,7 +220,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                                           width: 230,
                                           height: 30,
                                           decoration: BoxDecoration(
-                                            color: ColorResources.visitShop(
+                                            color: AppColors.primarySoft(
                                                 context),
                                             borderRadius: BorderRadius.circular(
                                                 Dimensions
@@ -402,8 +408,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                         children: [
                           SizedBox(
                               height: MediaQuery.of(context).size.height,
-                              child: const Center(
-                                  child: CircularProgressIndicator())),
+                              child: const AppLoadingView()),
                         ],
                       ),
               );

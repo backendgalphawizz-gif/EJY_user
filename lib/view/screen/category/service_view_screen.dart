@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/category_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_card_view.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/home/widget/category_widget.dart';
 import 'package:provider/provider.dart';
@@ -31,13 +32,14 @@ class ServiceViewScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.72,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.8,
             ),
             itemCount: count,
             itemBuilder: (context, index) {
               return InkWell(
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                 onTap: () {
                   Navigator.push(
                     context,

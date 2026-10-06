@@ -5,7 +5,8 @@ import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/address/widget/address_list_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -20,12 +21,13 @@ class SavedBillingAddressListScreen extends StatelessWidget {
     Provider.of<ProfileProvider>(context, listen: false)
         .initAddressTypeList(context);
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (BuildContext context) =>
                 const AddNewAddressScreen(isBilling: true))),
         backgroundColor: ColorResources.getPrimary(context),
-        child: Icon(Icons.add, color: Theme.of(context).highlightColor),
+        child: const Icon(Icons.add_rounded, color: Colors.white),
       ),
       appBar:
           AppBar(title: Text(getTranslated('BILLING_ADDRESS_LIST', context)!)),
@@ -66,8 +68,10 @@ class SavedBillingAddressListScreen extends StatelessWidget {
                                   margin: const EdgeInsets.only(
                                       top: Dimensions.paddingSizeSmall),
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: ColorResources.getIconBg(context),
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusLarge),
+                                    color: AppColors.surface(context),
+                                    boxShadow: AppColors.cardShadow(context),
                                     border: index ==
                                             Provider.of<OrderProvider>(context)
                                                 .billingAddressIndex
@@ -75,7 +79,8 @@ class SavedBillingAddressListScreen extends StatelessWidget {
                                             width: 2,
                                             color:
                                                 Theme.of(context).primaryColor)
-                                        : null,
+                                        : Border.all(
+                                            color: AppColors.outline(context)),
                                   ),
                                   child: AddressListPage(
                                       address:
@@ -90,8 +95,8 @@ class SavedBillingAddressListScreen extends StatelessWidget {
                         alignment: Alignment.center,
                         margin: const EdgeInsets.only(
                             bottom: Dimensions.paddingSizeLarge),
-                        child:
-                            const NoInternetOrDataScreen(isNoInternet: false),
+                        child: const AppEmptyView(
+                            icon: Icons.location_off_outlined),
                       )
               ],
             ),

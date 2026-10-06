@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 
 extension EmailValidator on String {
   bool isValidEmail() {
@@ -8,6 +10,52 @@ extension EmailValidator on String {
             r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$')
         .hasMatch(this);
   }
+}
+
+/// Shared input decoration so raw fields can match [CustomTextField].
+InputDecoration appInputDecoration(
+  BuildContext context, {
+  String? hintText,
+  Widget? prefixIcon,
+  Widget? suffixIcon,
+  Color? fillColor,
+  BorderRadius? borderRadius,
+  bool strongBorder = false,
+  EdgeInsetsGeometry? contentPadding,
+}) {
+  final radius =
+      borderRadius ?? BorderRadius.circular(Dimensions.radiusDefault);
+  final outlineColor = strongBorder
+      ? Theme.of(context).hintColor
+      : AppColors.outline(context);
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  return InputDecoration(
+    hintText: hintText ?? '',
+    filled: true,
+    fillColor: fillColor ?? Theme.of(context).highlightColor,
+    contentPadding: contentPadding ??
+        const EdgeInsets.symmetric(vertical: 14.0, horizontal: 16),
+    isDense: true,
+    counterText: '',
+    prefixIcon: prefixIcon,
+    suffixIcon: suffixIcon,
+    hintStyle: titilliumRegular.copyWith(
+      color: Theme.of(context).hintColor,
+      fontSize: Dimensions.fontSizeDefault,
+    ),
+    errorStyle: const TextStyle(height: 1.3, fontSize: Dimensions.fontSizeSmall),
+    border: border(outlineColor),
+    enabledBorder: border(outlineColor),
+    disabledBorder: border(AppColors.outline(context).withValues(alpha: 0.6)),
+    focusedBorder: border(Theme.of(context).primaryColor, 1.4),
+    errorBorder: border(Theme.of(context).colorScheme.error),
+    focusedErrorBorder: border(Theme.of(context).colorScheme.error, 1.4),
+  );
 }
 
 class CustomTextField extends StatelessWidget {
@@ -58,25 +106,8 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        border: isBorder
-            ? Border.all(width: .8, color: Theme.of(context).hintColor)
-            : null,
-        color: Theme.of(context).highlightColor,
-        borderRadius: isPhoneNumber
-            ? const BorderRadius.only(
-                topRight: Radius.circular(6), bottomRight: Radius.circular(6))
-            : BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 3,
-              offset: const Offset(0, 1)) // changes position of shadow
-        ],
-      ),
       child: TextFormField(
         textAlign: textAlign != null
             ? textAlign!
@@ -94,15 +125,17 @@ class CustomTextField extends StatelessWidget {
                 : null,
         focusNode: focusNode,
         keyboardType: textInputType ?? TextInputType.text,
-        //keyboardType: TextInputType.number,
         enabled: isEnable,
         initialValue: null,
+        cursorColor: Theme.of(context).primaryColor,
+        style: robotoRegular.copyWith(
+          color: Theme.of(context).textTheme.bodyLarge?.color,
+        ),
         textInputAction: textInputAction ?? TextInputAction.next,
         onChanged: (value) {},
         onFieldSubmitted: (v) {
           FocusScope.of(context).requestFocus(nextNode);
         },
-        //autovalidate: true,
         inputFormatters: [
           isPhoneNumber
               ? FilteringTextInputFormatter.digitsOnly
@@ -116,21 +149,17 @@ class CustomTextField extends StatelessWidget {
           }
           return null;
         },
-        decoration: InputDecoration(
-          hintText: hintText ?? '',
-          filled: fillColor != null,
+        decoration: appInputDecoration(
+          context,
+          hintText: hintText,
+          prefixIcon: prefixIcon,
           fillColor: fillColor,
-          contentPadding:
-              const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15),
-          isDense: true,
-          counterText: '',
-          prefixIcon: prefixIcon ?? SizedBox(),
-          focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Theme.of(context).primaryColor)),
-          hintStyle:
-              titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-          errorStyle: const TextStyle(height: 1.5),
-          border: InputBorder.none,
+          strongBorder: isBorder,
+          borderRadius: isPhoneNumber
+              ? const BorderRadius.only(
+                  topRight: Radius.circular(Dimensions.radiusDefault),
+                  bottomRight: Radius.circular(Dimensions.radiusDefault))
+              : null,
         ),
       ),
     );

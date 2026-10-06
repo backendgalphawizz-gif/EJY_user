@@ -168,9 +168,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/search_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:provider/provider.dart';
 
@@ -214,17 +216,26 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).primaryColor;
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).highlightColor,
+        color: AppColors.surface(context),
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
+          topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+          topRight: Radius.circular(Dimensions.radiusExtraLarge),
         ),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Container(
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: AppColors.outline(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+          ),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
         FlutterSlider(
           values: [
             double.parse(_firstPriceController.text),
@@ -236,14 +247,21 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
           trackBar: FlutterSliderTrackBar(
             activeTrackBarHeight: 5,
             inactiveTrackBarHeight: 5,
-            activeTrackBar: BoxDecoration(color: Colors.blue),
+            activeTrackBar: BoxDecoration(
+              color: primary,
+              borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+            ),
+            inactiveTrackBar: BoxDecoration(
+              color: AppColors.outline(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+            ),
           ),
           handler: FlutterSliderHandler(
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
-                border: Border.all(color: Colors.blue, width: 2),
+                border: Border.all(color: primary, width: 2),
               ),
             ),
           ),
@@ -252,7 +270,7 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white,
-                border: Border.all(color: Colors.blue, width: 2),
+                border: Border.all(color: primary, width: 2),
               ),
             ),
           ),
@@ -290,13 +308,8 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                       controller: _firstPriceController,
                       style: titilliumBold.copyWith(
                           fontSize: Dimensions.fontSizeSmall),
-                      decoration: InputDecoration(
-                        hintText: getTranslated('min', context),
-                        border: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: Theme.of(context).primaryColor),
-                        ),
-                      ),
+                      decoration: appInputDecoration(context,
+                          hintText: getTranslated('min', context)),
                     ),
                   ),
                   Padding(
@@ -315,13 +328,8 @@ class SearchFilterBottomSheetState extends State<SearchFilterBottomSheet> {
                         textInputAction: TextInputAction.done,
                         style: titilliumBold.copyWith(
                             fontSize: Dimensions.fontSizeSmall),
-                        decoration: InputDecoration(
-                          hintText: getTranslated('max', context),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color: Theme.of(context).primaryColor),
-                          ),
-                        ),
+                        decoration: appInputDecoration(context,
+                            hintText: getTranslated('max', context)),
                       ),
                     ),
                   ),
@@ -391,8 +399,11 @@ class MyCheckBox extends StatelessWidget {
       title: Text(title!,
           style:
               titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
-      checkColor: Theme.of(context).primaryColor,
-      activeColor: Colors.transparent,
+      checkColor: Colors.white,
+      activeColor: Theme.of(context).primaryColor,
+      dense: true,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
       value: Provider.of<SearchProvider>(context).filterIndex == index,
       onChanged: (isChecked) {
         if (isChecked!) {

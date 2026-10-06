@@ -6,6 +6,7 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/cart_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -33,20 +34,21 @@ class CartWidget extends StatelessWidget {
         ));
       },
       child: Container(
-        margin: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        decoration: BoxDecoration(
+          color: Theme.of(context).highlightColor,
+          border: Border(bottom: BorderSide(color: AppColors.outline(context))),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start,mainAxisAlignment:  MainAxisAlignment.start,
             children: [
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                border: Border.all(color: Theme.of(context).primaryColor.withOpacity(.20),width: 1)
+              color: AppColors.surfaceVariant(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                border: Border.all(color: AppColors.outline(context),width: 1)
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
               child: FadeInImage.assetNetwork(
                 placeholder: Images.placeholder, height: 60, width: 60,
                 image: '${Provider.of<SplashProvider>(context,listen: false).baseUrls!.productThumbnailUrl}/${cartModel!.thumbnail}',

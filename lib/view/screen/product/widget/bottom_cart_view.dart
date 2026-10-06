@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/product_details_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/cart_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -59,18 +60,11 @@ class _BottomCartViewState extends State<BottomCartView> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 60,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      height: 72,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).highlightColor,
-        borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(10), topRight: Radius.circular(10)),
-        boxShadow: [
-          BoxShadow(
-              color: Theme.of(context).hintColor,
-              blurRadius: .5,
-              spreadRadius: .1)
-        ],
+        color: AppColors.surface(context),
+        border: Border(top: BorderSide(color: AppColors.outline(context))),
       ),
       child: Row(children: [
         Expanded(
@@ -109,7 +103,7 @@ class _BottomCartViewState extends State<BottomCartView> {
                         cart.cartList.length.toString(),
                         style: titilliumSemiBold.copyWith(
                             fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Theme.of(context).highlightColor),
+                            color: const Color(0xFFFFFFFF)),
                       ),
                     );
                   }),
@@ -159,14 +153,14 @@ class _BottomCartViewState extends State<BottomCartView> {
                     margin: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                       color: ColorResources.getPrimary(context),
                     ),
                     child: Text(
                       getTranslated('add_to_cart', context)!,
-                      style: titilliumSemiBold.copyWith(
+                      style: AppTextStyles.labelLarge.copyWith(
                           fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).highlightColor),
+                          color: const Color(0xFFFFFFFF)),
                     ),
                   ),
                 )),

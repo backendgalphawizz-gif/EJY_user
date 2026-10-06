@@ -22,8 +22,8 @@ class ColorResources {
 
   static Color getHarlequin(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF257800)
-        : const Color(0xFF3FCC01);
+        ? const Color(0xFF22A355)
+        : AppColors.success;
   }
 
   static Color getCheris(BuildContext context) {
@@ -34,14 +34,14 @@ class ColorResources {
 
   static Color getTextTitle(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFFFFFFFF)
-        : const Color(0xFF000743);
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
   }
 
   static Color getGrey(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF808080)
-        : const Color(0xFFF1F1F1);
+        ? AppColors.darkSurfaceVariant
+        : AppColors.lightSurfaceVariant;
   }
 
   static Color getRed(BuildContext context) {
@@ -50,50 +50,50 @@ class ColorResources {
 
   static Color getYellow(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF916129)
+        ? const Color(0xFFB7791F)
         : const Color(0xFFFFAA47);
   }
 
   static Color getHint(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFFc7c7c7)
-        : const Color(0xFF9E9E9E);
+        ? AppColors.darkTextMuted
+        : AppColors.lightTextMuted;
   }
 
   static Color getGainsBoro(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF999999)
-        : const Color(0xFFE6E6E6);
+        ? AppColors.darkOutline
+        : AppColors.lightOutline;
   }
 
   static Color getTextBg(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF414345)
-        : const Color(0xFFF8FBFD);
+        ? AppColors.darkSurfaceVariant
+        : const Color(0xFFF8FAFC);
   }
 
   static Color getIconBg(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF2e2e2e)
-        : const Color(0xFFF9F9F9);
+        ? AppColors.darkSurface
+        : AppColors.lightBackground;
   }
 
   static Color getHomeBg(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF3d3d3d)
-        : const Color(0xFFFCFCFC);
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
   }
 
   static Color getImageBg(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF3f4347)
-        : const Color(0xFFE2F0FF);
+        ? AppColors.darkSurfaceVariant
+        : const Color(0xFFF1F4F8);
   }
 
   static Color getSellerTxt(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF517091)
-        : const Color(0xFF92C6FF);
+        ? const Color(0xFF7C9CC0)
+        : const Color(0xFF5B8DD6);
   }
 
   static Color getChatIcon(BuildContext context) {
@@ -104,14 +104,14 @@ class ColorResources {
 
   static Color getLowGreen(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF7d8085)
+        ? AppColors.darkSurfaceVariant
         : const Color(0xFFEFF6FE);
   }
 
   static Color getGreen(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF167d3c)
-        : const Color(0xFF23CB60);
+        ? const Color(0xFF22A355)
+        : AppColors.success;
   }
 
   static Color getFloatingBtn(BuildContext context) {
@@ -122,14 +122,14 @@ class ColorResources {
 
   static Color getPrimary(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFFf0f0f0)
+        ? const Color(0xFFFF5A5A)
         : Theme.of(context).primaryColor;
   }
 
   static Color getSearchBg(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFF585a5c)
-        : const Color(0xFFF4F7FC);
+        ? AppColors.darkSurfaceVariant
+        : AppColors.lightSurfaceVariant;
   }
 
   static Color getArrowButtonColor(BuildContext context) {
@@ -146,7 +146,7 @@ class ColorResources {
 
   static Color visitShop(BuildContext context) {
     return Provider.of<ThemeProvider>(context).darkTheme
-        ? const Color(0xFFF4F7FC)
+        ? AppColors.darkSurfaceVariant
         : const Color(0xFFF3F5F9);
   }
 
@@ -172,28 +172,28 @@ class ColorResources {
   static const Color redLight = Color(0xFFE50019);
   static const Color redFDark = Color(0xFFBF3526);
   static const Color yellow = Color(0xFFFFAA47);
-  static const Color hintTextColor = Color(0xff9E9E9E);
-  static const Color gainsBg = Color(0xffE6E6E6);
+  static const Color hintTextColor = Color(0xff9CA3AF);
+  static const Color gainsBg = Color(0xffE4E7EC);
   static const Color textBg = Color(0xffF3F9FF);
-  static const Color iconBg = Color(0xffF9F9F9);
-  static const Color homeBg = Color(0xffF0F0F0);
-  static const Color imageBg = Color(0xffE2F0FF);
+  static const Color iconBg = Color(0xffF6F7F9);
+  static const Color homeBg = Color(0xffF6F7F9);
+  static const Color imageBg = Color(0xffF1F4F8);
   static const Color sellerText = Color(0xff92C6FF);
   static const Color chatIconColor = Color(0xffD4D4D4);
   static const Color lowGreen = Color(0xffEFF6FE);
-  static const Color green = Color(0xff23CB60);
+  static const Color green = Color(0xff16A34A);
 
   static const Map<int, Color> colorMap = {
-    50: Color(0x20002643),
-    100: Color(0x33002643),
-    200: Color(0x46002643),
-    300: Color(0x59002643),
-    400: Color(0x6C002643),
-    500: Color(0x80002643),
-    600: Color(0x99002643),
-    700: Color(0xB2002643),
-    800: Color(0xCC002643),
-    900: Color(0xE5002643)
+    50: Color(0xFFFFECEC),
+    100: Color(0xFFFFCFCF),
+    200: Color(0xFFFFA8A8),
+    300: Color(0xFFFF8080),
+    400: Color(0xFFFF5A5A),
+    500: Color(0xFFFF3030),
+    600: Color(0xFFE62929),
+    700: Color(0xFFCC2222),
+    800: Color(0xFFB21B1B),
+    900: Color(0xFF8C1414)
   };
 
   static const MaterialColor primaryMaterial =

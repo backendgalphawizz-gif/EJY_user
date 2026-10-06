@@ -3,7 +3,9 @@ import 'package:flutter_sixvalley_ecommerce/data/model/response/review_model.dar
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_details_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -37,39 +39,34 @@ class ServiceReviewWidget extends StatelessWidget {
                   width: Dimensions.chooseReviewImageSize, fit: BoxFit.cover),
             ),
           ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+          const SizedBox(width: Dimensions.paddingSizeSmall),
 
 
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${reviewModel.customer == null ? getTranslated('user_not_exist', context): reviewModel.customer!.fName ?? ''} ${
                   reviewModel.customer == null ? '' : reviewModel.customer!.lName ?? ''}',
-                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                style: AppTextStyles.titleSmall.copyWith(color: AppColors.textPrimary(context)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              const SizedBox(height: 2),
+              Row(children: [
+                const Icon(Icons.star_rounded, color: AppColors.accentOrange, size: 18),
+                const SizedBox(width: 2),
+                Text('${(reviewModel.rating ?? 0).toString()} /5',
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary(context)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                ),
+              ]),
             ]),
-
-
-            Row(children: [
-              const Icon(Icons.star,color: Colors.orange),
-
-              Text('${(reviewModel.rating ?? 0).toString()} /5',
-                style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-              ),
-            ]),
-          ]),
-        ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-        Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-          child: Text(reviewModel.comment??'', textAlign: TextAlign.left,
-            style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
-                fontSize: Dimensions.fontSizeDefault),
-            maxLines: 3, overflow: TextOverflow.ellipsis,
           ),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+
+        Text(reviewModel.comment??'', textAlign: TextAlign.left,
+          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary(context), height: 1.4),
+          maxLines: 3, overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -96,7 +93,7 @@ class ServiceReviewWidget extends StatelessWidget {
                         margin: const EdgeInsets.only(
                             right: Dimensions.paddingSizeSmall),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                           child: FadeInImage.assetNetwork(
                             placeholder: Images.placeholder,
                             height: Dimensions.chooseReviewImageSize,
@@ -128,8 +125,8 @@ class ServiceReviewShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: shimmerBase(context),
+      highlightColor: shimmerHighlight(context),
       enabled: Provider.of<ProductDetailsProvider>(context).reviewList == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [

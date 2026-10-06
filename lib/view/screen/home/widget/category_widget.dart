@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/category.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:provider/provider.dart';
 class CategoryWidget extends StatelessWidget {
   final Category category;
@@ -12,38 +13,48 @@ class CategoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column( children: [
-      Container(
-        height: MediaQuery.of(context).size.width/5.1,
-        width: MediaQuery.of(context).size.width/4.9,
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).primaryColor.withOpacity(.2)),
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeThirtyFive),
-          color: Theme.of(context).highlightColor,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeThirtyFive),
-          child: FadeInImage.assetNetwork(
-            fit: BoxFit.cover,
-            placeholder: Images.placeholder,
-            image: '${Provider.of<SplashProvider>(context,listen: false).baseUrls!.categoryImageUrl}'
-                '/${category.icon}',
-            imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholder, fit: BoxFit.cover,),
+    final double imageSize = MediaQuery.of(context).size.width / 5.6;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeExtraSmall,
+        vertical: Dimensions.paddingSizeSmall,
+      ),
+      decoration: appCardDecoration(context),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: imageSize,
+            width: imageSize,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              child: FadeInImage.assetNetwork(
+                fit: BoxFit.cover,
+                placeholder: Images.placeholder,
+                image: '${Provider.of<SplashProvider>(context,listen: false).baseUrls!.categoryImageUrl}'
+                    '/${category.icon}',
+                imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholder, fit: BoxFit.cover,),
+              ),
+            ),
           ),
-        ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(category.name!,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+              color: AppColors.textPrimary(context),
+            ),
+          ),
+        ],
       ),
-
-      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-      Center(
-        child: Text(category.name!,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall,fontWeight: FontWeight.bold,
-              color: ColorResources.getTextTitle(context)),
-        ),
-      ),
-
-    ]);
+    );
   }
 }

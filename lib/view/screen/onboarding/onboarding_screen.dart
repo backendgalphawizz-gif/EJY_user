@@ -4,9 +4,11 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/onboarding_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/auth_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -29,6 +31,7 @@ class OnBoardingScreen extends StatelessWidget {
     double height = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -38,73 +41,80 @@ class OnBoardingScreen extends StatelessWidget {
             child: Image.asset(Images.background, fit: BoxFit.fill),
           ),
           Consumer<OnBoardingProvider>(
-            builder: (context, onBoardingList, child) => ListView(
-              children: [
-                SizedBox(
-                  height: height*0.7,
-                  child: PageView.builder(
-                    itemCount: onBoardingList.onBoardingList.length,
-                    controller: _pageController,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: Column(
-                          children: [
-                            Image.asset(onBoardingList.onBoardingList[index].imageUrl, height: height*0.5),
-                            Text(onBoardingList.onBoardingList[index].title, style: titilliumBold.copyWith(fontSize: height*0.035), textAlign: TextAlign.center),
-                            Text(onBoardingList.onBoardingList[index].description, textAlign: TextAlign.center, style: titilliumRegular.copyWith(
-                              fontSize: height*0.015,
-                            )),
-                          ],
-                        ),
-                      );
-                    },
-                    onPageChanged: (index) {
-                      onBoardingList.changeSelectIndex(index);
-                    },
+            builder: (context, onBoardingList, child) => SafeArea(
+              child: ListView(
+                children: [
+                  SizedBox(
+                    height: height*0.7,
+                    child: PageView.builder(
+                      itemCount: onBoardingList.onBoardingList.length,
+                      controller: _pageController,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Dimensions.paddingSizeExtraLarge,
+                            vertical: Dimensions.paddingSizeDefault,
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: Image.asset(
+                                  onBoardingList.onBoardingList[index].imageUrl,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeLarge),
+                              Text(
+                                onBoardingList.onBoardingList[index].title,
+                                style: AppTextStyles.headlineMedium.copyWith(
+                                  color: AppColors.textPrimary(context),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: Dimensions.paddingSizeSmall),
+                              Text(
+                                onBoardingList.onBoardingList[index].description,
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: AppColors.textSecondary(context),
+                                  height: 1.45,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      onPageChanged: (index) {
+                        onBoardingList.changeSelectIndex(index);
+                      },
+                    ),
                   ),
-                ),
-                Column(
-                  children: [
-                    const SizedBox(height: 50),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: _pageIndicators(onBoardingList.onBoardingList, context),
-                      ),
+                  const SizedBox(height: 36),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: _pageIndicators(onBoardingList.onBoardingList, context),
+                  ),
+                  const SizedBox(height: 28),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: CustomButton(
+                      radius: Dimensions.radiusDefault,
+                      buttonText: onBoardingList.selectedIndex == onBoardingList.onBoardingList.length - 1
+                          ? getTranslated('GET_STARTED', context)!
+                          : getTranslated('NEXT', context)!,
+                      onTap: () {
+                        if (Provider.of<OnBoardingProvider>(context, listen: false).selectedIndex == onBoardingList.onBoardingList.length - 1) {
+                          Provider.of<SplashProvider>(context, listen: false).disableIntro();
+                          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context) => const AuthScreen()));
+                        } else {
+                          _pageController.animateToPage(Provider.of<OnBoardingProvider>(context, listen: false).selectedIndex+1, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                        }
+                      },
                     ),
-                    Container(
-                      height: 45,
-                      margin: const EdgeInsets.symmetric(horizontal: 70, vertical: Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          gradient: LinearGradient(colors: [
-                            Theme.of(context).primaryColor,
-                            Theme.of(context).primaryColor,
-                            Theme.of(context).primaryColor,
-                          ])),
-                      child: TextButton(
-                        onPressed: () {
-                          if (Provider.of<OnBoardingProvider>(context, listen: false).selectedIndex == onBoardingList.onBoardingList.length - 1) {
-                            Provider.of<SplashProvider>(context, listen: false).disableIntro();
-                            Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context) => const AuthScreen()));
-                          } else {
-                            _pageController.animateToPage(Provider.of<OnBoardingProvider>(context, listen: false).selectedIndex+1, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
-                          }
-                        },
-                        child: Container(
-                          width: double.infinity,
-                          alignment: Alignment.center,
-                          child: Text(onBoardingList.selectedIndex == onBoardingList.onBoardingList.length - 1
-                              ? getTranslated('GET_STARTED', context)! : getTranslated('NEXT', context)!,
-                              style: titilliumSemiBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: Dimensions.paddingSizeLarge),
+                ],
+              ),
             ),
           ),
         ],
@@ -113,17 +123,21 @@ class OnBoardingScreen extends StatelessWidget {
   }
 
   List<Widget> _pageIndicators(var onBoardingList, BuildContext context) {
-    List<Container> indicators = [];
+    List<Widget> indicators = [];
+    final selected = Provider.of<OnBoardingProvider>(context).selectedIndex;
 
     for (int i = 0; i < onBoardingList.length; i++) {
+      final isSelected = i == selected;
       indicators.add(
-        Container(
-          width: i == Provider.of<OnBoardingProvider>(context).selectedIndex ? 18 : 7,
-          height: 7,
-          margin: const EdgeInsets.only(right: 5),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          width: isSelected ? 22 : 8,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
-            color: i == Provider.of<OnBoardingProvider>(context).selectedIndex ? Theme.of(context).primaryColor : Colors.white,
-            borderRadius: i == Provider.of<OnBoardingProvider>(context).selectedIndex ? BorderRadius.circular(50) : BorderRadius.circular(25),
+            color: isSelected ? Theme.of(context).primaryColor : AppColors.outline(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
           ),
         ),
       );

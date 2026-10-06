@@ -6,8 +6,11 @@ import 'package:flutter_sixvalley_ecommerce/provider/brand_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/category_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/top_seller_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/product/brand_and_category_product_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/product/product_details_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/topSeller/top_seller_product_screen.dart';
@@ -97,23 +100,42 @@ class BannersView extends StatelessWidget {
       builder: (context, bannerProvider, child) {
         if (bannerProvider.mainBannerList == null) {
           return Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: shimmerBase(context),
+            highlightColor: shimmerHighlight(context),
             child: Container(
               height: bannerHeight,
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: ColorResources.white,
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                color: shimmerBase(context),
               ),
             ),
           );
         }
 
         if (bannerProvider.mainBannerList!.isEmpty) {
-          return SizedBox(
+          return Container(
             height: bannerHeight,
-            child: const Center(child: Text('No banner available')),
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceVariant(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.image_outlined,
+                      size: 32, color: AppColors.textMuted(context)),
+                  const SizedBox(height: 6),
+                  Text(
+                    'No banner available',
+                    style: AppTextStyles.bodyMedium
+                        .copyWith(color: AppColors.textSecondary(context)),
+                  ),
+                ],
+              ),
+            ),
           );
         }
 
@@ -159,17 +181,13 @@ class BannersView extends StatelessWidget {
                           },
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              borderRadius: BorderRadius.circular(
+                                  Dimensions.radiusLarge),
+                              boxShadow: AppColors.cardShadow(context),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(
+                                  Dimensions.radiusLarge),
                               child: FadeInImage.assetNetwork(
                                 placeholder: Images.placeholder,
                                 fit: BoxFit.cover,

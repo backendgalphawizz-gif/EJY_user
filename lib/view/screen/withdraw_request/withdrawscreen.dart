@@ -5,7 +5,6 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
@@ -14,7 +13,9 @@ import 'package:provider/provider.dart';
 
 import '../../../helper/price_converter.dart';
 import '../../../provider/splash_provider.dart';
-import '../../../utill/color_resources.dart';
+import '../../../utill/app_colors.dart';
+import '../../basewidget/app_card.dart';
+import '../../basewidget/app_state_views.dart';
 import '../../../utill/custom_themes.dart';
 import '../../../utill/dimensions.dart';
 import '../../basewidget/custom_app_bar.dart';
@@ -39,6 +40,7 @@ class _WithDrawRequestState extends State<WithDrawRequest> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -52,12 +54,9 @@ class _WithDrawRequestState extends State<WithDrawRequest> {
             child: Consumer<PlanProvider>(
                 builder: (context, orderProvider, child) =>
                     Provider.of<PlanProvider>(context).isLoading
-                        ? Center(
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Theme.of(context).primaryColor,
-                              ),
-                            ),
+                        ? const Padding(
+                            padding: EdgeInsets.only(top: 120),
+                            child: AppLoadingView(),
                           )
                         : ListView.builder(
                             physics: const NeverScrollableScrollPhysics(),
@@ -113,69 +112,85 @@ class _WithDrawItemState extends State<WithDrawItem> {
   @override
   Widget build(BuildContext context) {
     final splashProvider = Provider.of<SplashProvider>(context, listen: false);
+    final symbol = splashProvider.myCurrency!.symbol;
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        // color: ColorResources.getImageBg(context),
-        borderRadius: BorderRadius.circular(10),
-
-        border: Border.all(
-            color: true
-                ? ColorResources.getPrimary(context)
-                : ColorResources.getSellerTxt(context),
-            width: 2),
-      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      margin: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeExtraSmall),
+      decoration: appCardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "${widget.plan?.walletType?.toString().toUpperCase()}",
-            style: robotoBold,
-          ),
-          // Html(data : "Description: " +"${widget.plan!.status?.toString().toUpperCase()}"),
-          Text(
-            "Total Amount : ${splashProvider.myCurrency!.symbol}${widget.plan?.amount?.toString().toUpperCase()}",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          SizedBox(
-            height: 10,
-          ),
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft(context),
+                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+              ),
+              child: Text(
+                "${widget.plan?.walletType?.toString().toUpperCase()}",
+                style: AppTextStyles.labelMedium
+                    .copyWith(color: Theme.of(context).primaryColor),
+              ),
+            ),
+            const Spacer(),
+            Text(
+              "$symbol${widget.plan?.amount?.toString().toUpperCase()}",
+              style: AppTextStyles.titleMedium
+                  .copyWith(color: AppColors.textPrimary(context)),
+            ),
+          ]),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Divider(height: 1, color: AppColors.outline(context)),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          _row(context, "Total Amount",
+              "$symbol${widget.plan?.amount?.toString().toUpperCase()}"),
+          _row(context, "Admin Commission",
+              "$symbol${widget.plan?.adminCommission}"),
+          _row(context, "Tds", "$symbol ${widget.plan?.tds}"),
+          _row(context, "Repurchase Income",
+              "$symbol${widget.plan?.repurchaseIncome?.toString().toUpperCase()}"),
+          _row(context, "Receive Amount",
+              "$symbol${widget.plan?.remaningAmount}",
+              highlight: true),
+          _row(context, "Created at",
+              "${widget.plan?.createdAt?.toString().toUpperCase()}"),
+        ],
+      ),
+    );
+  }
 
-          Text(
-            "Admin Commission: ${splashProvider.myCurrency!.symbol}${widget.plan?.adminCommission}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+  Widget _row(BuildContext context, String label, String value,
+      {bool highlight = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(label,
+                style: AppTextStyles.bodySmall
+                    .copyWith(color: AppColors.textSecondary(context))),
           ),
-          Text(
-            "Tds:${splashProvider.myCurrency!.symbol} ${widget.plan?.tds}",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Text(
-            "Repurchase Income: ${splashProvider.myCurrency!.symbol}${widget.plan?.repurchaseIncome?.toString().toUpperCase()}",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Text(
-            "Receive Amount: ${splashProvider.myCurrency!.symbol}${widget.plan?.remaningAmount}",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-
-          Text(
-            "Created at: ${widget.plan?.createdAt?.toString().toUpperCase()}",
-            style: TextStyle(fontWeight: FontWeight.bold),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: highlight
+                    ? AppColors.success
+                    : AppColors.textPrimary(context),
+              ),
+            ),
           ),
         ],
-        // trailing: Icon(
-        //   _isExpanded! ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-        // ),
-
-        // Ensure the entire tile has a clickable area
-
-        // Add any actions or additional information here
       ),
     );
   }
 }
-
 class CustomEditDialog extends StatefulWidget {
   final wallet_type;
   final amount;
@@ -212,11 +227,10 @@ class CustomEditDialogState extends State<CustomEditDialog> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: Provider.of<ThemeProvider>(context).darkTheme
-              ? const Color(0xFF25282B)
-              : const Color(0xFFFCFCFC),
+          color: AppColors.surface(context),
           borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(25), topRight: Radius.circular(25)),
+              topLeft: Radius.circular(Dimensions.radiusExtraLarge),
+              topRight: Radius.circular(Dimensions.radiusExtraLarge)),
         ),
         child: Container(
           width: double.infinity,
@@ -565,10 +579,16 @@ class CustomEditDialogState extends State<CustomEditDialog> {
                             withdrawBalance();
                           }
                         },
-                        child: Card(
-                          color: Theme.of(context).primaryColor,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: Dimensions.paddingSizeSmall),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).primaryColor,
+                            borderRadius: BorderRadius.circular(
+                                Dimensions.radiusDefault),
+                          ),
                           child: SizedBox(
-                            height: 40,
+                            height: 50,
                             child: Center(
                               child: Text("Withdraw",
                                   style: const TextStyle(
@@ -580,10 +600,7 @@ class CustomEditDialogState extends State<CustomEditDialog> {
                         ),
                       );
                     })
-                  : Center(
-                      child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).primaryColor))),
+                  : const AppLoadingView(),
             ],
           ),
         ),

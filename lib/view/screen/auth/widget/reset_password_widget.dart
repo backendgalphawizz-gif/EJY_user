@@ -123,14 +123,11 @@ class ResetPasswordWidgetState extends State<ResetPasswordWidget> {
 
             Container(
               margin: const EdgeInsets.only(left: 20, right: 20, bottom: 20, top: 30),
-              child: Provider.of<AuthProvider>(context).isLoading
-                  ? Center(child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Theme.of(context).primaryColor,
-                  ),
-                ),
-              )
-                  : CustomButton(onTap: resetPassword, buttonText: getTranslated('reset_password', context)),
+              child: CustomButton(
+                onTap: resetPassword,
+                buttonText: getTranslated('reset_password', context),
+                isLoading: Provider.of<AuthProvider>(context).isLoading,
+              ),
             ),
 
 

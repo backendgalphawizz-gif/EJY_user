@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_widget.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -39,7 +40,7 @@ class BrandAndCategoryProductScreen extends StatelessWidget {
     Provider.of<ProductProvider>(context, listen: false)
         .initBrandOrCategoryProductList(isBrand, id, context);
     return Scaffold(
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: Consumer<ProductProvider>(
         builder: (context, productProvider, child) {
           return Column(
@@ -127,9 +128,12 @@ class BrandAndCategoryProductScreen extends StatelessWidget {
                         height: 100,
                         padding:
                             const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                        margin: const EdgeInsets.only(
-                            top: Dimensions.paddingSizeSmall),
-                        color: Theme.of(context).highlightColor,
+                        margin: const EdgeInsets.fromLTRB(
+                            Dimensions.paddingSizeDefault,
+                            Dimensions.paddingSizeSmall,
+                            Dimensions.paddingSizeDefault,
+                            0),
+                        decoration: appCardDecoration(context),
                         child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
@@ -149,8 +153,8 @@ class BrandAndCategoryProductScreen extends StatelessWidget {
                               const SizedBox(
                                   width: Dimensions.paddingSizeSmall),
                               Text(name!,
-                                  style: titilliumSemiBold.copyWith(
-                                      fontSize: Dimensions.fontSizeLarge)),
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                      color: AppColors.textPrimary(context))),
                             ]),
                       )
                     : const SizedBox.shrink(),
@@ -185,7 +189,8 @@ class BrandAndCategoryProductScreen extends StatelessWidget {
                                 isEnabled: Provider.of<ProductProvider>(context)
                                     .brandOrCategoryProductList
                                     .isEmpty)
-                            : const NoInternetOrDataScreen(isNoInternet: false),
+                            : const AppEmptyView(
+                                icon: Icons.inventory_2_outlined),
                       )),
               ]);
         },

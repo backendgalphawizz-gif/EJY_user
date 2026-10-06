@@ -11,7 +11,9 @@ import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/localization_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/shimmer_loading.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/dashboard/dashboard_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/cal_chat_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/cancel_and_support_center.dart';
@@ -154,7 +156,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         return true;
       },
       child: Scaffold(
-        backgroundColor: ColorResources.getIconBg(context),
+        backgroundColor: AppColors.background(context),
         appBar: AppBar(
             iconTheme: const IconThemeData(color: Colors.white),
             backgroundColor: Theme.of(context).primaryColor,
@@ -167,12 +169,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               const DashBoardScreen()))
                       : Navigator.pop(context);
                 },
-                child: const Icon(Icons.keyboard_backspace)),
+                child: const Icon(Icons.arrow_back_ios_new_rounded, size: 20)),
             title: Text(
               getTranslated('ORDER_DETAILS', context)!,
-              style: robotoRegular.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeLarge),
+              style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
             )),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,10 +267,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ),
 
                             Container(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault),
                               padding: const EdgeInsets.all(
-                                  Dimensions.marginSizeSmall),
-                              decoration: BoxDecoration(
-                                  color: Theme.of(context).highlightColor),
+                                  Dimensions.paddingSizeDefault),
+                              decoration: appCardDecoration(context),
                               child: Column(
                                 children: [
                                   widget.orderType == 'POS'
@@ -392,7 +393,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                   vertical: Dimensions.paddingSizeDefault),
                               child: Text(
                                   getTranslated('ORDERED_PRODUCT', context)!,
-                                  style: titilliumSemiBold.copyWith()),
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                      color: AppColors.textPrimary(context))),
                             ),
 
                             SellerSection(order: orderProvider),
@@ -406,9 +408,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                             // Amounts
                             Container(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault),
                               padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeSmall),
-                              color: Theme.of(context).highlightColor,
+                                  Dimensions.paddingSizeDefault),
+                              decoration: appCardDecoration(context),
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -488,19 +492,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                             orderProvider.trackingModel!.deliveryMan != null
                                 ? Container(
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: Dimensions.paddingSizeDefault),
                                     padding: const EdgeInsets.all(
                                         Dimensions.paddingSizeDefault),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).highlightColor,
-                                      boxShadow: [
-                                        BoxShadow(
-                                            color: Theme.of(context)
-                                                .hintColor
-                                                .withOpacity(0.2),
-                                            spreadRadius: 2,
-                                            blurRadius: 10)
-                                      ],
-                                    ),
+                                    decoration: appCardDecoration(context),
                                     child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -568,8 +564,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             orderProvider.trackingModel!.paymentStatus ==
                                     'unpaid'
                                 ? Container(
-                                    padding:
-                                        EdgeInsets.only(left: 10, right: 20),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: Dimensions.paddingSizeDefault),
                                     child: CustomButton(
                                       buttonText:
                                           getTranslated('pay_now', context),
@@ -670,7 +666,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 orderModel: orderProvider.orderModel),
                           ],
                         )
-                      : const LoadingPage();
+                      : const AppLoadingView();
                 },
               ),
             )

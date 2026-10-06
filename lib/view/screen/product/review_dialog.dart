@@ -6,6 +6,7 @@ import 'package:flutter_sixvalley_ecommerce/data/model/body/review_body.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_details_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -31,23 +32,25 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
-        color: Theme.of(context).highlightColor,
-        borderRadius: const BorderRadius.only(topRight: Radius.circular(20), topLeft: Radius.circular(20)),
+        color: AppColors.surface(context),
+        borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.radiusExtraLarge), topLeft: Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
 
         Align(
           alignment: Alignment.topRight,
           child: IconButton(
-            icon: Icon(Icons.cancel, color: ColorResources.getRed(context)),
+            icon: Icon(Icons.close_rounded, color: AppColors.textSecondary(context)),
             onPressed: () => Navigator.pop(context),
           ),
         ),
 
-        Text(getTranslated('review_your_experience', context)!, style: titilliumRegular),
-        const Divider(height: 5),
+        Text(getTranslated('review_your_experience', context)!,
+            style: AppTextStyles.titleLarge.copyWith(color: AppColors.textPrimary(context))),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Divider(height: 1, color: AppColors.outline(context)),
 
         Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -55,12 +58,12 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
             Expanded(child: Text(getTranslated('your_rating', context)!,
                 style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall))),
             Container(
-              height: 30,
-              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: ColorResources.getLowGreen(context),
-                borderRadius: BorderRadius.circular(15),
+                color: AppColors.surfaceVariant(context),
+                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
               ),
               child: ListView.builder(
                 itemCount: 5,
@@ -68,9 +71,9 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
                 scrollDirection: Axis.horizontal,
                 itemBuilder: (context, index) {
                   return InkWell(
-                    child: Icon(Icons.star, size: 20,
+                    child: Icon(Icons.star_rounded, size: 24,
                       color: Provider.of<ProductDetailsProvider>(context).rating < (index+1) ?
-                      Theme.of(context).highlightColor : ColorResources.getYellow(context),
+                      AppColors.outline(context) : AppColors.accentOrange,
                     ),
                     onTap: () => Provider.of<ProductDetailsProvider>(context, listen: false).setRating(index+1),
                   );
@@ -87,7 +90,7 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
             hintText: getTranslated('write_your_experience_here', context),
             controller: _controller,
             textInputAction: TextInputAction.done,
-            fillColor: ColorResources.getLowGreen(context),
+            fillColor: AppColors.surfaceVariant(context),
           ),
         ),
 
@@ -144,12 +147,13 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
 
         Provider.of<ProductDetailsProvider>(context).errorText != null ?
         Text(Provider.of<ProductDetailsProvider>(context).errorText!,
-            style: titilliumRegular.copyWith(color: ColorResources.red)) : const SizedBox.shrink(),
+            style: titilliumRegular.copyWith(color: Theme.of(context).colorScheme.error)) : const SizedBox.shrink(),
 
         Builder(
-          builder: (context) => !Provider.of<ProductDetailsProvider>(context).isLoading ? Padding(
+          builder: (context) => Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             child: CustomButton(
+              isLoading: Provider.of<ProductDetailsProvider>(context).isLoading,
               buttonText: getTranslated('submit', context),
               onTap: () {
                 if(Provider.of<ProductDetailsProvider>(context, listen: false).rating == 0) {
@@ -180,7 +184,7 @@ class ReviewBottomSheetState extends State<ReviewBottomSheet> {
                 }
               },
             ),
-          ) : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
+          ),
         ),
 
       ]),
