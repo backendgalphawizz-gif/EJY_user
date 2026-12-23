@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/referal_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/top_restaurants_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/top_seller_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/order_details_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/data/repository/auth_repo.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
@@ -61,13 +61,15 @@ final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
-  HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
   // Gallery without READ_MEDIA_* — Android system Photo Picker.
   ImagePickHelper.configureAndroidPhotoPicker();
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
-  await FlutterDownloader.initialize(debug: true, ignoreSsl: true);
+  await FlutterDownloader.initialize(
+    debug: kDebugMode,
+    ignoreSsl: false,
+  );
   await di.init();
   final prefs = di.sl<SharedPreferences>();
   await ApiConfig.saveBaseUrl(prefs, AppConstants.baseUrl);
@@ -81,6 +83,7 @@ Future<void> main() async {
   final NotificationAppLaunchDetails? notificationAppLaunchDetails =
       await flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
   int? orderID;
+  String? bookingLaunchId;
   // if (notificationAppLaunchDetails?.didNotificationLaunchApp ?? false) {
   //   orderID = (notificationAppLaunchDetails!.payload != null &&
   //           notificationAppLaunchDetails.payload!.isNotEmpty)
@@ -90,7 +93,9 @@ Future<void> main() async {
   if (notificationAppLaunchDetails?.didNotificationLaunchApp ?? false) {
     final String? payload =
         notificationAppLaunchDetails?.notificationResponse?.payload;
-    if (payload != null && payload.isNotEmpty) {
+    if (payload != null && payload.startsWith('booking:')) {
+      bookingLaunchId = payload.substring('booking:'.length).trim();
+    } else if (payload != null && payload.isNotEmpty) {
       orderID = int.tryParse(payload);
     }
   }
@@ -98,9 +103,14 @@ Future<void> main() async {
   final RemoteMessage? remoteMessage =
       await FirebaseMessaging.instance.getInitialMessage();
   if (remoteMessage != null) {
-    final payload =
-        NotificationPayload.fromRemoteMessage(remoteMessage).payload;
-    if (payload != null) orderID = int.tryParse(payload);
+    final parsed = NotificationPayload.fromRemoteMessage(remoteMessage);
+    if (parsed.isBooking) {
+      bookingLaunchId = parsed.bookingId;
+      orderID = null;
+    } else if (parsed.payload != null) {
+      orderID = int.tryParse(parsed.payload!);
+      bookingLaunchId = null;
+    }
   }
   if (kDebugMode) {
     print('========-notification-----$orderID----===========');
@@ -171,13 +181,15 @@ Future<void> main() async {
       ChangeNotifierProvider(
           create: (context) => di.sl<TopRestaurantsProvider>()),
     ],
-    child: MyApp(orderId: orderID),
+    child: MyApp(orderId: orderID, bookingId: bookingLaunchId),
   ));
 }
 
 class MyApp extends StatelessWidget {
   final int? orderId;
-  const MyApp({Key? key, required this.orderId}) : super(key: key);
+  final String? bookingId;
+  const MyApp({Key? key, required this.orderId, this.bookingId})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -205,12 +217,14 @@ class MyApp extends StatelessWidget {
           FallbackLocalizationDelegate()
         ],
         supportedLocales: locals,
-        home: orderId == null
-            ? const SplashScreen()
-            : OrderDetailsScreen(
-                orderId: orderId,
-                orderType: 'default_type',
-                isNotification: true),
+        home: bookingId != null && bookingId!.isNotEmpty
+            ? BookingNotificationEntry(bookingId: bookingId!)
+            : orderId == null
+                ? const SplashScreen()
+                : OrderDetailsScreen(
+                    orderId: orderId,
+                    orderType: 'default_type',
+                    isNotification: true),
     );
   }
 }
@@ -218,13 +232,4 @@ class MyApp extends StatelessWidget {
 class Get {
   static BuildContext? get context => navigatorKey.currentContext;
   static NavigatorState? get navigator => navigatorKey.currentState;
-}
-
-class MyHttpOverrides extends HttpOverrides {
-  @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)
-      ..badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-  }
 }

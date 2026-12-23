@@ -151,7 +151,11 @@ class ServiceHistoryData {
       this.serviceThumbnailFullUrl,
       this.bookingDateDisplay,
       this.timeSlotDisplay,
-      this.imagesFullUrl});
+      this.imagesFullUrl,
+      this.statusLabel,
+      this.onTheWayAt,
+      this.startedAt,
+      this.completedAt});
 
   int? id;
   String? bookingId;
@@ -203,6 +207,10 @@ class ServiceHistoryData {
   String? bookingDateDisplay;
   String? timeSlotDisplay;
   List<String>? imagesFullUrl;
+  String? statusLabel;
+  String? onTheWayAt;
+  String? startedAt;
+  String? completedAt;
 
   factory ServiceHistoryData.fromJson(Map<String, dynamic> json) {
     return ServiceHistoryData(
@@ -262,7 +270,11 @@ class ServiceHistoryData {
         imagesFullUrl: json['images_full_url'] == null
             ? null
             : List<String>.from(
-                (json['images_full_url'] as List).map((e) => e.toString())));
+                (json['images_full_url'] as List).map((e) => e.toString())),
+        statusLabel: json['status_label']?.toString(),
+        onTheWayAt: json['on_the_way_at']?.toString(),
+        startedAt: json['started_at']?.toString(),
+        completedAt: json['completed_at']?.toString());
   }
 }
 

@@ -146,8 +146,10 @@ class LocationRepo {
 
   Future<ApiResponse> searchLocation(String text) async {
     try {
-      Response response = await dioClient!
-          .get('${AppConstants.searchLocationUri}?search_text=$text');
+      Response response = await dioClient!.get(
+        AppConstants.searchLocationUri,
+        queryParameters: {'search_text': text},
+      );
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -156,8 +158,10 @@ class LocationRepo {
 
   Future<ApiResponse> getPlaceDetails(String? placeID) async {
     try {
-      Response response = await dioClient!
-          .get('${AppConstants.placeDetailsUri}?placeid=$placeID');
+      Response response = await dioClient!.get(
+        AppConstants.placeDetailsUri,
+        queryParameters: {'placeid': placeID},
+      );
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+
+String _sanitizeSnackMessage(String? raw, bool isError) {
+  final text = (raw ?? '').trim();
+  if (text.isEmpty || ApiErrorHandler.looksLikeHtml(text)) {
+    return isError ? 'Something went wrong. Please try again.' : '';
+  }
+  return text;
+}
 
 SnackBar _buildSnackBar(String message, bool isError) {
   return SnackBar(
@@ -22,6 +31,8 @@ SnackBar _buildSnackBar(String message, bool isError) {
         Expanded(
           child: Text(
             message,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontFamily: 'Ubuntu',
               color: Colors.white,
@@ -36,9 +47,11 @@ SnackBar _buildSnackBar(String message, bool isError) {
 
 void showCustomSnackBar(String? message, BuildContext context,
     {bool isError = true, bool isToaster = false}) {
+  final safeMessage = _sanitizeSnackMessage(message, isError);
+  if (safeMessage.isEmpty) return;
   if (isToaster) {
     Fluttertoast.showToast(
-        msg: message!,
+        msg: safeMessage,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
         timeInSecForIosWeb: 1,
@@ -46,16 +59,19 @@ void showCustomSnackBar(String? message, BuildContext context,
         textColor: Colors.white,
         fontSize: 15.0);
   } else {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(_buildSnackBar(message ?? '', isError));
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(_buildSnackBar(safeMessage, isError));
   }
 }
 
 void showCustomSnackBarTop(String? message, BuildContext context,
     {bool isError = true, bool isToaster = false}) {
+  final safeMessage = _sanitizeSnackMessage(message, isError);
+  if (safeMessage.isEmpty) return;
   if (isToaster) {
     Fluttertoast.showToast(
-        msg: message!,
+        msg: safeMessage,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.TOP,
         timeInSecForIosWeb: 1,
@@ -63,7 +79,8 @@ void showCustomSnackBarTop(String? message, BuildContext context,
         textColor: Colors.white,
         fontSize: 15.0);
   } else {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(_buildSnackBar(message!, isError));
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(_buildSnackBar(safeMessage, isError));
   }
 }

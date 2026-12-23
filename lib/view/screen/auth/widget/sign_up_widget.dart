@@ -253,10 +253,6 @@ class SignUpWidgetState extends State<SignUpWidget> {
                 : (_verifiedPhone ?? ''),
           ),
           const SizedBox(height: 16),
-          if (_currentServerOtp != null && _currentServerOtp!.length == 4) ...[
-            AuthOtpDisplayBox(otp: _currentServerOtp!),
-            const SizedBox(height: 16),
-          ],
           PinCodeTextField(
             key: ValueKey('signup_otp_$_otpGeneration'),
             length: 4,
@@ -1441,7 +1437,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
         // for skip for now
         Provider.of<AuthProvider>(context).isLoading
             ? const SizedBox()
-            : const Center(
+            : Center(
                 child: Column(
                 children: [
                   //       Row(

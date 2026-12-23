@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/service_review_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_booking_header.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_review_
 import 'package:provider/provider.dart';
 
 import '../../data/model/body/service_history_model.dart';
+import '../../helper/booking_status_helper.dart';
 import '../../helper/seller_details_helper.dart';
 import '../../provider/splash_provider.dart';
 import '../../utill/app_constants.dart';
@@ -23,8 +26,8 @@ import '../basewidget/custom_app_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ServiceHistoryDetailScreen extends StatefulWidget {
-  ServiceHistoryData? serviceHistoryData;
-  ServiceHistoryDetailScreen({Key? key, this.serviceHistoryData})
+  final ServiceHistoryData? serviceHistoryData;
+  const ServiceHistoryDetailScreen({Key? key, this.serviceHistoryData})
       : super(key: key);
 
   @override
@@ -36,15 +39,18 @@ class _ServiceHistoryDetailScreenState
     extends State<ServiceHistoryDetailScreen> {
   ResolvedSellerInfo? _sellerInfo;
   bool _loadingSeller = false;
+  bool _updatingBooking = false;
+  ServiceHistoryData? _booking;
 
   @override
   void initState() {
     super.initState();
+    _booking = widget.serviceHistoryData;
     WidgetsBinding.instance.addPostFrameCallback((_) => _resolveSeller());
   }
 
   Future<void> _resolveSeller() async {
-    final data = widget.serviceHistoryData;
+    final data = _booking;
     if (data == null || !mounted) return;
 
     final sellerId = data.sellerId ?? data.seller?.id;
@@ -96,6 +102,58 @@ class _ServiceHistoryDetailScreenState
     }
   }
 
+  Future<void> _confirmBookingChange(
+    ServiceHistoryData data,
+    String status,
+    String title,
+    String message,
+  ) async {
+    final bookingId = data.bookingId?.trim().isNotEmpty == true
+        ? data.bookingId!.trim()
+        : data.id?.toString() ?? '';
+    if (bookingId.isEmpty) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _updatingBooking = true);
+    final result = await BookingStatusHelper.updateStatus(
+      bookingId: bookingId,
+      status: status,
+    );
+    if (!mounted) return;
+    Fluttertoast.showToast(msg: result.message);
+    if (result.ok) {
+      final provider = Provider.of<PlanProvider>(context, listen: false);
+      await provider.initServiceHistoryList(context);
+      if (status == '0' && mounted) {
+        await Provider.of<ProfileProvider>(context, listen: false)
+            .getUserInfo(context);
+      }
+      final updated = BookingStatusHelper.find(provider.serviceList, bookingId);
+      if (updated != null && mounted) {
+        _booking = updated;
+      }
+    }
+    if (mounted) setState(() => _updatingBooking = false);
+  }
+
   void _openWriteReview(BuildContext context, ServiceHistoryData data) {
     final serviceId = (data.serviceId ?? data.service?.id)?.toString();
     if (serviceId == null || serviceId.isEmpty) return;
@@ -130,7 +188,7 @@ class _ServiceHistoryDetailScreenState
 
   @override
   Widget build(BuildContext context) {
-    final data = widget.serviceHistoryData;
+    final data = _booking;
     if (data == null) {
       return Scaffold(
         backgroundColor: ServiceHistoryUi.pageBgOf(context),
@@ -165,6 +223,7 @@ class _ServiceHistoryDetailScreenState
     final sellerImage = seller.image ?? data.seller?.image;
 
     final isCompleted = data.status == 2;
+    final canModify = ServiceHistoryUi.canModifyBooking(data.status);
 
     return Scaffold(
       backgroundColor: ServiceHistoryUi.pageBgOf(context),
@@ -214,10 +273,9 @@ class _ServiceHistoryDetailScreenState
                       child: ElevatedButton.icon(
                         onPressed: () => _openWriteReview(context, data),
                         icon: const Icon(Icons.rate_review_outlined, size: 22),
-                        label: Text(
-                          getTranslated('write_a_review', context) ??
-                              'Write a Review',
-                          style: const TextStyle(
+                        label: const Text(
+                          'Rate your service',
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -236,7 +294,75 @@ class _ServiceHistoryDetailScreenState
                 ),
               ),
             )
-          : null,
+          : canModify
+              ? SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: _updatingBooking
+                        ? const SizedBox(
+                            height: 48,
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        : Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () => _confirmBookingChange(
+                                    data,
+                                    '0',
+                                    'Cancel booking',
+                                    ServiceHistoryUi.cancelConfirmMessage(data),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.error,
+                                    side: const BorderSide(
+                                        color: AppColors.error, width: 1.4),
+                                    minimumSize: const Size.fromHeight(48),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () => _confirmBookingChange(
+                                    data,
+                                    '1',
+                                    'Reschedule booking',
+                                    'Request to reschedule this booking?',
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: ServiceHistoryUi.primary,
+                                    foregroundColor: Colors.white,
+                                    minimumSize: const Size.fromHeight(48),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Reschedule',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                )
+              : null,
       body: SafeArea(
         bottom: true,
         child: SingleChildScrollView(
@@ -293,7 +419,23 @@ class _ServiceHistoryDetailScreenState
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    ServiceStatusChip(status: data?.status),
+                                    ServiceStatusChip(
+                                      status: data.status,
+                                      label: data.statusLabel,
+                                    ),
+                                    if (ServiceHistoryUi.statusHint(
+                                            data.status) !=
+                                        null) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        ServiceHistoryUi.statusHint(
+                                            data.status)!,
+                                        style: AppTextStyles.bodySmall.copyWith(
+                                          color: ServiceHistoryUi.textMutedOf(
+                                              context),
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -312,20 +454,21 @@ class _ServiceHistoryDetailScreenState
                               ServiceHistoryPaymentRow(
                                 icon: Icons.account_balance_wallet_outlined,
                                 label: 'Payment',
-                                value: data?.paymentMethod?.trim().isNotEmpty ==
-                                        true
-                                    ? data!.paymentMethod!
-                                    : '—',
+                                value: ServiceHistoryUi.paymentLabel(
+                                    data?.paymentMethod),
                                 iconColor: ServiceHistoryUi.primary,
                               ),
                             ],
                           ),
+                          const SizedBox(height: 12),
+                          BookingPaymentNote(data: data),
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
+              BookingProgressTracker(data: data),
               if (bookingPhotos.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 const ServiceHistorySectionTitle(

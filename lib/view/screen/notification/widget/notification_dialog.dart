@@ -12,62 +12,81 @@ class NotificationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dialogWidth = MediaQuery.of(context).size.width * 0.85;
+    final imageSize = dialogWidth - (Dimensions.paddingSizeLarge * 2);
+
     return Dialog(
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-
-          Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.of(context).pop(),
+      child: SizedBox(
+        width: dialogWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
-          ),
-
-          notificationModel.image != "null"?
-          Container(
-            height: MediaQuery.of(context).size.width-130, width: MediaQuery.of(context).size.width,
-            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Theme.of(context).primaryColor.withOpacity(0.20)),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: FadeInImage.assetNetwork(
-                placeholder: Images.placeholder,
-                image: '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.notificationImageUrl}/${notificationModel.image}',
-                height: MediaQuery.of(context).size.width-130, width: MediaQuery.of(context).size.width, fit: BoxFit.cover,
-                imageErrorBuilder: (c, o, s) => Image.asset(
-                  Images.placeholder, height: MediaQuery.of(context).size.width-130,
-                  width: MediaQuery.of(context).size.width, fit: BoxFit.cover,
+            if (notificationModel.image != "null")
+              Container(
+                height: imageSize,
+                width: imageSize,
+                margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Theme.of(context).primaryColor.withOpacity(0.20),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: FadeInImage.assetNetwork(
+                    placeholder: Images.placeholder,
+                    image:
+                        '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.notificationImageUrl}/${notificationModel.image}',
+                    height: imageSize,
+                    width: imageSize,
+                    fit: BoxFit.cover,
+                    imageErrorBuilder: (c, o, s) => Image.asset(
+                      Images.placeholder,
+                      height: imageSize,
+                      width: imageSize,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              )
+            else
+              const SizedBox(),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+              child: Text(
+                notificationModel.title!,
+                textAlign: TextAlign.center,
+                style: titilliumSemiBold.copyWith(
+                  color: Theme.of(context).primaryColor,
+                  fontSize: Dimensions.fontSizeLarge,
                 ),
               ),
             ),
-          ):const SizedBox(),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-            child: Text(
-              notificationModel.title!,
-              textAlign: TextAlign.center,
-              style: titilliumSemiBold.copyWith(
-                color: Theme.of(context).primaryColor,
-                fontSize: Dimensions.fontSizeLarge,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Dimensions.paddingSizeLarge,
+                Dimensions.paddingSizeSmall,
+                Dimensions.paddingSizeLarge,
+                Dimensions.paddingSizeLarge,
+              ),
+              child: Text(
+                notificationModel.description ?? '',
+                textAlign: TextAlign.center,
+                style: titilliumRegular.copyWith(
+                  color: Theme.of(context).hintColor,
+                ),
               ),
             ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-            child: Text(
-              notificationModel.description!,
-              textAlign: TextAlign.center,
-              style: titilliumRegular,
-            ),
-          ),
-
-        ],
+          ],
+        ),
       ),
     );
   }

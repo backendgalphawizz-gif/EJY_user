@@ -185,12 +185,16 @@ class CartScreenState extends State<CartScreen> {
                             Builder(
                               builder: (context) => InkWell(
                                 onTap: () {
-                                  for (ShippingModel shipping
-                                      in Provider.of<CartProvider>(context,
-                                              listen: false)
-                                          .shippingList!) {
-                                    print(
-                                        '------:${shipping.shippingIndex}/${shipping.groupId}/${shipping.shippingMethodList}');
+                                  final shippingList = Provider.of<CartProvider>(
+                                          context,
+                                          listen: false)
+                                      .shippingList;
+                                  if (shippingList != null) {
+                                    for (ShippingModel shipping
+                                        in shippingList) {
+                                      print(
+                                          '------:${shipping.shippingIndex}/${shipping.groupId}/${shipping.shippingMethodList}');
+                                    }
                                   }
                                   if (Provider.of<AuthProvider>(context,
                                           listen: false)

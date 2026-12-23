@@ -22,6 +22,7 @@ import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/payment_inf
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/seller_section.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/shipping_info.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
@@ -132,11 +133,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Future<void> openRazorpay(String? amount) async {
-    var options = {
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
       'key': 'rzp_test_UUBtmcArqOLqIY',
       'amount': double.parse(amount ?? '0.0').toInt() * 100,
-      'description': 'EJY',
       'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+      ...branding,
     };
     try {
       _razorpay.open(options);

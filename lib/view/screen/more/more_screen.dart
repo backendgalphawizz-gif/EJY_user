@@ -167,7 +167,7 @@ class _MoreScreenState extends State<MoreScreen> {
                                       height: 35,
                                       fit: BoxFit.fill,
                                       image:
-                                          '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.customerImageUrl}/'
+                                          '${Provider.of<SplashProvider>(context, listen: false).baseUrls?.customerImageUrl ?? ''}/'
                                           '${profile.userInfoModel!.image}',
                                       imageErrorBuilder: (c, o, s) =>
                                           const CircleAvatar(

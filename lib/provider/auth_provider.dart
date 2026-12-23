@@ -21,7 +21,7 @@ class AuthProvider with ChangeNotifier {
   AuthProvider({required this.authRepo});
 
   bool _isLoading = false;
-  bool? _isRemember = false;
+  bool? _isRemember;
   int _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
 
@@ -31,7 +31,8 @@ class AuthProvider with ChangeNotifier {
   }
 
   bool get isLoading => _isLoading;
-  bool? get isRemember => _isRemember;
+  bool? get isRemember =>
+      _isRemember ?? (authRepo?.getUserEmail().isNotEmpty == true);
 
   void updateRemember(bool? value) {
     _isRemember = value;
@@ -183,7 +184,8 @@ class AuthProvider with ChangeNotifier {
       // print("SucessResult ${apiResponse.response!.data}");
     }
     if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+        apiResponse.response!.statusCode == 200 &&
+        apiResponse.response!.data is Map) {
       Map map = apiResponse.response!.data;
       var user;
       var userId;
@@ -232,18 +234,9 @@ class AuthProvider with ChangeNotifier {
       callback(true, token, temporaryToken, message, isPurchase);
       notifyListeners();
     } else {
-      String? errorMessage;
-      if (apiResponse.error is String) {
-        if (kDebugMode) {
-          print(apiResponse.error.toString());
-        }
-        errorMessage = apiResponse.error.toString();
-      } else {
-        ErrorResponse errorResponse = apiResponse.error;
-        if (kDebugMode) {
-          print(errorResponse.errors![0].message);
-        }
-        errorMessage = errorResponse.errors![0].message;
+      final errorMessage = AuthApiMessage.fromError(apiResponse.error);
+      if (kDebugMode) {
+        print(errorMessage);
       }
       callback(false, '', '', errorMessage, false);
       notifyListeners();
@@ -417,7 +410,7 @@ class AuthProvider with ChangeNotifier {
           AuthApiMessage.fromMap(data) ??
               AuthValidationMessages.otpSent,
           true,
-          otp: AuthApiMessage.extractOtp(data),
+          otp: null, // Never surface OTP from API responses to the client UI.
         );
         resendTime = data['resend_time'] is int
             ? data['resend_time']
@@ -493,7 +486,7 @@ class AuthProvider with ChangeNotifier {
           AuthApiMessage.fromMap(data) ??
               AuthValidationMessages.otpSent,
           true,
-          otp: AuthApiMessage.extractOtp(data),
+          otp: null, // Never surface OTP from API responses to the client UI.
         );
         resendTime = data['resend_time'] is int
             ? data['resend_time']

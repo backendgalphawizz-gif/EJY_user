@@ -120,30 +120,25 @@ class _FundTransactionScreenState extends State<FundTransactionScreen> {
     final uri =
         Uri.parse('${AppConstants.baseUrl}/api/v1/auth/get_fund_request');
     final request = http.MultipartRequest('POST', uri);
-    var userid = Provider.of<AuthProvider>(context, listen: false).getAuthID();
-    // Add other fields to the request if needed
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final userid = auth.getAuthID();
+    final token = auth.getUserToken();
+    if (token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
     request.fields['user_id'] = '$userid';
     final response = await request.send();
-    print("object AAAArequest ${request.fields}");
-    print("object AAAArequest ${request.url}");
-    // print("object AAAArequest ${response.}");
 
     final responseData = await http.Response.fromStream(response);
     Map<String, dynamic> responseMap = json.decode(responseData.body);
-    print('Response Map: $responseMap');
     isLoading = false;
     setState(() {});
-    // Fluttertoast.showToast(msg: responseMap['message']);
     if (response.statusCode == 200) {
-      print('Image uploaded successfully');
       if (responseMap['status'] == true) {
         fundList = (responseMap['data'] as List)
             .map((e) => FundTransactionData.fromJson(e))
             .toList();
-        // Navigator.pop(context);
       }
-    } else {
-      print('Image upload failed');
     }
   }
 }

@@ -975,6 +975,14 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _refreshForNewLocation() async {
+    Provider.of<ProductProvider>(Get.context!, listen: false)
+        .clearServiceListCache();
+    await Provider.of<CategoryProvider>(Get.context!, listen: false)
+        .getServiceCategoryList(true);
+    if (mounted) setState(() {});
+  }
+
   void _openLocationPicker(BuildContext context) {
     MapLocationHelper.openPicker(
       context,
@@ -995,6 +1003,7 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
         Provider.of<ProfileProvider>(Get.context!, listen: false)
             .setSelectCity(city ?? '');
         _persistSelectedLocation();
+        _refreshForNewLocation();
       },
     );
   }

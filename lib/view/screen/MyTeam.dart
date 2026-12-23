@@ -66,21 +66,21 @@ class _MyTeamState extends State<MyTeam> {
 
   MyTeamModel? teamModel;
   myTeams() async {
-    userId = Provider.of<AuthProvider>(context, listen: false).getAuthID();
-    print("user id in team scren $userId");
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    userId = auth.getAuthID();
+    final token = auth.getUserToken();
     var request = http.MultipartRequest(
         'POST', Uri.parse('${AppConstants.baseUrl}/api/v1/auth/my_team'));
+    if (token.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
     request.fields.addAll({'user_id': '$userId'});
-    print("fieldsfields $request");
-    print("fieldsfields $userId");
     http.StreamedResponse response = await request.send();
     if (response.statusCode == 200) {
       var result = await response.stream.bytesToString();
       var finalresult = jsonDecode(result);
       teamModel = MyTeamModel.fromJson(finalresult);
       setState(() {});
-    } else {
-      print(response.reasonPhrase);
     }
   }
 

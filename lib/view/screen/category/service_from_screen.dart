@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter_sixvalley_ecommerce/data/model/response/service_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/service_booking_price_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
@@ -15,7 +17,6 @@ import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/section_header.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/checkout/widget/wallet_payment.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/payment/payment_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
@@ -64,6 +65,10 @@ class ServiceFromScreen extends StatefulWidget {
 class _ServiceFromScreenState extends State<ServiceFromScreen> {
   late Razorpay _razorpay;
   bool paymentSucess = false;
+  bool _useWallet = false;
+  final TextEditingController _walletAmountController = TextEditingController();
+  String _pendingPaidAmount = '0';
+  String _pendingWalletAmount = '0';
 
   final LayerLink _couponLayerLink = LayerLink();
   OverlayEntry? _couponOverlayEntry;
@@ -175,6 +180,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       Provider.of<CouponProvider>(context, listen: false)
           .removePrevCouponData();
       Provider.of<CouponProvider>(context, listen: false).fetchCouponList();
+      Provider.of<WalletTransactionProvider>(context, listen: false)
+          .getTransactionList(context, 1, reload: true);
       _prefillAddressFromProfile();
     });
   }
@@ -222,24 +229,35 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
   @override
   void dispose() {
     _closeCouponDropdown();
+    _walletAmountController.dispose();
+    _controller.dispose();
+    noteController.dispose();
+    nameController.dispose();
+    mobileController.dispose();
+    alternateMobileController.dispose();
+    emailController.dispose();
+    addressController.dispose();
     _razorpay.clear();
     super.dispose();
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
     log('Success Response:  $response');
-    Fluttertoast.showToast(
-        msg: "SUCCESS: ${response.paymentId}", toastLength: Toast.LENGTH_SHORT);
+    final paymentId = response.paymentId?.trim();
+    if (paymentId == null || paymentId.isEmpty) {
+      Fluttertoast.showToast(
+        msg: 'Payment id missing. Booking was not created.',
+      );
+      return;
+    }
     paymentSucess = true;
-
-    setState(() {});
     bookServiceApi(
       isPaid: true,
       paymentMethod: 'razor_pay',
-      transaction_id: response.paymentId.toString(),
-      paidAmount: _formatPayableAmount(),
+      transaction_id: paymentId,
+      walletAmount: _pendingWalletAmount,
+      paidAmount: _pendingPaidAmount,
     );
-    print("anjali plan id__________}");
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
@@ -260,11 +278,12 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   Future<void> openRazorpay(String? amount) async {
     final payable = double.tryParse(amount ?? '') ?? _totalPayable;
-    var options = {
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
       'key': 'rzp_test_UUBtmcArqOLqIY',
       'amount': (payable * 100).round(),
-      'description': 'EJY',
       'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+      ...branding,
     };
     try {
       _razorpay.open(options);
@@ -336,6 +355,53 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     return DateFormat('HH:mm:ss').format(dt);
   }
 
+  bool _isSameCalendarDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  DateTime? _parseSlotTime(String? raw) {
+    final text = (raw ?? '').trim();
+    if (text.isEmpty) return null;
+    final date = selectedDate ?? DateTime.now();
+    final formats = <DateFormat>[
+      DateFormat('HH:mm:ss'),
+      DateFormat('HH:mm'),
+      DateFormat('hh:mm:ss a'),
+      DateFormat('hh:mm a'),
+      DateFormat('h:mm a'),
+    ];
+    for (final format in formats) {
+      try {
+        final parsed = format.parse(text);
+        return DateTime(
+          date.year,
+          date.month,
+          date.day,
+          parsed.hour,
+          parsed.minute,
+          parsed.second,
+        );
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Today's slots whose start time has already passed cannot be booked.
+  bool _isSlotPast(TimeSlotData? slot) {
+    if (slot == null || selectedDate == null) return false;
+    final now = DateTime.now();
+    if (!_isSameCalendarDay(selectedDate!, now)) return false;
+    final start = _parseSlotTime(slot.fromTime) ??
+        _parseSlotTime(slot.fromTimeDisplay);
+    if (start == null) return false;
+    return !start.isAfter(now);
+  }
+
+  bool _isSlotUnavailable(TimeSlotData? slot) {
+    if (slot == null) return true;
+    return slot.isBooked.toString() == '1' || _isSlotPast(slot);
+  }
+
   List<XFile> _images = [];
   final ImagePicker _picker = ImagePicker();
 
@@ -405,7 +471,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       builder: (context) => HomePage(),
                     ));
               },
-              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              icon:
+                  const Icon(Icons.home_rounded, color: Colors.white, size: 22),
             ),
             Text(
               'Book Service',
@@ -428,7 +495,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                 children: [
                   const SectionHeader(
                     title: 'Contact Details',
-                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
                   // Name Field
                   TextFormField(
@@ -451,19 +519,19 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   // Email Field
                   TextFormField(
                     controller: emailController,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                      if (!emailRegex.hasMatch(value)) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
+                    // validator: (value) {
+                    //   if (value == null || value.trim().isEmpty) {
+                    //     return 'Please enter your email';
+                    //   }
+                    //   final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+                    //   if (!emailRegex.hasMatch(value)) {
+                    //     return 'Please enter a valid email';
+                    //   }
+                    //   return null;
+                    // },
                     decoration: appInputDecoration(
                       context,
-                      hintText: 'Email',
+                      hintText: 'Email(Optional)',
                       prefixIcon: const Icon(Icons.email_outlined),
                     ),
                   ),
@@ -496,18 +564,18 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     maxLength: 10,
                     keyboardType: TextInputType.number,
                     controller: alternateMobileController,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your mobile number';
-                      }
-                      if (value.length != 10) {
-                        return 'Mobile number must be 10 digits';
-                      }
-                      return null;
-                    },
+                    // validator: (value) {
+                    //   if (value == null || value.trim().isEmpty) {
+                    //     return 'Please enter your mobile number';
+                    //   }
+                    //   if (value.length != 10) {
+                    //     return 'Mobile number must be 10 digits';
+                    //   }
+                    //   return null;
+                    // },
                     decoration: appInputDecoration(
                       context,
-                      hintText: 'Alternate Mobile No.',
+                      hintText: 'Alternate Mobile No.(Optional)',
                       prefixIcon: const Icon(Icons.phone_iphone_rounded),
                     ).copyWith(counterText: ''),
                   ),
@@ -554,7 +622,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   const SizedBox(height: Dimensions.paddingSizeDefault),
                   const SectionHeader(
                     title: 'Select Time Slot',
-                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
 
                   Material(
@@ -570,8 +639,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       child: Container(
                         height: 52,
                         decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                                Dimensions.radiusDefault),
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
                             border:
                                 Border.all(color: AppColors.outline(context))),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -606,8 +675,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: AppColors.surface(context),
-                            borderRadius: BorderRadius.circular(
-                                Dimensions.radiusDefault),
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
                             border:
                                 Border.all(color: AppColors.outline(context)),
                           ),
@@ -635,14 +704,14 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 10),
                             itemBuilder: (context, index) {
-                              final isBooked = timeSlotList?[index]
-                                      .isBooked
-                                      .toString() ==
-                                  '1';
-                              final isSelected = !isBooked &&
+                              final slot = timeSlotList[index];
+                              final isBooked = slot.isBooked.toString() == '1';
+                              final isPast = _isSlotPast(slot);
+                              final isUnavailable = isBooked || isPast;
+                              final isSelected = !isUnavailable &&
                                   timeSlot?.slotId.toString() ==
-                                      timeSlotList?[index].slotId.toString();
-                              final Color fg = isBooked
+                                      slot.slotId.toString();
+                              final Color fg = isUnavailable
                                   ? AppColors.textMuted(context)
                                   : isSelected
                                       ? Colors.white
@@ -654,19 +723,22 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                     if (isBooked) {
                                       Fluttertoast.showToast(
                                           msg: 'Slot Already Booked');
+                                    } else if (isPast) {
+                                      Fluttertoast.showToast(
+                                          msg:
+                                              'This time has passed. Please select a later slot or change the date');
                                     } else {
-                                      timeSlot = timeSlotList?[index];
+                                      timeSlot = slot;
                                       setState(() {});
                                     }
                                   },
                                   child: AnimatedContainer(
-                                    duration:
-                                        const Duration(milliseconds: 200),
+                                    duration: const Duration(milliseconds: 200),
                                     width: 104,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(
                                           Dimensions.radiusDefault),
-                                      color: isBooked
+                                      color: isUnavailable
                                           ? AppColors.surfaceVariant(context)
                                           : isSelected
                                               ? Theme.of(context).primaryColor
@@ -683,14 +755,13 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                             MainAxisAlignment.center,
                                         children: [
                                           Text(
-                                            timeSlotList[index]
-                                                    .fromTimeDisplay ??
-                                                timeSlotList[index].fromTime ??
+                                            slot.fromTimeDisplay ??
+                                                slot.fromTime ??
                                                 '',
                                             style: AppTextStyles.labelMedium
                                                 .copyWith(
                                               color: fg,
-                                              decoration: isBooked
+                                              decoration: isUnavailable
                                                   ? TextDecoration.lineThrough
                                                   : null,
                                             ),
@@ -699,14 +770,13 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                               style: AppTextStyles.caption
                                                   .copyWith(color: fg)),
                                           Text(
-                                            timeSlotList[index]
-                                                    .toTimeDisplay ??
-                                                timeSlotList[index].toTime ??
+                                            slot.toTimeDisplay ??
+                                                slot.toTime ??
                                                 '',
                                             style: AppTextStyles.labelMedium
                                                 .copyWith(
                                               color: fg,
-                                              decoration: isBooked
+                                              decoration: isUnavailable
                                                   ? TextDecoration.lineThrough
                                                   : null,
                                             ),
@@ -756,14 +826,15 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   const SizedBox(height: Dimensions.paddingSizeDefault),
                   const SectionHeader(
                     title: 'Note',
-                    padding: EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
                   TextFormField(
                     controller: noteController,
                     maxLines: 4,
                     decoration: appInputDecoration(
                       context,
-                      hintText: 'Enter Note',
+                      hintText: 'Enter Note(Optional)',
                     ),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -777,8 +848,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                           color: AppColors.primarySoft(context),
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.radiusDefault),
+                          borderRadius:
+                              BorderRadius.circular(Dimensions.radiusDefault),
                           border: Border.all(
                               color: Theme.of(context)
                                   .primaryColor
@@ -801,16 +872,15 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                         decoration: InputDecoration(
                                           hintText: 'Have a coupon?',
                                           hintStyle: titilliumRegular.copyWith(
-                                              color: AppColors.textMuted(
-                                                  context),
+                                              color:
+                                                  AppColors.textMuted(context),
                                               fontSize:
                                                   Dimensions.fontSizeDefault),
                                           filled: false,
                                           border: InputBorder.none,
                                           enabledBorder: InputBorder.none,
                                           focusedBorder: InputBorder.none,
-                                          icon: Icon(
-                                              Icons.local_offer_outlined,
+                                          icon: Icon(Icons.local_offer_outlined,
                                               size: 20,
                                               color: Theme.of(context)
                                                   .primaryColor),
@@ -861,9 +931,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                   if (_controller.text.isNotEmpty) {
                                     Provider.of<CouponProvider>(context,
                                             listen: false)
-                                        .initCoupon(
-                                            context,
-                                            _controller.text,
+                                        .initCoupon(context, _controller.text,
                                             _servicePrice);
                                   }
                                 },
@@ -973,6 +1041,72 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                             fullWidth: true,
                           );
                         }),
+                        Consumer2<OrderProvider, WalletTransactionProvider>(
+                          builder: (context, order, wallet, _) {
+                            final selected =
+                                paymentMethods[order.paymentMethodIndex].name;
+                            if (selected == 'wallet') {
+                              return const SizedBox.shrink();
+                            }
+                            final balance = wallet.displayWalletBalance;
+                            final cap = math.min(balance, _totalPayable);
+                            final entered = _useWallet
+                                ? (double.tryParse(
+                                        _walletAmountController.text.trim()) ??
+                                    0)
+                                : 0.0;
+                            final walletPart = entered.clamp(0, cap).toDouble();
+                            final remainder = (_totalPayable - walletPart)
+                                .clamp(0, _totalPayable);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('Use wallet'),
+                                  subtitle: Text(
+                                    'Balance: ${PriceConverter.convertPrice(context, balance)}',
+                                  ),
+                                  value: _useWallet,
+                                  activeColor: Theme.of(context).primaryColor,
+                                  onChanged: balance <= 0
+                                      ? null
+                                      : (value) {
+                                          setState(() {
+                                            _useWallet = value;
+                                            _walletAmountController.text = value
+                                                ? _money(cap.toDouble())
+                                                : '';
+                                          });
+                                        },
+                                ),
+                                if (_useWallet) ...[
+                                  TextField(
+                                    controller: _walletAmountController,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                    decoration: InputDecoration(
+                                      labelText: 'Wallet amount',
+                                      helperText:
+                                          'Max ${PriceConverter.convertPrice(context, cap.toDouble())}',
+                                    ),
+                                    onChanged: (_) => setState(() {}),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    selected == 'razor_pay'
+                                        ? 'Razorpay will charge ${PriceConverter.convertPrice(context, remainder.toDouble())}'
+                                        : 'Pay ${PriceConverter.convertPrice(context, remainder.toDouble())} in cash',
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.textSecondary(context),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -1049,75 +1183,16 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                             } else if (timeSlot == null) {
                               Fluttertoast.showToast(
                                   msg: 'Please Select TimeSlot');
-                            } else if (noteController.text.trim().isEmpty) {
-                              Fluttertoast.showToast(msg: 'Please Enter Note');
+                            } else if (_isSlotUnavailable(timeSlot)) {
+                              Fluttertoast.showToast(
+                                  msg:
+                                      'This time has passed. Please select a later slot or change the date');
+                              timeSlot = null;
+                              setState(() {});
                             } else {
-                              if (paymentMethods[order.paymentMethodIndex]
-                                      .name ==
-                                  'cash_on_delivery') {
-                                bookServiceApi(
-                                  isPaid: false,
-                                  paymentMethod: 'cash_on_delivery',
-                                  paidAmount: _formatPayableAmount(),
-                                );
-                              } else if (paymentMethods[
-                                          order.paymentMethodIndex]
-                                      .name ==
-                                  'wallet') {
-                                await Provider.of<WalletTransactionProvider>(
-                                        context,
-                                        listen: false)
-                                    .getTransactionList(context, 1,
-                                        reload: true);
-                                if (!context.mounted) return;
-                                showAnimatedDialog(
-                                  context,
-                                  Consumer<WalletTransactionProvider>(
-                                    builder: (context, walletTransaction, _) {
-                                      return WalletPayment(
-                                        currentBalance: walletTransaction
-                                            .displayWalletBalance,
-                                        orderAmount: _totalPayable,
-                                        onTap: () {
-                                          final walletBal = walletTransaction
-                                              .displayWalletBalance;
-
-                                          if (walletBal < _totalPayable) {
-                                            showCustomSnackBar(
-                                              getTranslated(
-                                                  'insufficient_balance',
-                                                  context),
-                                              context,
-                                              isToaster: true,
-                                            );
-                                          } else {
-                                            Navigator.pop(context);
-
-                                            bookServiceApi(
-                                              isPaid: true,
-                                              paymentMethod: 'wallet',
-                                              walletAmount:
-                                                  _formatPayableAmount(),
-                                              paidAmount:
-                                                  _formatPayableAmount(),
-                                            );
-                                          }
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  dismissible: false,
-                                  isFlip: true,
-                                );
-                              } else {
-                                String userID =
-                                    await Provider.of<ProfileProvider>(
-                                  context,
-                                  listen: false,
-                                ).getUserInfo(context);
-
-                                openRazorpay(_formatPayableAmount());
-                              }
+                              await _submitBooking(
+                                paymentMethods[order.paymentMethodIndex].name,
+                              );
                             }
                           }
                         });
@@ -1148,12 +1223,102 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   double get _totalPayable => _priceSummary().totalPayable;
 
-  String _formatPayableAmount() {
-    final decimals = Provider.of<SplashProvider>(context, listen: false)
-            .configModel
-            ?.decimalPointSetting ??
-        2;
-    return _totalPayable.toStringAsFixed(decimals);
+  int get _moneyDecimals =>
+      Provider.of<SplashProvider>(context, listen: false)
+          .configModel
+          ?.decimalPointSetting ??
+      2;
+
+  String _money(double value) => value.toStringAsFixed(_moneyDecimals);
+
+  String _formatPayableAmount() => _money(_totalPayable);
+
+  double get _walletBalance =>
+      Provider.of<WalletTransactionProvider>(context, listen: false)
+          .displayWalletBalance;
+
+  double _typedWalletAmount() {
+    if (!_useWallet) return 0;
+    final raw = double.tryParse(_walletAmountController.text.trim()) ?? 0;
+    return raw < 0 ? 0 : raw;
+  }
+
+  Future<void> _submitBooking(String methodName) async {
+    final total = _totalPayable;
+    final totalText = _formatPayableAmount();
+    if (methodName == 'wallet') {
+      await Provider.of<WalletTransactionProvider>(context, listen: false)
+          .getTransactionList(context, 1, reload: true);
+      if (!mounted) return;
+      showAnimatedDialog(
+        context,
+        Consumer<WalletTransactionProvider>(
+          builder: (context, walletTransaction, _) {
+            return WalletPayment(
+              currentBalance: walletTransaction.displayWalletBalance,
+              orderAmount: total,
+              onTap: () {
+                final walletBal = walletTransaction.displayWalletBalance;
+                if (walletBal < total) {
+                  Fluttertoast.showToast(
+                    msg:
+                        'Insufficient wallet balance. Your balance is: ${_money(walletBal)}',
+                  );
+                } else {
+                  Navigator.pop(context);
+                  bookServiceApi(
+                    isPaid: true,
+                    paymentMethod: 'wallet',
+                    walletAmount: totalText,
+                    paidAmount: totalText,
+                  );
+                }
+              },
+            );
+          },
+        ),
+        dismissible: false,
+        isFlip: true,
+      );
+      return;
+    }
+
+    var walletUsed = _typedWalletAmount();
+    if (walletUsed > _walletBalance + 0.001) {
+      Fluttertoast.showToast(
+        msg:
+            'Insufficient wallet balance. Your balance is: ${_money(_walletBalance)}',
+      );
+      return;
+    }
+    if (walletUsed > total) walletUsed = total;
+    final remainder = total - walletUsed;
+    final walletText = _money(walletUsed);
+    final coversAll = walletUsed > 0 && remainder <= 0.009;
+
+    if (coversAll) {
+      bookServiceApi(
+        isPaid: true,
+        paymentMethod: 'wallet',
+        walletAmount: totalText,
+        paidAmount: totalText,
+      );
+      return;
+    }
+
+    if (methodName == 'cash_on_delivery') {
+      bookServiceApi(
+        isPaid: false,
+        paymentMethod: 'cash_on_delivery',
+        walletAmount: walletText,
+        paidAmount: totalText,
+      );
+      return;
+    }
+
+    _pendingPaidAmount = totalText;
+    _pendingWalletAmount = walletText;
+    openRazorpay(_money(remainder));
   }
 
   Future<void> bookServiceApi(
@@ -1217,35 +1382,53 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
           ),
         );
       }
+      if (paymentMethod == 'razor_pay' &&
+          (transaction_id == null || transaction_id.trim().isEmpty)) {
+        Fluttertoast.showToast(
+          msg: 'Payment id missing. Booking was not created.',
+        );
+        return;
+      }
       print("servicebooking____________${request.fields}");
       final response = await request.send();
-
-      if (response.statusCode == 200) {
-        final responseBody = await response.stream.bytesToString();
-        final responseJson = jsonDecode(responseBody);
-
-        if (responseJson['status'] == true) {
-          Fluttertoast.showToast(msg: responseJson['message']);
-          await Provider.of<PlanProvider>(context, listen: false)
-              .initServiceHistoryList(context);
-          if (!mounted) return;
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const DashBoardScreen(
-                initialPageIndex: DashBoardScreen.servicesTabIndex,
-              ),
-            ),
-            (route) => false,
-          );
-        } else {
-          Fluttertoast.showToast(msg: responseJson['message']);
+      final responseBody = await response.stream.bytesToString();
+      Map<String, dynamic>? responseJson;
+      try {
+        final decoded = jsonDecode(responseBody);
+        if (decoded is Map) {
+          responseJson = Map<String, dynamic>.from(decoded);
         }
+      } catch (_) {}
+      final message = responseJson?['message']?.toString().trim();
+
+      if (response.statusCode == 200 && responseJson?['status'] == true) {
+        Fluttertoast.showToast(
+          msg:
+              (message == null || message.isEmpty) ? 'Booking placed' : message,
+        );
+        await Provider.of<PlanProvider>(context, listen: false)
+            .initServiceHistoryList(context);
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const DashBoardScreen(
+              initialPageIndex: DashBoardScreen.servicesTabIndex,
+            ),
+          ),
+          (route) => false,
+        );
       } else {
-        print('Error: ${response.reasonPhrase}');
+        Fluttertoast.showToast(
+          msg: (message == null || message.isEmpty)
+              ? 'Could not book this service'
+              : message,
+        );
       }
     } catch (e) {
-      print('Exception: $e');
+      Fluttertoast.showToast(
+        msg: 'Could not book this service. Please try again.',
+      );
     } finally {
       isLoading = false;
       setState(() {});
@@ -1293,6 +1476,9 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
           timeSlotList = (responseJson['data'] as List)
               .map((e) => TimeSlotData.fromJson(e))
               .toList();
+          if (_isSlotUnavailable(timeSlot)) {
+            timeSlot = null;
+          }
 
           print('SLOTS COUNT: ${timeSlotList.length}'); // DEBUG
           setState(() {});

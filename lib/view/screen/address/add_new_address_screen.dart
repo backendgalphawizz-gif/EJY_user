@@ -4,6 +4,7 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/address_model.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/restricted_zip_model.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/location_provider.dart';
@@ -364,16 +365,25 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                 // for Address Field
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
-                                CustomTextField(
-                                  hintText:
-                                      getTranslated('address_line_02', context),
-                                  textInputType: TextInputType.streetAddress,
-                                  prefixIcon: const Icon(Icons.location_on_outlined),
-                                  textInputAction: TextInputAction.next,
-                                  focusNode: _addressNode,
-                                  nextNode: _nameNode,
-                                  controller:
-                                      locationProvider.locationController,
+                                GestureDetector(
+                                  onTap: () =>
+                                      _openAddressPicker(locationProvider),
+                                  child: AbsorbPointer(
+                                    child: CustomTextField(
+                                      hintText: getTranslated(
+                                          'address_line_02', context),
+                                      textInputType:
+                                          TextInputType.streetAddress,
+                                      prefixIcon: const Icon(
+                                          Icons.location_on_outlined),
+                                      textInputAction: TextInputAction.next,
+                                      focusNode: _addressNode,
+                                      nextNode: _nameNode,
+                                      isReadOnly: true,
+                                      controller:
+                                          locationProvider.locationController,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(
                                     height:
@@ -772,6 +782,23 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _openAddressPicker(LocationProvider locationProvider) {
+    FocusScope.of(context).unfocus();
+    MapLocationHelper.openPicker(
+      context,
+      lat: locationProvider.position.latitude,
+      lng: locationProvider.position.longitude,
+      existingAddress: locationProvider.locationController.text,
+      autoFillIfEmpty: true,
+      onPicked: (picked) {
+        locationProvider.setPickedAddress(
+            picked.formattedAddress, picked.lat, picked.lng);
+        if (picked.city != null) _cityController.text = picked.city!;
+        if (picked.pincode != null) _zipCodeController.text = picked.pincode!;
+      },
     );
   }
 

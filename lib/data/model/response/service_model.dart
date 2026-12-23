@@ -184,8 +184,14 @@ class ServiceData {
     this.reviews,
     this.translations,
     this.timeSlots,
+    this.latitude,
+    this.longitude,
+    this.distance,
   });
   List<TimeSlot>? timeSlots;
+  String? latitude;
+  String? longitude;
+  double? distance;
   int? id;
   String? addedBy;
   int? userId;
@@ -322,6 +328,9 @@ class ServiceData {
           ? []
           : List<TimeSlot>.from(
               json["time_slots"]!.map((x) => TimeSlot.fromJson(x))),
+      latitude: (json["latitude"] ?? json["lat"])?.toString(),
+      longitude: (json["longitude"] ?? json["long"])?.toString(),
+      distance: _parseDouble(json["distance"]),
     );
   }
 }
@@ -595,6 +604,8 @@ class Seller {
     this.zipcode,
     this.city,
     this.state,
+    this.lat,
+    this.long,
     this.rememberToken,
     this.createdAt,
     this.updatedAt,
@@ -632,6 +643,8 @@ class Seller {
   String? zipcode;
   String? city;
   String? state;
+  String? lat;
+  String? long;
   dynamic rememberToken;
   DateTime? createdAt;
   DateTime? updatedAt;
@@ -670,6 +683,8 @@ class Seller {
       zipcode: json["zipcode"],
       city: json["city"],
       state: json["state"],
+      lat: (json["lat"] ?? json["latitude"])?.toString(),
+      long: (json["long"] ?? json["longitude"])?.toString(),
       rememberToken: json["remember_token"],
       createdAt: DateTime.tryParse(json["created_at"] ?? ""),
       updatedAt: DateTime.tryParse(json["updated_at"] ?? ""),

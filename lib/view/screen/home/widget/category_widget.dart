@@ -13,16 +13,15 @@ class CategoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double imageSize = MediaQuery.of(context).size.width / 5.6;
+    final double imageSize = MediaQuery.of(context).size.width / 6.2;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: Dimensions.paddingSizeExtraSmall,
-        vertical: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeExtraSmall,
       ),
       decoration: appCardDecoration(context),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             height: imageSize,
@@ -42,15 +41,18 @@ class CategoryWidget extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text(category.name!,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodySmall.copyWith(
-              fontWeight: FontWeight.w600,
-              height: 1.25,
-              color: AppColors.textPrimary(context),
+          const SizedBox(height: 6),
+          Flexible(
+            child: Text(
+              category.name!,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+                color: AppColors.textPrimary(context),
+              ),
             ),
           ),
         ],

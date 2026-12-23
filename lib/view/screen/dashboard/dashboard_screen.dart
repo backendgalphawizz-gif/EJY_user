@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/back_press_handler.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/force_update_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/network_info.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
@@ -108,6 +109,7 @@ class DashBoardScreenState extends State<DashBoardScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      ForceUpdateHelper.check(context);
       if (_pageIndex == 0) {
         _onHomeTabActive();
       } else {
@@ -131,6 +133,7 @@ class DashBoardScreenState extends State<DashBoardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      ForceUpdateHelper.check(context);
       if (_pageIndex == 0) {
         _refreshHomeIfNeeded();
         _startHomeAutoRefresh();

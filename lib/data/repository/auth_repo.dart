@@ -43,16 +43,11 @@ class AuthRepo {
   }
 
   Future<ApiResponse> login(LoginModel loginBody) async {
-    print('parametvvvvvvvvvvvvvvvvvvvvvvver------${loginBody.toJson()}');
-    print("Response ${AppConstants.loginUri}");
     try {
       Response response = await dioClient!.post(
         AppConstants.loginUri,
         data: loginBody.toJson(),
       );
-
-      print(" ${response}");
-      print("Response ${AppConstants.loginUri}");
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -180,9 +175,12 @@ class AuthRepo {
 
   Future<bool> clearSharedData() async {
     //sharedPreferences.remove(AppConstants.CART_LIST);
-    sharedPreferences!.remove(AppConstants.currency);
-    sharedPreferences!.remove(AppConstants.token);
-    sharedPreferences!.remove(AppConstants.user);
+    await sharedPreferences!.remove(AppConstants.currency);
+    await sharedPreferences!.remove(AppConstants.token);
+    await sharedPreferences!.remove(AppConstants.user);
+    await sharedPreferences!.remove(AppConstants.userId);
+    await sharedPreferences!.remove(AppConstants.userPassword);
+    await sharedPreferences!.remove(AppConstants.AddessIndex);
     FirebaseMessaging.instance.unsubscribeFromTopic(AppConstants.topic);
     return true;
   }
@@ -342,10 +340,10 @@ class AuthRepo {
     }
   }
 
-  // for  Remember Email
+  // Remember email/phone only — never persist passwords in SharedPreferences.
   Future<void> saveUserEmailAndPassword(String email, String password) async {
     try {
-      await sharedPreferences!.setString(AppConstants.userPassword, password);
+      await sharedPreferences!.remove(AppConstants.userPassword);
       await sharedPreferences!.setString(AppConstants.userEmail, email);
     } catch (e) {
       rethrow;
@@ -357,7 +355,9 @@ class AuthRepo {
   }
 
   String getUserPassword() {
-    return sharedPreferences!.getString(AppConstants.userPassword) ?? "";
+    // Legacy plaintext passwords are cleared and never returned.
+    sharedPreferences!.remove(AppConstants.userPassword);
+    return "";
   }
 
   Future<bool> clearUserEmailAndPassword() async {

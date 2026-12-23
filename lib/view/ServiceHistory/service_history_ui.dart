@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/body/service_history_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/service_booking_price_helper.dart';
@@ -33,26 +34,136 @@ class ServiceHistoryUi {
     return appCardDecoration(context, radius: radius);
   }
 
-  /// Matches admin booking status dropdown: Pending, Confirm, Completed, Cancelled.
-  static ServiceStatusInfo statusInfo(int? status) {
+  static const Color onTheWay = Color(0xFF7C3AED);
+  static const Color started = Color(0xFF0F766E);
+
+  /// 0 Pending, 1 Confirmed, 2 Completed, 3 Rescheduled, 4 Cancelled,
+  /// 5 On The Way, 6 Started. [label] from API `status_label` wins.
+  static ServiceStatusInfo statusInfo(int? status, {String? label}) {
+    late final ServiceStatusInfo base;
     switch (status) {
       case 0:
-        return const ServiceStatusInfo(
-            'Pending', AppColors.warning, Icons.schedule);
+        base = const ServiceStatusInfo(
+            'Pending', AppColors.info, Icons.schedule);
+        break;
       case 1:
-        return const ServiceStatusInfo(
-            'Confirm', AppColors.info, Icons.task_alt);
+        base = const ServiceStatusInfo(
+            'Confirmed', AppColors.accentOrange, Icons.task_alt);
+        break;
       case 2:
-        return const ServiceStatusInfo(
+        base = const ServiceStatusInfo(
             'Completed', AppColors.success, Icons.check_circle);
+        break;
       case 3:
+        base = const ServiceStatusInfo(
+            'Rescheduled', AppColors.accentOrange, Icons.event_repeat);
+        break;
       case 4:
-        return const ServiceStatusInfo(
+        base = const ServiceStatusInfo(
             'Cancelled', AppColors.error, Icons.cancel);
+        break;
+      case 5:
+        base = const ServiceStatusInfo(
+            'On The Way', onTheWay, Icons.directions_car_outlined);
+        break;
+      case 6:
+        base = const ServiceStatusInfo(
+            'Started', started, Icons.play_circle_outline);
+        break;
       default:
-        return const ServiceStatusInfo(
-            'Pending', AppColors.warning, Icons.schedule);
+        base = const ServiceStatusInfo(
+            'Pending', AppColors.info, Icons.info_outline);
     }
+    final text = label?.trim();
+    if (text != null && text.isNotEmpty) {
+      return ServiceStatusInfo(text, base.color, base.icon);
+    }
+    return base;
+  }
+
+  static bool canModifyBooking(int? status) =>
+      status == 0 || status == 1 || status == 3 || status == 5;
+
+  static String? statusHint(int? status) {
+    switch (status) {
+      case 0:
+        return 'Waiting for professional to accept';
+      case 1:
+        return 'Booking confirmed';
+      case 2:
+        return 'Service completed';
+      case 3:
+        return 'Rescheduled, waiting for confirmation';
+      case 4:
+        return 'Booking cancelled';
+      case 5:
+        return 'Professional is on the way';
+      case 6:
+        return 'Service started';
+      default:
+        return null;
+    }
+  }
+
+  static String paymentLabel(String? method) {
+    switch ((method ?? '').trim().toLowerCase()) {
+      case 'cash_on_delivery':
+      case 'cod':
+        return 'COD Payment';
+      case 'razor_pay':
+      case 'razorpay':
+        return 'Online';
+      case 'wallet':
+        return 'Wallet';
+      default:
+        final text = (method ?? '').trim();
+        return text.isEmpty ? '—' : text;
+    }
+  }
+
+  static double walletPaid(ServiceHistoryData data) {
+    final value = double.tryParse(data.walletAmount ?? '') ?? 0;
+    return value < 0 ? 0 : value;
+  }
+
+  static double cashPart(ServiceHistoryData data) {
+    final paid = data.paidAmount ?? 0;
+    final part = paid - walletPaid(data);
+    return part < 0 ? 0 : part;
+  }
+
+  static String cancelConfirmMessage(ServiceHistoryData data) {
+    final method = (data.paymentMethod ?? '').trim();
+    final paid = data.paidAmount ?? 0;
+    final wallet = walletPaid(data);
+    String rupee(num value) {
+      if (value == value.roundToDouble()) {
+        return value.toStringAsFixed(0);
+      }
+      return value.toStringAsFixed(2);
+    }
+
+    if (method == 'razor_pay' && data.isPaid != 1) {
+      if (wallet > 0) {
+        return 'Payment was not confirmed, so ₹${rupee(wallet)} paid from wallet will be refunded.';
+      }
+      return 'No payment was received.';
+    }
+    if (method == 'razor_pay' || method == 'wallet') {
+      return 'Your full paid amount ₹${rupee(paid)} will be refunded to your wallet.';
+    }
+    if (wallet > 0) {
+      return '₹${rupee(wallet)} paid from wallet will be refunded to your wallet.';
+    }
+    return 'No payment was made, the booking will be cancelled.';
+  }
+
+  static String? formatStamp(String? raw) {
+    final text = raw?.trim();
+    if (text == null || text.isEmpty || text == 'null') return null;
+    final parsed = DateTime.tryParse(text);
+    if (parsed == null) return text;
+    return DateFormat('dd MMM, hh:mm a').format(parsed.toLocal());
   }
 }
 
@@ -65,11 +176,13 @@ class ServiceStatusInfo {
 
 class ServiceStatusChip extends StatelessWidget {
   final int? status;
-  const ServiceStatusChip({Key? key, required this.status}) : super(key: key);
+  final String? label;
+  const ServiceStatusChip({Key? key, required this.status, this.label})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final info = ServiceHistoryUi.statusInfo(status);
+    final info = ServiceHistoryUi.statusInfo(status, label: label);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -95,11 +208,13 @@ class ServiceStatusChip extends StatelessWidget {
 class ServiceHistoryListCard extends StatelessWidget {
   final ServiceHistoryData item;
   final VoidCallback onTap;
+  final VoidCallback? onRate;
 
   const ServiceHistoryListCard({
     Key? key,
     required this.item,
     required this.onTap,
+    this.onRate,
   }) : super(key: key);
 
   @override
@@ -211,9 +326,40 @@ class ServiceHistoryListCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        ServiceStatusChip(status: item.status),
+                        ServiceStatusChip(
+                          status: item.status,
+                          label: item.statusLabel,
+                        ),
                       ],
                     ),
+                    if (ServiceHistoryUi.statusHint(item.status) != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        ServiceHistoryUi.statusHint(item.status)!,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: ServiceHistoryUi.textMutedOf(context),
+                        ),
+                      ),
+                    ],
+                    if (item.status == 2 && onRate != null) ...[
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: onRate,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.accentOrange,
+                            padding: EdgeInsets.zero,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          icon: const Icon(Icons.star_rounded, size: 18),
+                          label: const Text(
+                            'Rate your service',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -474,7 +620,7 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
                       Text(
                         PriceConverter.convertPrice(
                           context,
-                          summary.totalPayable,
+                          data.paidAmount ?? summary.totalPayable,
                         ),
                         style: AppTextStyles.titleMedium.copyWith(
                           color: primary,
@@ -484,6 +630,20 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                AmountWidget(
+                  title: 'Paid from wallet',
+                  amount: PriceConverter.convertPrice(
+                    context,
+                    ServiceHistoryUi.walletPaid(data),
+                  ),
+                ),
+                AmountWidget(
+                  title: 'Paid online / Pay in cash',
+                  amount: PriceConverter.convertPrice(
+                    context,
+                    ServiceHistoryUi.cashPart(data),
+                  ),
+                ),
               ],
             ),
           ),
@@ -491,6 +651,223 @@ class ServiceHistoryOrderSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class BookingPaymentNote extends StatelessWidget {
+  final ServiceHistoryData data;
+  const BookingPaymentNote({Key? key, required this.data}) : super(key: key);
+
+  String _rupee(num value) {
+    if (value == value.roundToDouble()) return value.toStringAsFixed(0);
+    return value.toStringAsFixed(2);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final method = (data.paymentMethod ?? '').trim();
+    final wallet = ServiceHistoryUi.walletPaid(data);
+    final cash = ServiceHistoryUi.cashPart(data);
+    final paid = data.paidAmount ?? 0;
+    final lines = <Widget>[];
+
+    void addLine(String text, {Color? color}) {
+      lines.add(Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(
+          text,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: color ?? ServiceHistoryUi.textDarkOf(context),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ));
+    }
+
+    if (method == 'cash_on_delivery') {
+      addLine(
+          'Pay ₹${_rupee(cash)} in cash to the professional after the service');
+      if (wallet > 0) addLine('₹${_rupee(wallet)} paid from wallet');
+    } else if (method == 'razor_pay') {
+      if (data.isPaid == 1) {
+        addLine('Paid online ₹${_rupee(cash)}');
+        if (wallet > 0) addLine('₹${_rupee(wallet)} from wallet');
+      } else {
+        addLine('Payment pending', color: AppColors.accentOrange);
+      }
+    } else if (method == 'wallet') {
+      addLine('Paid ₹${_rupee(paid)} from wallet');
+    }
+
+    if (lines.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: lines,
+    );
+  }
+}
+
+/// Pending -> Confirmed -> On The Way -> Started -> Completed.
+/// Cancelled replaces the tracker with a red state.
+class BookingProgressTracker extends StatelessWidget {
+  final ServiceHistoryData data;
+  const BookingProgressTracker({Key? key, required this.data}) : super(key: key);
+
+  static const List<_BookingStep> _steps = [
+    _BookingStep('Pending', null),
+    _BookingStep('Confirmed', null),
+    _BookingStep('On The Way', 'on_the_way'),
+    _BookingStep('Started', 'started'),
+    _BookingStep('Completed', 'completed'),
+  ];
+
+  int get _activeIndex {
+    switch (data.status) {
+      case 1:
+      case 3:
+        return 1;
+      case 5:
+        return 2;
+      case 6:
+        return 3;
+      case 2:
+        return 4;
+      case 0:
+      default:
+        return 0;
+    }
+  }
+
+  String? _timeFor(String? key) {
+    switch (key) {
+      case 'on_the_way':
+        return ServiceHistoryUi.formatStamp(data.onTheWayAt);
+      case 'started':
+        return ServiceHistoryUi.formatStamp(data.startedAt);
+      case 'completed':
+        return ServiceHistoryUi.formatStamp(data.completedAt);
+      default:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (data.status == 4) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.error.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.error.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.cancel, color: AppColors.error),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                data.statusLabel?.trim().isNotEmpty == true
+                    ? data.statusLabel!.trim()
+                    : 'Cancelled',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final active = _activeIndex;
+    final completed = data.status == 2;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      decoration: ServiceHistoryUi.cardDecoration(context),
+      child: Column(
+        children: List.generate(_steps.length, (index) {
+          final step = _steps[index];
+          final done = completed || index < active;
+          final current = !completed && index == active;
+          final color = done
+              ? AppColors.success
+              : current
+                  ? Theme.of(context).primaryColor
+                  : AppColors.textMuted(context);
+          final time = _timeFor(step.timeKey);
+          final isLast = index == _steps.length - 1;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(
+                      color: done || current ? color : Colors.transparent,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: color, width: 1.6),
+                    ),
+                    child: Icon(
+                      done ? Icons.check : Icons.circle,
+                      size: done ? 16 : 8,
+                      color: done || current ? Colors.white : color,
+                    ),
+                  ),
+                  if (!isLast)
+                    Container(
+                      width: 2,
+                      height: time == null ? 22 : 36,
+                      color: index < active || completed
+                          ? color
+                          : AppColors.outline(context),
+                    ),
+                ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        step.title,
+                        style: AppTextStyles.titleSmall.copyWith(
+                          color: done || current
+                              ? ServiceHistoryUi.textDarkOf(context)
+                              : ServiceHistoryUi.textMutedOf(context),
+                        ),
+                      ),
+                      if (time != null)
+                        Text(
+                          time,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: ServiceHistoryUi.textMutedOf(context),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _BookingStep {
+  final String title;
+  final String? timeKey;
+  const _BookingStep(this.title, this.timeKey);
 }
 
 class ServiceHistoryEmptyState extends StatelessWidget {

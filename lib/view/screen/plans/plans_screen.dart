@@ -7,6 +7,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
@@ -66,13 +67,11 @@ class _PlansScreenState extends State<PlansScreen> {
   void openCheckout(amount) async {
     double res = double.parse(amount.toString());
     pricerazorpayy = int.parse(res.toStringAsFixed(0)) * 100;
-    // Navigator.of(context).pop();
-    var options = {
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
       'key': 'rzp_test_UUBtmcArqOLqIY',
       'amount': "$pricerazorpayy",
-      'name': 'EJY User',
-      'image': 'assets/images/Group 165.png',
-      'description': 'EJY User',
+      ...branding,
     };
     try {
       _razorpay?.open(options);

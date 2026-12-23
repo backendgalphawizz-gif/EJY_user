@@ -23,13 +23,12 @@ class WalletTransactionRepo {
     String transactionId,
     String? token,
   ) async {
-    print('mmmmmmmmm');
     try {
+      // Auth is attached by DioClient interceptor — do not put Bearer in body.
       Response response =
-          await dioClient!.post('${AppConstants.addWalletBalance}', data: {
-        "amount": amount,
-        "transaction_id": transactionId,
-        'Authorization': 'Bearer $token',
+          await dioClient!.post(AppConstants.addWalletBalance, data: {
+        'amount': amount,
+        'transaction_id': transactionId,
       });
       return ApiResponse.withSuccess(response);
     } catch (e) {

@@ -140,18 +140,18 @@ class WalletTransactionProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addWalletBalance(
+  /// Returns true when wallet credit API succeeds.
+  Future<bool> addWalletBalance(
       String amount, String transactionId, String token) async {
-    print('kkkkkkkkkkk');
-
     ApiResponse apiResponse =
-    await transactionRepo!.addWalletBalance(amount, transactionId, token);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-    } else {
+        await transactionRepo!.addWalletBalance(amount, transactionId, token);
+    final ok = apiResponse.response != null &&
+        apiResponse.response!.statusCode == 200;
+    if (!ok) {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
+    return ok;
   }
 
   void showBottomLoader() {

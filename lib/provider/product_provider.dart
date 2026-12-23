@@ -367,6 +367,7 @@ class ProductProvider extends ChangeNotifier {
     _loadedServiceCategoryId = null;
     _allServiceList.clear();
     _serviceList.clear();
+    notifyListeners();
   }
 
   // Related products

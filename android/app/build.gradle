@@ -90,7 +90,6 @@ android {
             shrinkResources false
             crunchPngs false
             signingConfig signingConfigs.release
-
         }
     }
 }

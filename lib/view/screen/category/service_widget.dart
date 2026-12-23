@@ -17,6 +17,7 @@ import 'package:flutter_sixvalley_ecommerce/view/screen/product/product_details_
 import 'package:provider/provider.dart';
 
 import '../../../data/model/response/service_model.dart';
+import '../../../helper/service_location_helper.dart';
 
 class ServiceWidget extends StatelessWidget {
   final ServiceData productModel;
@@ -109,65 +110,80 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
                             color: AppColors.textSecondary(context),
                           )),
                     ]),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        productModel.discount != null &&
-                                productModel.discount! > 0
-                            ? Text(
-                                PriceConverter.convertPrice(
-                                    context, double.parse(productModel.unitPrice.toString())),
-                                style: titleRegular.copyWith(
+                    Builder(
+                      builder: (context) {
+                        final location = ServiceLocationHelper.listLabel(
+                            context, productModel);
+                        if (location.isEmpty) {
+                          return const SizedBox(
+                              height: Dimensions.paddingSizeExtraSmall);
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                              top: Dimensions.paddingSizeExtraSmall),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: Icon(
+                                  Icons.location_on_outlined,
+                                  size: 12,
                                   color: AppColors.textMuted(context),
-                                  decoration: TextDecoration.lineThrough,
-                                  fontSize: Dimensions.fontSizeExtraSmall,
                                 ),
-                              )
-                            : const SizedBox.shrink(),
-                        productModel.discount != null &&
-                                productModel.discount! > 0
-                            ? SizedBox(
-                                width: 10,
-                              )
-                            : SizedBox(),
-                        Text(
-                          PriceConverter.convertPrice(
-                              context,  double.parse(productModel.unitPrice.toString()),
-                              discountType: productModel.discountType,
-                              discount: double.parse(productModel.discount.toString()),),
-                          style: AppTextStyles.titleMedium.copyWith(
-                              color: ColorResources.getPrimary(context),
-                              fontWeight: FontWeight.w700),
-                        ),
-                      ],
+                              ),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: Text(
+                                  location,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.start,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    fontSize: Dimensions.fontSizeExtraSmall,
+                                    height: 1.25,
+                                    color: AppColors.textMuted(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                    // SizedBox(height: 5,),
-                    // Container(
-                    //   width: double.infinity, // or any specific width
-                    //
-                    //   child: Row(
-                    //     crossAxisAlignment: CrossAxisAlignment.start
-                    //     ,
-                    //     children: [
-                    //       Icon(
-                    //         Icons.location_on_outlined,
-                    //         size: 20,
-                    //       ),
-                    //       Expanded(
-                    //         child: Text(
-                    //           productModel.seller?.address ?? '',
-                    //
-                    //           maxLines: 2,
-                    //           style: TextStyle(overflow: TextOverflow.ellipsis),
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-
-                    const SizedBox(
-                      height: 5,
+                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          productModel.discount != null &&
+                                  productModel.discount! > 0
+                              ? Text(
+                                  PriceConverter.convertPrice(
+                                      context, double.parse(productModel.unitPrice.toString())),
+                                  style: titleRegular.copyWith(
+                                    color: AppColors.textMuted(context),
+                                    decoration: TextDecoration.lineThrough,
+                                    fontSize: Dimensions.fontSizeExtraSmall,
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                          productModel.discount != null &&
+                                  productModel.discount! > 0
+                              ? const SizedBox(width: 10)
+                              : const SizedBox(),
+                          Text(
+                            PriceConverter.convertPrice(
+                                context,  double.parse(productModel.unitPrice.toString()),
+                                discountType: productModel.discountType,
+                                discount: double.parse(productModel.discount.toString()),),
+                            style: AppTextStyles.titleMedium.copyWith(
+                                color: ColorResources.getPrimary(context),
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
                     ),
                     // Container(
                     //   height: 30,

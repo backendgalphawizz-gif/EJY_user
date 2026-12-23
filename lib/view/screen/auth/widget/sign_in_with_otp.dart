@@ -254,10 +254,6 @@ class SignInWithOTPWidgetState extends State<SignInWithOTPWidget> {
       children: [
         AuthPhoneBadge(phone: phone),
         const SizedBox(height: 20),
-        if (_currentServerOtp != null && _currentServerOtp!.length == 4) ...[
-          AuthOtpDisplayBox(otp: _currentServerOtp!),
-          const SizedBox(height: 18),
-        ],
         Text(
           'Enter OTP',
           style: titilliumSemiBold.copyWith(

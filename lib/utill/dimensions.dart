@@ -43,7 +43,7 @@ class Dimensions {
   static const double profileImageSize = 100.0;
   static const double logoHeight = 80.0;
   static const double cardHeight = 260.0;
-  static const double cardHeight1 = 250.0;
+  static const double cardHeight1 = 300.0;
 
   static const double radiusExtraSmall = 6.0;
   static const double radiusSmall = 8.0;

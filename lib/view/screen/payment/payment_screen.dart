@@ -61,7 +61,8 @@ class PaymentScreenState extends State<PaymentScreen> {
   void _initData() async {
     browser = MyInAppBrowser(context);
     if (Platform.isAndroid) {
-      await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(true);
+      await AndroidInAppWebViewController.setWebContentsDebuggingEnabled(
+          kDebugMode);
 
       bool swAvailable = await AndroidWebViewFeature.isFeatureSupported(
           AndroidWebViewFeature.SERVICE_WORKER_BASIC_USAGE);

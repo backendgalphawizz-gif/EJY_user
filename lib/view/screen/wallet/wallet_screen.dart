@@ -1248,7 +1248,6 @@ import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.
 import 'package:flutter_sixvalley_ecommerce/view/screen/tracking/tracking_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/razor_pay.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/transaction_list_view.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -1322,7 +1321,7 @@ class _WalletScreenState extends State<WalletScreen>
     // PaymentGateways(
     //     image: 'assets/images/phonepe.svg', isCheck: false, title: 'PhonePe'),
     PaymentGateways(
-        image: 'assets/images/rozerpay.svg', isCheck: false, title: 'RazorPay')
+        image: Images.razorpay, isCheck: true, title: 'RazorPay')
   ];
 
   Function? dialogState;
@@ -1605,7 +1604,13 @@ class _WalletScreenState extends State<WalletScreen>
                   const SizedBox(height: Dimensions.paddingSizeLarge),
                   Form(
                     key: _formkey,
-                    child: Flexible(
+                    // Do not use Flexible/Expanded here: Dialog Column uses
+                    // mainAxisSize.min, which made the form collapse into a
+                    // blank grey region when the payment asset failed to load.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.45,
+                      ),
                       child: SingleChildScrollView(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1689,15 +1694,29 @@ class _WalletScreenState extends State<WalletScreen>
                                       }
                                       _isAddingWallet = true;
                                       try {
-                                        await Provider.of<
+                                        final token = Provider.of<AuthProvider>(
+                                                context,
+                                                listen: false)
+                                            .getUserToken();
+                                        final ok = await Provider.of<
                                                     WalletTransactionProvider>(
                                                 context,
                                                 listen: false)
-                                            .addWalletBalance(amtC.text, result,
-                                                "your_extra_param_here");
+                                            .addWalletBalance(
+                                                amtC.text, result, token);
                                         if (!context.mounted) return;
+                                        if (!ok) {
+                                          showCustomSnackBar(
+                                              'Could not add wallet balance. Please try again.',
+                                              context);
+                                          return;
+                                        }
                                         await _refreshWalletData();
                                         if (!context.mounted) return;
+                                        showCustomSnackBar(
+                                            'Wallet balance added successfully',
+                                            context,
+                                            isError: false);
                                         Navigator.pop(context);
                                       } finally {
                                         _isAddingWallet = false;
@@ -1855,9 +1874,17 @@ class _WalletScreenState extends State<WalletScreen>
             ),
           ),
           const Spacer(),
-          SvgPicture.asset(
+          Image.asset(
             paymentGateway.image,
-          )
+            height: 28,
+            width: 72,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.payment,
+              size: 28,
+              color: Theme.of(context).primaryColor,
+            ),
+          ),
         ],
       ),
     );

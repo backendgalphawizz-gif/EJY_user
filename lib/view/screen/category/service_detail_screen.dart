@@ -146,6 +146,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       discountType: widget.productModel.discountType,
       discount: double.parse(widget.productModel.discount.toString()),
     );
+    final addressText = _locationText ??
+        ServiceLocationHelper.formatFromSeller(widget.productModel.seller);
+    final kmText = ServiceLocationHelper.formatKm(
+        ServiceLocationHelper.distanceKm(widget.productModel));
+    final locationLabel = kmText.isNotEmpty && addressText.isNotEmpty
+        ? '$kmText · $addressText'
+        : (kmText.isNotEmpty ? kmText : addressText);
 
     return SafeArea(
       top: false,
@@ -348,9 +355,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                       color: AppColors.textSecondary(context)),
                                 )
                               : Text(
-                                  _locationText ??
-                                      ServiceLocationHelper.formatFromSeller(
-                                          widget.productModel.seller),
+                                  locationLabel,
                                   style: AppTextStyles.bodyMedium.copyWith(
                                       color: AppColors.textSecondary(context)),
                                 ),

@@ -76,26 +76,44 @@ class SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
       if (!isSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not load app settings. Opening app anyway — please try again shortly.',
+          SnackBar(
+            content: const Text(
+              'Could not load app settings. Check your connection and retry.',
             ),
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () {
+                _routeInProgress = false;
+                _route();
+              },
+            ),
           ),
         );
+        _routeInProgress = false;
+        return;
       }
       _openNextScreen();
     }).catchError((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Startup error. Please check your connection and retry.'),
-          duration: Duration(seconds: 4),
+        SnackBar(
+          content: const Text(
+              'Startup error. Please check your connection and retry.'),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: () {
+              _routeInProgress = false;
+              _route();
+            },
+          ),
         ),
       );
-      _openNextScreen();
-    }).whenComplete(() {
       _routeInProgress = false;
+    }).whenComplete(() {
+      // Keep _routeInProgress true until next screen opens on success;
+      // failure paths reset it above.
     });
   }
 
@@ -103,6 +121,7 @@ class SplashScreenState extends State<SplashScreen> {
     Provider.of<SplashProvider>(context, listen: false).initSharedPrefData();
     Timer(const Duration(milliseconds: 1800), () {
       if (!mounted) return;
+      _routeInProgress = false;
       if (false) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
@@ -119,8 +138,9 @@ class SplashScreenState extends State<SplashScreen> {
             MaterialPageRoute(builder: (_) => const DashBoardScreen()),
           );
         } else {
-          if (Provider.of<SplashProvider>(context, listen: false)
-              .showIntro()!) {
+          final showIntro =
+              Provider.of<SplashProvider>(context, listen: false).showIntro();
+          if (showIntro == true) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (_) => OnBoardingScreen(

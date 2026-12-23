@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'package:razorpay_flutter/razorpay_flutter.dart';
-
-import '../../../../utill/app_constants.dart';
 
 String razorPayKey = "rzp_test_vFuLCOPQ3WK2GH";
 String razorPayLiveKey = "rzp_live_YMWDovIYZr0l3C";
@@ -40,26 +39,23 @@ class RazorPayHelper {
   }
 
   void openCheckout() async {
-    // await App.init();
-    var options = {
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
       'key': razorPayKey,
       'amount': int.parse(amount) * 100,
-      "currency": "INR",
-      'name': 'EJY User',
       "order_id": orderId,
-      'description': "EJY #" + getRandomString(5),
+      'description': "${RazorpayBranding.merchantName} #${getRandomString(5)}",
       'external': {
         'wallets': ['paytm']
       },
       'prefill': {
-        'name': provider?.userInfoModel?.name ?? 'Anjali',
+        'name': provider?.userInfoModel?.name ?? 'Customer',
         'contact': provider?.userInfoModel?.phone ?? '9998882220',
-        'email': provider?.userInfoModel?.email ?? 'anjali@gmail.com',
+        'email': provider?.userInfoModel?.email ?? 'customer@gmail.com',
       },
-      "image":
-          "${AppConstants.baseUrl}/storage/app/public/company/2025-03-10-67ce9138dc399.png",
       "notify": {"sms": true, "email": true},
       "reminder_enable": true,
+      ...branding,
     };
     try {
       _razorpay!.open(options);
