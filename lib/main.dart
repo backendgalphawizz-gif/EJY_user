@@ -45,6 +45,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/app_system_ui.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/image_pick_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/connectivity_guard.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/splash/splash_screen.dart';
 import 'package:provider/provider.dart';
 import 'di_container.dart' as di;
@@ -62,6 +63,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Gallery without READ_MEDIA_* — Android system Photo Picker.
   ImagePickHelper.configureAndroidPhotoPicker();
   await Firebase.initializeApp();
@@ -205,7 +207,7 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: AppSystemUi.overlay(Theme.of(context).primaryColor),
-            child: child ?? const SizedBox.shrink(),
+            child: ConnectivityGuard(child: child ?? const SizedBox.shrink()),
           );
         },
         locale: Provider.of<LocalizationProvider>(context).locale,

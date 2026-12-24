@@ -66,12 +66,11 @@ class _PlansScreenState extends State<PlansScreen> {
 
   void openCheckout(amount) async {
     double res = double.parse(amount.toString());
-    pricerazorpayy = int.parse(res.toStringAsFixed(0)) * 100;
+    pricerazorpayy = RazorpayBranding.toPaise(res);
     final branding = await RazorpayBranding.options();
     final options = <String, dynamic>{
-      'key': 'rzp_test_UUBtmcArqOLqIY',
-      'amount': "$pricerazorpayy",
       ...branding,
+      'amount': pricerazorpayy,
     };
     try {
       _razorpay?.open(options);

@@ -36,7 +36,7 @@ class _TransactionListViewState extends State<TransactionListView> {
     super.dispose();
   }
 
-  void _onScroll() {
+  Future<void> _onScroll() async {
     final controller = widget.scrollController;
     if (controller == null || !controller.hasClients) return;
 
@@ -48,15 +48,21 @@ class _TransactionListViewState extends State<TransactionListView> {
       return;
     }
 
-    final pageSize = provider.transactionPageSize;
-    if (pageSize == null || _offset >= pageSize) return;
+    final total = provider.transactionPageSize;
+    if (total == null || provider.transactionList.length >= total) return;
+    // Every page was asked for: rows added meanwhile must not cause endless requests.
+    final perPage = provider.walletBalance?.limit ?? 10;
+    if (perPage > 0 && _offset * perPage >= total) return;
 
     _offset++;
     if (kDebugMode) {
       print('end of the page');
     }
     provider.showBottomLoader();
-    provider.getTransactionList(context, _offset, reload: false);
+    final loaded =
+        await provider.getTransactionList(context, _offset, reload: false);
+    // A page that failed is asked for again on the next scroll instead of being skipped.
+    if (!loaded && mounted && _offset > 1) _offset--;
   }
 
   @override
@@ -88,6 +94,7 @@ class _TransactionListViewState extends State<TransactionListView> {
               ? (transactionList.isNotEmpty)
                   ? ListView.builder(
                       shrinkWrap: true,
+                      padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
                       scrollDirection: Axis.vertical,
                       itemCount: transactionList.length,
@@ -103,7 +110,7 @@ class _TransactionListViewState extends State<TransactionListView> {
               : ProductShimmer(
                   isHomePage: true,
                   isEnabled: transactionProvider.firstLoading),
-          transactionProvider.isLoading
+          transactionProvider.isLoading && !transactionProvider.firstLoading
               ? Center(
                   child: Padding(
                   padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),

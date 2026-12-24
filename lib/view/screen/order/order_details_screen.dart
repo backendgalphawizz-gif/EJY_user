@@ -92,13 +92,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
     log('Success Response:  $response');
-    await updateOrderPaymentDetails(
+    final error = await updateOrderPaymentDetails(
       widget.orderId.toString(),
       response.paymentId ?? '',
     );
+    if (!mounted) return;
+    paymentSucess = error == null;
     Fluttertoast.showToast(
-        msg: "SUCCESS: ${response.paymentId}", toastLength: Toast.LENGTH_SHORT);
-    paymentSucess = true;
+        msg: error == null
+            ? 'Payment successful'
+            : error.contains(response.paymentId ?? '')
+                ? error
+                : '$error (Payment ID: ${response.paymentId})',
+        toastLength: Toast.LENGTH_LONG);
     _loadData(context);
     // Navigator.of(context).pushAndRemoveUntil(
     //     MaterialPageRoute(builder: (_) => const DashBoardScreen()),
@@ -135,10 +141,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   Future<void> openRazorpay(String? amount) async {
     final branding = await RazorpayBranding.options();
     final options = <String, dynamic>{
-      'key': 'rzp_test_UUBtmcArqOLqIY',
-      'amount': double.parse(amount ?? '0.0').toInt() * 100,
-      'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
       ...branding,
+      'amount':
+          RazorpayBranding.toPaise(double.tryParse(amount ?? '') ?? 0),
     };
     try {
       _razorpay.open(options);
@@ -564,7 +569,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             const SizedBox(height: Dimensions.paddingSizeSmall),
 
                             orderProvider.trackingModel!.paymentStatus ==
-                                    'unpaid'
+                                        'unpaid' &&
+                                    !const [
+                                      'delivered',
+                                      'canceled',
+                                      'returned',
+                                      'failed'
+                                    ].contains(orderProvider
+                                        .trackingModel!.orderStatus)
                                 ? Container(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: Dimensions.paddingSizeDefault),
@@ -678,7 +690,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
-  Future<bool> updateOrderPaymentDetails(
+  /// Returns null when the server verified and saved the payment, else the message to show.
+  Future<String?> updateOrderPaymentDetails(
       String orderId, String transactionRef) async {
     final sharedPreferences = await SharedPreferences.getInstance();
     String? token = sharedPreferences.getString(AppConstants.token);
@@ -695,15 +708,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       'order_id': orderId
     });
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
-
-    if (response.statusCode == 200) {
-      final responseBody = await response.stream.bytesToString();
-      final responseJson = jsonDecode(responseBody);
-
-      return true;
-    } else {
-      return false;
+    const fallback = 'Payment could not be confirmed. Please contact support.';
+    try {
+      final response = await request.send();
+      final body = await response.stream.bytesToString();
+      if (response.statusCode == 200) return null;
+      final decoded = jsonDecode(body);
+      return decoded is Map && decoded['message'] != null
+          ? decoded['message'].toString()
+          : fallback;
+    } catch (_) {
+      return fallback;
     }
   }
 }

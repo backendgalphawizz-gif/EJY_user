@@ -20,22 +20,12 @@ class WalletTransactionProvider extends ChangeNotifier {
   TransactionModel? _walletBalance;
   TransactionModel? get walletBalance => _walletBalance;
 
-  /// Primary API balance, with fallbacks when admin adds fund (fund wallet / tx balance).
-  double get displayWalletBalance {
-    if (_walletBalance == null) return 0;
+  /// Spendable balance exactly as the server has it (0 is a real balance, not "missing").
+  double get displayWalletBalance => _walletBalance?.totalWalletBalance ?? 0;
 
-    final primary = _walletBalance!.totalWalletBalance ?? 0;
-    if (primary > 0) return primary;
-
-    final fundWallet = _walletBalance!.total_fund_wallet ?? 0;
-    if (fundWallet > 0) return fundWallet;
-
-    if (_transactionList.isNotEmpty) {
-      final latestBalance = _transactionList.first.balance ?? 0;
-      if (latestBalance > 0) return latestBalance;
-    }
-    return 0;
-  }
+  /// Message of the last failed add-money call.
+  String? _addWalletError;
+  String? get addWalletError => _addWalletError;
 
   int? _loyaltyPointPageSize;
   int? get loyaltyPointPageSize => _loyaltyPointPageSize;
@@ -63,33 +53,38 @@ class WalletTransactionProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> getTransactionList(BuildContext context, int offset,
+  /// False only when this page could not be loaded, so the caller can ask for it again.
+  Future<bool> getTransactionList(BuildContext context, int offset,
       {bool reload = true}) async {
     final requestId = ++_listRequestId;
-    if (reload) {
-      _transactionList = [];
-      _walletBalance = null;
-      _transactionListGeneration++;
-    }
+    bool loaded = false;
+    // The old balance and rows stay on screen until the new ones arrive.
+    _firstLoading = _walletBalance == null;
     _isLoading = true;
     notifyListeners();
     ApiResponse apiResponse =
         await transactionRepo!.getWalletTransactionList(offset);
-    if (requestId != _listRequestId) return;
+    if (requestId != _listRequestId) return true;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       final model = TransactionModel.fromJson(apiResponse.response!.data);
       _walletBalance = model;
+      if (reload) {
+        _transactionList = [];
+        _transactionListGeneration++;
+      }
       if (model.walletTransactioList != null) {
         _mergeTransactions(model.walletTransactioList!);
       }
       _transactionPageSize = model.totalWalletTransactio;
-      _isLoading = false;
+      loaded = true;
     } else {
-      _isLoading = false;
       ApiChecker.checkApi(apiResponse);
     }
+    _isLoading = false;
+    _firstLoading = false;
     notifyListeners();
+    return loaded;
   }
 
   Future<void> getLoyaltyPointList(BuildContext context, int offset,
@@ -132,7 +127,7 @@ class WalletTransactionProvider extends ChangeNotifier {
     } else {
       _isConvert = false;
       ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
-        backgroundColor: Colors.green,
+        backgroundColor: Colors.red,
         content:
         Text('${getTranslated('point_converted_failed', Get.context!)}'),
       ));
@@ -147,7 +142,12 @@ class WalletTransactionProvider extends ChangeNotifier {
         await transactionRepo!.addWalletBalance(amount, transactionId, token);
     final ok = apiResponse.response != null &&
         apiResponse.response!.statusCode == 200;
+    _addWalletError = null;
     if (!ok) {
+      final error = apiResponse.error;
+      if (error is String && error.trim().isNotEmpty) {
+        _addWalletError = error.trim();
+      }
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();

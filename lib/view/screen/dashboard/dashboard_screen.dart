@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/back_press_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/force_update_helper.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/network_info.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_screen.dart';
@@ -29,7 +28,8 @@ class DashBoardScreen extends StatefulWidget {
 
   final int initialPageIndex;
 
-  const DashBoardScreen({Key? key, this.initialPageIndex = 0}) : super(key: key);
+  const DashBoardScreen({Key? key, this.initialPageIndex = 0})
+      : super(key: key);
 
   @override
   DashBoardScreenState createState() => DashBoardScreenState();
@@ -105,8 +105,6 @@ class DashBoardScreenState extends State<DashBoardScreen>
       // singleVendor ? const SizedBox() : const MoreScreen(),
     ];
 
-    NetworkInfo.checkConnectivity(context);
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ForceUpdateHelper.check(context);
@@ -137,6 +135,9 @@ class DashBoardScreenState extends State<DashBoardScreen>
       if (_pageIndex == 0) {
         _refreshHomeIfNeeded();
         _startHomeAutoRefresh();
+      } else if (_pageIndex == DashBoardScreen.servicesTabIndex) {
+        Provider.of<PlanProvider>(context, listen: false)
+            .initServiceHistoryList(context, showLoader: false);
       }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
@@ -224,8 +225,11 @@ class DashBoardScreenState extends State<DashBoardScreen>
     } else {
       _stopHomeAutoRefresh();
       if (pageIndex == DashBoardScreen.servicesTabIndex) {
-        Provider.of<PlanProvider>(context, listen: false)
-            .initServiceHistoryList(context);
+        final planProvider = Provider.of<PlanProvider>(context, listen: false);
+        planProvider.initServiceHistoryList(
+          context,
+          showLoader: planProvider.serviceList.isEmpty,
+        );
       }
     }
   }

@@ -170,8 +170,11 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       //   PaymentMethod('fawry_pay', Images.fawryPay),
       // if(_digitalPayment! && Provider.of<SplashProvider>(context, listen: false).configModel!.paymentMethods!.offlinePayment!)
       //   PaymentMethod('offline_payment', Images.offlinePay),
-      // if(_digitalPayment! && Provider.of<SplashProvider>(context, listen: false).configModel!.walletStatus == 1)
-      PaymentMethod('wallet', Images.walletPay),
+      if (Provider.of<SplashProvider>(context, listen: false)
+              .configModel
+              ?.walletStatus ==
+          1)
+        PaymentMethod('wallet', Images.walletPay),
     ];
 
     return Scaffold(
@@ -342,22 +345,22 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     isFlip: true);
               } else if (paymentMethods[order.paymentMethodIndex].name ==
                   'wallet') {
+                await Provider.of<ProfileProvider>(context, listen: false)
+                    .getUserInfo(context);
+                if (!context.mounted) return;
+                final walletPayable = _order +
+                    widget.shippingFee -
+                    widget.discount -
+                    (_couponDiscount ?? 0) +
+                    widget.tax;
                 showAnimatedDialog(context,
                     Consumer<ProfileProvider>(builder: (context, profile, _) {
+                  final walletBalance = profile.userInfoModel?.walletBalance ?? 0;
                   return WalletPayment(
-                    currentBalance: profile.reBalance,
-                    orderAmount: _order +
-                        widget.shippingFee -
-                        widget.discount -
-                        _couponDiscount! +
-                        widget.tax,
+                    currentBalance: walletBalance,
+                    orderAmount: walletPayable,
                     onTap: () {
-                      if (profile.reBalance! <
-                          (_order +
-                              widget.shippingFee -
-                              widget.discount -
-                              _couponDiscount! +
-                              widget.tax)) {
+                      if (walletBalance + 0.001 < walletPayable) {
                         showCustomSnackBar(
                             getTranslated('insufficient_balance', context),
                             context,

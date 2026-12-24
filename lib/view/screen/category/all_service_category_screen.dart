@@ -14,7 +14,6 @@ import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_card_view.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/product/brand_and_category_product_screen.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 
 class AllServiceCategoryScreen extends StatelessWidget {
@@ -45,50 +44,59 @@ class AllServiceCategoryScreen extends StatelessWidget {
                           //   boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeProvider>(context).darkTheme ? 700 : 200]!,
                           //       spreadRadius: 1, blurRadius: 1)],
                           // ),
-                          child: StaggeredGridView.countBuilder(
-                            itemCount:
-                                categoryProvider.serviceCategoryList.length,
-                            crossAxisCount: 3,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            padding: const EdgeInsets.all(
-                                Dimensions.paddingSizeDefault),
-                            // physics: const NeverScrollableScrollPhysics(),
-                            // shrinkWrap: true,
-                            staggeredTileBuilder: (int index) =>
-                                const StaggeredTile.fit(1),
-                            itemBuilder: (BuildContext context, int index) {
-                              Category category =
-                                  categoryProvider.serviceCategoryList[index];
-                              return InkWell(
-                                borderRadius: BorderRadius.circular(
-                                    Dimensions.radiusDefault),
-                                onTap: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => ServiceCardView(
-                                                isBrand: false,
-                                                id: categoryProvider
-                                                    .serviceCategoryList[index]
-                                                    .id
-                                                    .toString(),
-                                                name: categoryProvider
-                                                    .serviceCategoryList[index]
-                                                    .name,
-                                              )));
-                                },
-                                //  onTap: () => Provider.of<CategoryProvider>(context, listen: false).changeSelectedIndex(index),
-                                child: CategoryItem(
-                                  title: category.name,
-                                  icon: category.icon,
-                                  isSelected: categoryProvider
-                                          .serviceCategorySelectedIndex ==
-                                      index,
+                          child: RefreshIndicator(
+                              color: Theme.of(context).primaryColor,
+                              onRefresh: () => Provider.of<CategoryProvider>(
+                                    context,
+                                    listen: false,
+                                  ).getServiceCategoryList(true),
+                              child: GridView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemCount:
+                                    categoryProvider.serviceCategoryList.length,
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  mainAxisExtent: 142,
                                 ),
-                              );
-                            },
-                          )),
+                                padding: const EdgeInsets.all(
+                                    Dimensions.paddingSizeDefault),
+                                itemBuilder: (BuildContext context, int index) {
+                                  Category category = categoryProvider
+                                      .serviceCategoryList[index];
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusDefault),
+                                    onTap: () {
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => ServiceCardView(
+                                                    isBrand: false,
+                                                    id: categoryProvider
+                                                        .serviceCategoryList[
+                                                            index]
+                                                        .id
+                                                        .toString(),
+                                                    name: categoryProvider
+                                                        .serviceCategoryList[
+                                                            index]
+                                                        .name,
+                                                  )));
+                                    },
+                                    //  onTap: () => Provider.of<CategoryProvider>(context, listen: false).changeSelectedIndex(index),
+                                    child: CategoryItem(
+                                      title: category.name,
+                                      icon: category.icon,
+                                      isSelected: categoryProvider
+                                              .serviceCategorySelectedIndex ==
+                                          index,
+                                    ),
+                                  );
+                                },
+                              ))),
                     ])
                   : const AppLoadingView();
             },
@@ -204,8 +212,7 @@ class CategoryItem extends StatelessWidget {
           vertical: Dimensions.paddingSizeSmall,
           horizontal: Dimensions.paddingSizeExtraSmall),
       decoration: appCardDecoration(context),
-      child:
-          Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+      child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.all(4.0),
           child: Container(
@@ -228,20 +235,23 @@ class CategoryItem extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
+        Expanded(
+            child: Padding(
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeExtraSmall),
-          child: Text(title!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: 1.25,
-                  color: AppColors.textPrimary(context)
-                  //  color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor,
-                  )),
-        ),
+          child: Center(
+            child: Text(title ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                    color: AppColors.textPrimary(context)
+                    //  color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor,
+                    )),
+          ),
+        )),
       ]),
     );
   }

@@ -9,8 +9,20 @@ class CustomPasswordTextField extends StatefulWidget {
   final FocusNode? nextNode;
   final Icon? prefixIcon;
   final TextInputAction? textInputAction;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
-  const CustomPasswordTextField({Key? key, this.controller, this.hintTxt, this.focusNode, this.nextNode, this.textInputAction, this.prefixIcon}) : super(key: key);
+  const CustomPasswordTextField(
+      {Key? key,
+      this.controller,
+      this.hintTxt,
+      this.focusNode,
+      this.nextNode,
+      this.textInputAction,
+      this.prefixIcon,
+      this.errorText,
+      this.onChanged})
+      : super(key: key);
 
   @override
   CustomPasswordTextFieldState createState() => CustomPasswordTextFieldState();
@@ -39,6 +51,7 @@ class CustomPasswordTextFieldState extends State<CustomPasswordTextField> {
           color: Theme.of(context).textTheme.bodyLarge?.color,
         ),
         textInputAction: widget.textInputAction ?? TextInputAction.next,
+        onChanged: widget.onChanged,
         onFieldSubmitted: (v) {
           setState(() {
             widget.textInputAction == TextInputAction.done
@@ -63,7 +76,7 @@ class CustomPasswordTextFieldState extends State<CustomPasswordTextField> {
             ),
             onPressed: _toggle,
           ),
-        ),
+        ).copyWith(errorText: widget.errorText, errorMaxLines: 2),
       ),
     );
   }

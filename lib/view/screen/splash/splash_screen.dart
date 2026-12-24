@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
@@ -34,25 +33,8 @@ class SplashScreenState extends State<SplashScreen> {
     bool firstTime = true;
     _onConnectivityChanged =
         Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
-      if (!firstTime) {
-        final isNotConnected = result != ConnectivityResult.wifi &&
-            result != ConnectivityResult.mobile;
-        if (!isNotConnected) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        }
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          backgroundColor: isNotConnected ? Colors.red : Colors.green,
-          duration: Duration(seconds: isNotConnected ? 6000 : 3),
-          content: Text(
-            isNotConnected
-                ? getTranslated('no_connection', context)!
-                : getTranslated('connected', context)!,
-            textAlign: TextAlign.center,
-          ),
-        ));
-        if (!isNotConnected) {
-          _route();
-        }
+      if (!firstTime && result != ConnectivityResult.none) {
+        _route();
       }
       firstTime = false;
     });

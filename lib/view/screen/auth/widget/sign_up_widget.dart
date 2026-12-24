@@ -723,7 +723,7 @@ class SignUpWidgetState extends State<SignUpWidget> {
                         right: Dimensions.marginSizeDefault,
                         top: Dimensions.marginSizeSmall),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceVariant(context),
+                      color: Theme.of(context).highlightColor,
                       border: Border.all(color: AppColors.outline(context)),
                       borderRadius:
                           BorderRadius.circular(Dimensions.radiusDefault),
@@ -1383,55 +1383,72 @@ class SignUpWidgetState extends State<SignUpWidget> {
         const SocialLoginWidget(),
         Padding(
           padding: EdgeInsets.symmetric(vertical: Dimensions.fontSizeDefault),
-          child: InkWell(
-              onTap: () {
-                Navigator.push(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => HtmlViewScreen(
-                              title: getTranslated('terms_condition', context),
-                              configKey: 'terms_&_conditions',
-                              url: Provider.of<SplashProvider>(context,
-                                      listen: false)
-                                  .configModel!
-                                  .termsConditions,
-                            )));
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(getTranslated('terms_condition', context)!,
-                      style: TextStyle(color: Theme.of(context).primaryColor)),
-                  const SizedBox(
-                    width: 2,
+                      builder: (_) => HtmlViewScreen(
+                        title: getTranslated('terms_condition', context),
+                        configKey: 'terms_&_conditions',
+                        url: Provider.of<SplashProvider>(context,
+                                listen: false)
+                            .configModel!
+                            .termsConditions,
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  child: Text(
+                    getTranslated('terms_condition', context)!,
+                    style: TextStyle(
+                      color: Theme.of(context).primaryColor,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
-                  Text("&",
-                      style: TextStyle(color: Theme.of(context).primaryColor)),
-                  SizedBox(
-                    width: 3,
+                ),
+              ),
+              Text(
+                '&',
+                style: TextStyle(color: Theme.of(context).hintColor),
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => HtmlViewScreen(
+                        title: getTranslated('privacy_policy', context),
+                        configKey: 'privacy_policy',
+                        url: Provider.of<SplashProvider>(context,
+                                listen: false)
+                            .configModel!
+                            .privacyPolicy,
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  child: Text(
+                    getTranslated('privacy_policy', context)!,
+                    style: TextStyle(
+                      color: Theme.of(context).primaryColor,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => HtmlViewScreen(
-                            title: getTranslated('privacy_policy', context),
-                            configKey: 'privacy_policy',
-                            url: Provider.of<SplashProvider>(context,
-                                    listen: false)
-                                .configModel!
-                                .privacyPolicy,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Text(getTranslated('privacy_policy', context)!,
-                        style:
-                            TextStyle(color: Theme.of(context).primaryColor)),
-                  ),
-                ],
-              )),
+                ),
+              ),
+            ],
+          ),
         ),
 
         // for skip for now

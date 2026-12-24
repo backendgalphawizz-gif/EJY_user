@@ -28,15 +28,25 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    Provider.of<PlanProvider>(context, listen: false).initServiceHistoryList(
-      context,
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = Provider.of<PlanProvider>(context, listen: false);
+      provider.initServiceHistoryList(
+        context,
+        showLoader: provider.serviceList.isEmpty,
+      );
+    });
+  }
+
+  Future<void> _refresh() {
+    return Provider.of<PlanProvider>(context, listen: false)
+        .initServiceHistoryList(context, showLoader: false);
   }
 
   double _listBottomPadding(BuildContext context) {
-    final nav = (widget.isBackButton ?? true) ? 0.0 : kBottomNavigationBarHeight;
+    final nav =
+        (widget.isBackButton ?? true) ? 0.0 : kBottomNavigationBarHeight;
     return 24 + nav + MediaQuery.of(context).padding.bottom;
   }
 
@@ -73,52 +83,84 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
       body: Consumer<PlanProvider>(builder: (context, orderProvider, _) {
         _queueRescheduleDialogs(orderProvider);
 
-        if (orderProvider.isLoading) {
+        if (orderProvider.isLoading && orderProvider.serviceList.isEmpty) {
           return const AppLoadingView();
         }
 
         if (orderProvider.serviceHistoryError != null &&
             orderProvider.serviceList.isEmpty) {
-          return AppErrorView(
-            message: orderProvider.serviceHistoryError!,
-            onRetry: () {
-              Provider.of<PlanProvider>(context, listen: false)
-                  .initServiceHistoryList(context);
-            },
+          return RefreshIndicator(
+            color: ServiceHistoryUi.primary,
+            onRefresh: _refresh,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: AppErrorView(
+                    message: orderProvider.serviceHistoryError!,
+                    onRetry: () {
+                      Provider.of<PlanProvider>(context, listen: false)
+                          .initServiceHistoryList(context);
+                    },
+                  ),
+                ),
+              ),
+            ),
           );
         }
 
         if (orderProvider.serviceList.isEmpty) {
-          return const ServiceHistoryEmptyState();
+          return RefreshIndicator(
+            color: ServiceHistoryUi.primary,
+            onRefresh: _refresh,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: const ServiceHistoryEmptyState(),
+                ),
+              ),
+            ),
+          );
         }
 
-        return ListView.builder(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            _listBottomPadding(context),
-          ),
-          itemCount: orderProvider.serviceList.length,
-          itemBuilder: (context, index) {
-            final serviceItem = orderProvider.serviceList[index];
-            return ServiceHistoryListCard(
-              item: serviceItem,
-              onRate: serviceItem.status == 2
-                  ? () => openServiceRating(context, serviceItem)
-                  : null,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ServiceHistoryDetailScreen(
-                      serviceHistoryData: serviceItem,
+        return RefreshIndicator(
+          color: ServiceHistoryUi.primary,
+          onRefresh: _refresh,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              12,
+              16,
+              _listBottomPadding(context),
+            ),
+            itemCount: orderProvider.serviceList.length,
+            itemBuilder: (context, index) {
+              final serviceItem = orderProvider.serviceList[index];
+              return ServiceHistoryListCard(
+                item: serviceItem,
+                onRate: serviceItem.status == 2
+                    ? () => openServiceRating(context, serviceItem)
+                    : null,
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ServiceHistoryDetailScreen(
+                        serviceHistoryData: serviceItem,
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          },
+                  );
+                  if (!mounted) return;
+                  Provider.of<PlanProvider>(context, listen: false)
+                      .initServiceHistoryList(context, showLoader: false);
+                },
+              );
+            },
+          ),
         );
       }),
     );
@@ -235,9 +277,13 @@ void openServiceRating(BuildContext context, ServiceHistoryData data) {
       serviceId: serviceId,
       bookingId: data.id?.toString(),
       onSubmitted: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review submitted')),
-        );
+        if (context.mounted) {
+          Provider.of<PlanProvider>(context, listen: false)
+              .initServiceHistoryList(context, showLoader: false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Review submitted')),
+          );
+        }
       },
     ),
   );

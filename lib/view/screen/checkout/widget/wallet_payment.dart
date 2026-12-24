@@ -45,7 +45,7 @@ class WalletPayment extends StatelessWidget {
                   border: Border.all(width: .5, color: Theme.of(context).hintColor),
                   borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
                 ),
-                child: Text(PriceConverter.convertPrice(context, currentBalance)),
+                child: Text(PriceConverter.convertPrice(context, currentBalance ?? 0)),
               ),
               const SizedBox(height: Dimensions.paddingSizeDefault,),
               Text(getTranslated('order_amount', context)!, style: robotoRegular,),
@@ -69,7 +69,7 @@ class WalletPayment extends StatelessWidget {
                     border: Border.all(width: .5, color: Theme.of(context).hintColor),
                     borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
                 ),
-                child: Text(PriceConverter.convertPrice(context, (currentBalance! - orderAmount!))),
+                child: Text(PriceConverter.convertPrice(context, ((currentBalance ?? 0) - (orderAmount ?? 0)))),
               ),
 
               const SizedBox(height: Dimensions.paddingSizeExtraLarge),

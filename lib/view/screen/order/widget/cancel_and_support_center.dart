@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/order_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -27,7 +29,12 @@ class CancelAndSupport extends StatelessWidget {
         children: [
           Expanded(
             child: orderModel != null &&
-                        orderModel!.orderStatus == 'pending' &&
+                        (orderModel!.orderStatus == 'pending' ||
+                            // Wallet / online orders start as confirmed; the money
+                            // goes back to the wallet on cancel.
+                            (orderModel!.orderStatus == 'confirmed' &&
+                                const ['pay_by_wallet', 'razor_pay']
+                                    .contains(orderModel!.paymentMethod))) &&
                         orderModel!.orderType != "POS" ||
                     fromNotification
                 ? CustomButton(
@@ -39,6 +46,11 @@ class CancelAndSupport extends StatelessWidget {
                           if (value.response!.statusCode == 200) {
                             Provider.of<OrderProvider>(context, listen: false)
                                 .initOrderList(context);
+                            Provider.of<ProfileProvider>(context, listen: false)
+                                .getUserInfo(context);
+                            Provider.of<WalletTransactionProvider>(context,
+                                    listen: false)
+                                .getTransactionList(context, 1);
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                               content: Text(getTranslated(

@@ -39,9 +39,23 @@ class _ServiceCardViewState extends State<ServiceCardView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Provider.of<ProductProvider>(context, listen: false)
-          .initServiceList(widget.isBrand, widget.id, context);
+      Provider.of<ProductProvider>(context, listen: false).initServiceList(
+        widget.isBrand,
+        widget.id,
+        context,
+        reload: true,
+      );
     });
+  }
+
+  Future<void> _refreshServices() {
+    return Provider.of<ProductProvider>(context, listen: false).initServiceList(
+      widget.isBrand,
+      widget.id,
+      context,
+      reload: true,
+      searchQuery: _searchController.text,
+    );
   }
 
   @override
@@ -138,37 +152,63 @@ class _ServiceCardViewState extends State<ServiceCardView> {
               const SizedBox(height: Dimensions.paddingSizeSmall),
               if (productProvider.serviceList.isNotEmpty)
                 Expanded(
-                  child: StaggeredGridView.countBuilder(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeSmall),
-                    physics: const BouncingScrollPhysics(),
-                    crossAxisCount: 2,
-                    itemCount: productProvider.serviceList.length,
-                    shrinkWrap: true,
-                    staggeredTileBuilder: (int index) =>
-                        const StaggeredTile.fit(1),
-                    itemBuilder: (BuildContext context, int index) {
-                      return ServiceWidget(
-                        productModel: productProvider.serviceList[index],
-                      );
-                    },
+                  child: RefreshIndicator(
+                    color: Theme.of(context).primaryColor,
+                    onRefresh: _refreshServices,
+                    child: StaggeredGridView.countBuilder(
+                      padding: const EdgeInsets.fromLTRB(
+                        Dimensions.paddingSizeSmall,
+                        0,
+                        Dimensions.paddingSizeSmall,
+                        Dimensions.paddingSizeLarge,
+                      ),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      crossAxisCount: 2,
+                      itemCount: productProvider.serviceList.length,
+                      staggeredTileBuilder: (int index) =>
+                          const StaggeredTile.fit(1),
+                      itemBuilder: (BuildContext context, int index) {
+                        return ServiceWidget(
+                          productModel: productProvider.serviceList[index],
+                        );
+                      },
+                    ),
                   ),
                 )
               else
                 Expanded(
-                  child: Center(
-                    child: isLoading
-                        ? const ProductShimmer(
-                            isHomePage: false, isEnabled: true)
-                        : showEmptySearch
-                            ? AppEmptyView(
-                                icon: Icons.search_off_rounded,
-                                title:
-                                    'No services found for "${_searchController.text.trim()}"',
-                              )
-                            : const AppEmptyView(
-                                icon: Icons.home_repair_service_outlined),
-                  ),
+                  child: isLoading
+                      ? const Center(
+                          child: ProductShimmer(
+                              isHomePage: false, isEnabled: true),
+                        )
+                      : RefreshIndicator(
+                          color: Theme.of(context).primaryColor,
+                          onRefresh: _refreshServices,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) =>
+                                SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Center(
+                                  child: showEmptySearch
+                                      ? AppEmptyView(
+                                          icon: Icons.search_off_rounded,
+                                          title:
+                                              'No services found for "${_searchController.text.trim()}"',
+                                        )
+                                      : const AppEmptyView(
+                                          icon: Icons
+                                              .home_repair_service_outlined,
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                 ),
             ],
           );

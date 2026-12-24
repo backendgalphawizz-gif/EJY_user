@@ -3,6 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/review_attachment_helper.dart
 int? _parseInt(dynamic value) {
   if (value == null) return null;
   if (value is int) return value;
+  if (value is bool) return value ? 1 : 0;
   if (value is num) return value.toInt();
   final text = value.toString().trim();
   if (text.isEmpty) return null;
@@ -78,14 +79,14 @@ class ServiceHistory {
 
   factory ServiceHistory.fromJson(Map<String, dynamic> json) {
     return ServiceHistory(
-      currentPage: json["current_page"],
+      currentPage: _parseInt(json["current_page"]),
       data: json["data"] == null
           ? []
           : List<ServiceHistoryData>.from(
               json["data"]!.map((x) => ServiceHistoryData.fromJson(x))),
       firstPageUrl: json["first_page_url"],
-      from: json["from"],
-      lastPage: json["last_page"],
+      from: _parseInt(json["from"]),
+      lastPage: _parseInt(json["last_page"]),
       lastPageUrl: json["last_page_url"],
       links: json["links"] == null
           ? []
@@ -94,8 +95,8 @@ class ServiceHistory {
       path: json["path"],
       perPage: json["per_page"],
       prevPageUrl: json["prev_page_url"],
-      to: json["to"],
-      total: json["total"],
+      to: _parseInt(json["to"]),
+      total: _parseInt(json["total"]),
     );
   }
 }
@@ -214,15 +215,15 @@ class ServiceHistoryData {
 
   factory ServiceHistoryData.fromJson(Map<String, dynamic> json) {
     return ServiceHistoryData(
-        id: json["id"],
+        id: _parseInt(json["id"]),
         bookingId: json["booking_id"]?.toString(),
         bookingTime: json["booking_time"],
         toTime: json["till_time"],
-        userId: json["user_id"],
+        userId: _parseInt(json["user_id"]),
         bookingType: json["booking_type"],
         employeeId: json["employee_id"],
-        sellerId: json["seller_id"],
-        serviceId: json["service_id"],
+        sellerId: _parseInt(json["seller_id"]),
+        serviceId: _parseInt(json["service_id"]),
         patientName: json["patient_name"],
         couponCode: json["coupon_code"],
         couponAmount: json["coupon_amount"],
@@ -236,18 +237,18 @@ class ServiceHistoryData {
         houseNumber: json["house_number"],
         streetName: json["street_name"],
         locality: json["locality"],
-        pincode: json["pincode"],
+        pincode: _parseInt(json["pincode"]),
         area: json["area"],
         landmark: json["landmark"],
         complaint: json["complaint"],
         bookingDatetime: json["booking_datetime"] ?? "",
         alternateDatetime: json["alternate_datetime"] ?? "",
         paidAmount: _parseDouble(json["paid_amount"]),
-        isPaid: json["is_paid"],
+        isPaid: _parseInt(json["is_paid"]),
         googleAddress: json["google_address"],
         latitude: json["latitude"]?.toString(),
         longitude: json["longitude"]?.toString(),
-        status: json["status"],
+        status: _parseInt(json["status"]),
         statusUpdateBy: json["status_update_by"],
         createdAt: DateTime.tryParse(json["created_at"] ?? ""),
         updatedAt: DateTime.tryParse(json["updated_at"] ?? ""),
@@ -345,9 +346,9 @@ class Seller {
   dynamic gst;
   dynamic cmFirebaseToken;
   int? posStatus;
-  int? wallet;
-  int? earningWallet;
-  int? walletMaintain;
+  double? wallet;
+  double? earningWallet;
+  double? walletMaintain;
   int? planStatus;
   int? planId;
   DateTime? startDate;
@@ -355,7 +356,7 @@ class Seller {
 
   factory Seller.fromJson(Map<String, dynamic> json) {
     return Seller(
-      id: json["id"],
+      id: _parseInt(json["id"]),
       type: json["type"],
       fName: json["f_name"],
       lName: json["l_name"],
@@ -382,12 +383,12 @@ class Seller {
       salesCommissionPercentage: json["sales_commission_percentage"],
       gst: json["gst"],
       cmFirebaseToken: json["cm_firebase_token"],
-      posStatus: json["pos_status"],
-      wallet: json["wallet"],
-      earningWallet: json["earning_wallet"],
-      walletMaintain: json["wallet_maintain"],
-      planStatus: json["plan_status"],
-      planId: json["plan_id"],
+      posStatus: _parseInt(json["pos_status"]),
+      wallet: _parseDouble(json["wallet"]),
+      earningWallet: _parseDouble(json["earning_wallet"]),
+      walletMaintain: _parseDouble(json["wallet_maintain"]),
+      planStatus: _parseInt(json["plan_status"]),
+      planId: _parseInt(json["plan_id"]),
       startDate: DateTime.tryParse(json["start_date"] ?? ""),
       endDate: DateTime.tryParse(json["end_date"] ?? ""),
     );
@@ -485,12 +486,12 @@ class Service {
   dynamic choiceOptions;
   dynamic variation;
   int? published;
-  int? unitPrice;
-  int? purchasePrice;
-  int? tax;
+  double? unitPrice;
+  double? purchasePrice;
+  double? tax;
   dynamic taxType;
   String? taxModel;
-  int? discount;
+  double? discount;
   String? discountType;
   dynamic currentStock;
   int? minimumOrderQty;
@@ -506,7 +507,7 @@ class Service {
   dynamic metaImage;
   int? requestStatus;
   dynamic deniedNote;
-  int? shippingCost;
+  double? shippingCost;
   dynamic multiplyQty;
   dynamic tempShippingCost;
   dynamic isShippingCostUpdated;
@@ -517,9 +518,9 @@ class Service {
 
   factory Service.fromJson(Map<String, dynamic> json) {
     return Service(
-      id: json["id"],
+      id: _parseInt(json["id"]),
       addedBy: json["added_by"],
-      userId: json["user_id"],
+      userId: _parseInt(json["user_id"]),
       name: json["name"],
       slug: json["slug"],
       productType: json["product_type"],
@@ -529,8 +530,8 @@ class Service {
       subSubCategoryId: json["sub_sub_category_id"],
       brandId: json["brand_id"],
       unit: json["unit"],
-      minQty: json["min_qty"],
-      refundable: json["refundable"],
+      minQty: _parseInt(json["min_qty"]),
+      refundable: _parseInt(json["refundable"]),
       digitalProductType: json["digital_product_type"],
       digitalFileReady: json["digital_file_ready"],
       images: json["images"],
@@ -541,38 +542,38 @@ class Service {
       videoProvider: json["video_provider"],
       videoUrl: json["video_url"],
       colors: json["colors"],
-      variantProduct: json["variant_product"],
+      variantProduct: _parseInt(json["variant_product"]),
       attributes: json["attributes"],
       choiceOptions: json["choice_options"],
       variation: json["variation"],
-      published: json["published"],
-      unitPrice: _parseInt(json["unit_price"]),
-      purchasePrice: _parseInt(json["purchase_price"]),
-      tax: _parseInt(json["tax"]),
+      published: _parseInt(json["published"]),
+      unitPrice: _parseDouble(json["unit_price"]),
+      purchasePrice: _parseDouble(json["purchase_price"]),
+      tax: _parseDouble(json["tax"]),
       taxType: _parseString(json["tax_type"]),
       taxModel: _parseString(json["tax_model"]),
-      discount: json["discount"],
+      discount: _parseDouble(json["discount"]),
       discountType: json["discount_type"],
       currentStock: json["current_stock"],
-      minimumOrderQty: json["minimum_order_qty"],
+      minimumOrderQty: _parseInt(json["minimum_order_qty"]),
       details: json["details"],
-      freeShipping: json["free_shipping"],
+      freeShipping: _parseInt(json["free_shipping"]),
       attachment: json["attachment"],
       createdAt: DateTime.tryParse(json["created_at"] ?? ""),
       updatedAt: DateTime.tryParse(json["updated_at"] ?? ""),
-      status: json["status"],
-      featuredStatus: json["featured_status"],
+      status: _parseInt(json["status"]),
+      featuredStatus: _parseInt(json["featured_status"]),
       metaTitle: json["meta_title"],
       metaDescription: json["meta_description"],
       metaImage: json["meta_image"],
-      requestStatus: json["request_status"],
+      requestStatus: _parseInt(json["request_status"]),
       deniedNote: json["denied_note"],
-      shippingCost: json["shipping_cost"],
+      shippingCost: _parseDouble(json["shipping_cost"]),
       multiplyQty: json["multiply_qty"],
       tempShippingCost: json["temp_shipping_cost"],
       isShippingCostUpdated: json["is_shipping_cost_updated"],
       code: json["code"],
-      reviewsCount: json["reviews_count"],
+      reviewsCount: _parseInt(json["reviews_count"]),
       translations: json["translations"] == null
           ? []
           : List<dynamic>.from(json["translations"]!.map((x) => x)),
@@ -616,10 +617,10 @@ class Review {
 
   factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      id: json["id"],
+      id: _parseInt(json["id"]),
       productId: json["product_id"],
-      serviceId: json["service_id"],
-      customerId: json["customer_id"],
+      serviceId: _parseInt(json["service_id"]),
+      customerId: _parseInt(json["customer_id"]),
       deliveryManId: json["delivery_man_id"],
       orderId: json["order_id"],
       comment: json["comment"],
@@ -627,8 +628,8 @@ class Review {
       rating: json["rating"] is int
           ? json["rating"]
           : int.tryParse(json["rating"]?.toString() ?? ''),
-      status: json["status"],
-      isSaved: json["is_saved"],
+      status: _parseInt(json["status"]),
+      isSaved: _parseInt(json["is_saved"]),
       createdAt: DateTime.tryParse(json["created_at"] ?? ""),
       updatedAt: DateTime.tryParse(json["updated_at"] ?? ""),
     );

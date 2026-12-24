@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ApiConfig {
   ApiConfig._();
 
-  static const String defaultBaseUrl = 'https://eyjtent.com';
+  static const String defaultBaseUrl = AppConstants.baseUrl;
 
   static String getBaseUrl(SharedPreferences prefs) {
     final saved = prefs.getString(AppConstants.apiBaseUrlKey)?.trim();

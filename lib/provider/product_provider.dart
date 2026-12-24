@@ -326,15 +326,26 @@ class ProductProvider extends ChangeNotifier {
   }
 
   Future<void> initServiceList(
-      bool isBrand, String id, BuildContext context) async {
-    if (_loadedServiceCategoryId == id && _allServiceList.isNotEmpty) {
+    bool isBrand,
+    String id,
+    BuildContext context, {
+    bool reload = false,
+    String searchQuery = '',
+  }) async {
+    if (!reload &&
+        _loadedServiceCategoryId == id &&
+        _allServiceList.isNotEmpty) {
       return;
     }
+    final isSameCategoryReload =
+        _loadedServiceCategoryId == id && _allServiceList.isNotEmpty;
     _loadedServiceCategoryId = id;
-    _serviceList.clear();
-    _allServiceList.clear();
-    _hasServiceData = true;
-    notifyListeners();
+    if (!isSameCategoryReload) {
+      _serviceList.clear();
+      _allServiceList.clear();
+      _hasServiceData = true;
+      notifyListeners();
+    }
 
     final apiResponse = await productRepo!.getServiceList(isBrand, id, '');
     if (apiResponse.response != null &&
@@ -354,13 +365,62 @@ class ProductProvider extends ChangeNotifier {
             })
             .whereType<ServiceData>()
             .toList();
-        _serviceList = List<ServiceData>.from(_allServiceList);
+        final q = searchQuery.trim().toLowerCase();
+        if (q.isEmpty) {
+          _serviceList = List<ServiceData>.from(_allServiceList);
+        } else {
+          _serviceList = _allServiceList.where((service) {
+            final name = (service.name ?? '').toLowerCase();
+            final details = (service.details ?? '').toLowerCase();
+            return name.contains(q) || details.contains(q);
+          }).toList();
+        }
       }
     } else {
       ApiChecker.checkApi(apiResponse);
     }
     _hasServiceData = false;
     notifyListeners();
+  }
+
+  Future<ServiceData?> fetchServiceById({
+    required String categoryId,
+    required int serviceId,
+  }) async {
+    if (categoryId.trim().isEmpty) return null;
+    final apiResponse =
+        await productRepo!.getServiceList(false, categoryId.trim(), '');
+    if (apiResponse.response == null ||
+        apiResponse.response!.statusCode != 200) {
+      return null;
+    }
+    final data = apiResponse.response!.data;
+    if (data is! Map || data['data'] is! List) return null;
+
+    final parsed = (data['data'] as List)
+        .map((e) {
+          try {
+            final map = e is Map<String, dynamic>
+                ? e
+                : Map<String, dynamic>.from(e as Map);
+            return ServiceData.fromJson(map);
+          } catch (_) {
+            return null;
+          }
+        })
+        .whereType<ServiceData>()
+        .toList();
+
+    if (_loadedServiceCategoryId == categoryId.trim()) {
+      _allServiceList = parsed;
+      _serviceList = List<ServiceData>.from(_allServiceList);
+      notifyListeners();
+    }
+
+    for (final item in parsed) {
+      if (item.id == serviceId) return item;
+    }
+    return null;
   }
 
   void clearServiceListCache() {

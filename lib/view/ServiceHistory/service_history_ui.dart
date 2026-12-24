@@ -318,7 +318,7 @@ class ServiceHistoryListCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              '₹${item.paidAmount ?? 0}',
+                              '₹${(item.paidAmount ?? 0).toStringAsFixed(2)}',
                               style: AppTextStyles.titleLarge.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: ServiceHistoryUi.textDarkOf(context),

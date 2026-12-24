@@ -68,13 +68,21 @@ class PlanProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   List<ServiceHistoryData> serviceList = [];
   String? serviceHistoryError;
 
-  Future<void> initServiceHistoryList(BuildContext context,) async {
-    _isLoading = true;
+  Future<void> initServiceHistoryList(
+    BuildContext context, {
+    bool showLoader = true,
+  }) async {
+    if (showLoader) {
+      _isLoading = true;
+    }
     serviceHistoryError = null;
-    notifyListeners();
+    if (showLoader) {
+      notifyListeners();
+    }
     ApiResponse apiResponse = await planRepo!.MyServices();
     _isLoading = false;
     if (apiResponse.response != null &&
@@ -82,16 +90,16 @@ class PlanProvider with ChangeNotifier {
       final data = apiResponse.response!.data;
       final raw = (data is Map) ? data['data'] : null;
       if (raw is List) {
-        serviceList =
-            raw.map((e) => ServiceHistoryData.fromJson(e)).toList();
+        serviceList = raw.map((e) => ServiceHistoryData.fromJson(e)).toList();
         serviceHistoryError = null;
       } else {
         serviceList = [];
         serviceHistoryError = 'Could not load bookings';
       }
-      notifyListeners();
     } else {
-      serviceList = [];
+      if (showLoader || serviceList.isEmpty) {
+        serviceList = [];
+      }
       serviceHistoryError = apiResponse.error is String
           ? apiResponse.error as String
           : 'Could not load bookings';

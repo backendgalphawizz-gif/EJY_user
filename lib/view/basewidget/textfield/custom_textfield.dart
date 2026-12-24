@@ -25,9 +25,8 @@ InputDecoration appInputDecoration(
 }) {
   final radius =
       borderRadius ?? BorderRadius.circular(Dimensions.radiusDefault);
-  final outlineColor = strongBorder
-      ? Theme.of(context).hintColor
-      : AppColors.outline(context);
+  final outlineColor =
+      strongBorder ? Theme.of(context).hintColor : AppColors.outline(context);
   OutlineInputBorder border(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: radius,
@@ -48,7 +47,9 @@ InputDecoration appInputDecoration(
       color: Theme.of(context).hintColor,
       fontSize: Dimensions.fontSizeDefault,
     ),
-    errorStyle: const TextStyle(height: 1.3, fontSize: Dimensions.fontSizeSmall),
+    errorMaxLines: 2,
+    errorStyle:
+        const TextStyle(height: 1.3, fontSize: Dimensions.fontSizeSmall),
     border: border(outlineColor),
     enabledBorder: border(outlineColor),
     disabledBorder: border(AppColors.outline(context).withValues(alpha: 0.6)),
@@ -79,6 +80,8 @@ class CustomTextField extends StatelessWidget {
   final bool isEnable;
   final Icon? prefixIcon;
   final int? maxLangth;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   const CustomTextField(
       {Key? key,
@@ -101,7 +104,9 @@ class CustomTextField extends StatelessWidget {
       this.isBorder = false,
       this.textAlign,
       this.isEnable = true,
-      this.maxLangth = null})
+      this.maxLangth = null,
+      this.errorText,
+      this.onChanged})
       : super(key: key);
 
   @override
@@ -132,7 +137,7 @@ class CustomTextField extends StatelessWidget {
           color: Theme.of(context).textTheme.bodyLarge?.color,
         ),
         textInputAction: textInputAction ?? TextInputAction.next,
-        onChanged: (value) {},
+        onChanged: onChanged,
         onFieldSubmitted: (v) {
           FocusScope.of(context).requestFocus(nextNode);
         },
@@ -160,7 +165,7 @@ class CustomTextField extends StatelessWidget {
                   topRight: Radius.circular(Dimensions.radiusDefault),
                   bottomRight: Radius.circular(Dimensions.radiusDefault))
               : null,
-        ),
+        ).copyWith(errorText: errorText, errorMaxLines: 2),
       ),
     );
   }

@@ -1276,11 +1276,6 @@ class _WalletScreenState extends State<WalletScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void activate() {
-    super.activate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshWalletData();
     });
@@ -1336,11 +1331,10 @@ class _WalletScreenState extends State<WalletScreen>
         body: RefreshIndicator(
           color: Theme.of(context).primaryColor,
           backgroundColor: AppColors.surface(context),
-          onRefresh: () async {
-            _refreshWalletData();
-          },
+          onRefresh: _refreshWalletData,
           child: CustomScrollView(
             controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverAppBar(
                 floating: true,
@@ -1620,12 +1614,10 @@ class _WalletScreenState extends State<WalletScreen>
                                 padding:
                                     const EdgeInsets.fromLTRB(20.0, 0, 20.0, 0),
                                 child: TextFormField(
-                                  keyboardType: TextInputType.number,
-                                  validator: (val) => validateField(
-                                    val!,
-                                    'Field Required',
-                                    // getTranslated('FIELD_REQUIRED', context)
-                                  ),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                          decimal: true),
+                                  validator: _validateAmount,
                                   autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                   /*style: TextStyle(
@@ -1687,46 +1679,13 @@ class _WalletScreenState extends State<WalletScreen>
                                       (element) => element.isCheck == true);
 
                                   if (index != -1) {
-                                    RazorPayHelper razorPay = RazorPayHelper(
-                                        amtC.text, context, (result) async {
-                                      if (result == "error" || _isAddingWallet) {
-                                        return;
-                                      }
-                                      _isAddingWallet = true;
-                                      try {
-                                        final token = Provider.of<AuthProvider>(
-                                                context,
-                                                listen: false)
-                                            .getUserToken();
-                                        final ok = await Provider.of<
-                                                    WalletTransactionProvider>(
-                                                context,
-                                                listen: false)
-                                            .addWalletBalance(
-                                                amtC.text, result, token);
-                                        if (!context.mounted) return;
-                                        if (!ok) {
-                                          showCustomSnackBar(
-                                              'Could not add wallet balance. Please try again.',
-                                              context);
-                                          return;
-                                        }
-                                        await _refreshWalletData();
-                                        if (!context.mounted) return;
-                                        showCustomSnackBar(
-                                            'Wallet balance added successfully',
-                                            context,
-                                            isError: false);
-                                        Navigator.pop(context);
-                                      } finally {
-                                        _isAddingWallet = false;
-                                      }
-                                    });
-                                    razorPay.init();
+                                    _startAddMoney(context,
+                                        double.parse(amtC.text.trim()));
                                   } else {
                                     showCustomSnackBar(
                                         'Please select payment method',
-                                        context);
+                                        context,
+                                        isToaster: true);
                                   }
                                 }
 
@@ -1833,6 +1792,63 @@ class _WalletScreenState extends State<WalletScreen>
         );
       },
     ), dismissible: false, isFlip: true);
+  }
+
+  String? _validateAmount(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Field Required';
+    final amount = double.tryParse(text);
+    if (amount == null || !amount.isFinite || amount < 1) {
+      return 'Please enter a valid amount (minimum ₹1)';
+    }
+    if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(text)) {
+      return 'Only 2 decimal places are allowed';
+    }
+    return null;
+  }
+
+  /// [amount] is fixed when checkout opens: editing the field later can't change what is credited.
+  void _startAddMoney(BuildContext dialogContext, double amount) {
+    if (_isAddingWallet) return;
+    _isAddingWallet = true;
+    RazorPayHelper(amount, (paymentId) async {
+      try {
+        if (!mounted) return;
+        if (paymentId == null || paymentId.isEmpty) {
+          // The dialog is still open and would hide a snackbar.
+          showCustomSnackBar('Payment was not completed', context,
+              isToaster: true);
+          return;
+        }
+        final wallet =
+            Provider.of<WalletTransactionProvider>(context, listen: false);
+        final token =
+            Provider.of<AuthProvider>(context, listen: false).getUserToken();
+        final ok = await wallet.addWalletBalance(
+            amount.toStringAsFixed(2), paymentId, token);
+        if (!mounted) return;
+        if (dialogContext.mounted) Navigator.pop(dialogContext);
+        if (ok) {
+          showCustomSnackBar('Wallet balance added successfully', context,
+              isError: false);
+        } else {
+          final message =
+              wallet.addWalletError ?? 'Could not add wallet balance.';
+          showCustomSnackBar(
+              message.contains(paymentId)
+                  ? message
+                  : '$message (Payment ID: $paymentId)',
+              context);
+        }
+        // Not _refreshWalletData(): it skips while the refresh started on app resume
+        // is still running, and that one may have read the balance before the credit.
+        Provider.of<ProfileProvider>(context, listen: false)
+            .getUserInfo(context);
+        await wallet.getTransactionList(context, 1);
+      } finally {
+        _isAddingWallet = false;
+      }
+    }).init();
   }
 
   String? validateField(String value, String? msg) {

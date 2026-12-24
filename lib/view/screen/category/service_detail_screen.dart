@@ -16,6 +16,7 @@ import '../../../data/model/response/service_model.dart';
 import '../../../helper/price_converter.dart';
 import '../../../helper/seller_details_helper.dart';
 import '../../../helper/service_location_helper.dart';
+import '../../../provider/product_provider.dart';
 import '../../../provider/seller_provider.dart';
 import '../../../provider/service_review_provider.dart';
 import '../../../localization/language_constrants.dart';
@@ -41,6 +42,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     'https://via.placeholder.com/600x300?text=Third',
   ];
 
+  late ServiceData _service;
   String? _locationText;
   bool _loadingLocation = false;
   ResolvedSellerInfo? _sellerInfo;
@@ -50,10 +52,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _service = widget.productModel;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _resolveLocation();
       _resolveSeller();
-      final serviceId = widget.productModel.id?.toString();
+      final serviceId = _service.id?.toString();
       if (serviceId != null && serviceId.isNotEmpty) {
         Provider.of<ServiceReviewProvider>(context, listen: false)
             .loadServiceReviews(serviceId);
@@ -61,17 +64,42 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     });
   }
 
-  Future<void> _resolveSeller() async {
+  Future<void> _refreshServiceDetails() async {
+    final serviceId = _service.id;
+    final categoryId = _service.categoryId ?? '';
+    if (serviceId != null && categoryId.isNotEmpty) {
+      final fresh = await Provider.of<ProductProvider>(context, listen: false)
+          .fetchServiceById(categoryId: categoryId, serviceId: serviceId);
+      if (!mounted) return;
+      if (fresh != null) {
+        setState(() {
+          _service = fresh;
+          _currentImage = 0;
+        });
+      }
+    }
     if (!mounted) return;
-    final sellerId = ServiceLocationHelper.sellerIdFor(widget.productModel);
+    final idStr = _service.id?.toString();
+    await Future.wait([
+      _resolveLocation(force: true),
+      _resolveSeller(force: true),
+      if (idStr != null && idStr.isNotEmpty)
+        Provider.of<ServiceReviewProvider>(context, listen: false)
+            .loadServiceReviews(idStr),
+    ]);
+  }
+
+  Future<void> _resolveSeller({bool force = false}) async {
+    if (!mounted) return;
+    final sellerId = ServiceLocationHelper.sellerIdFor(_service);
     setState(() => _loadingSeller = true);
 
-    final seed =
-        SellerDetailsHelper.fromServiceSeller(widget.productModel.seller);
+    final seed = SellerDetailsHelper.fromServiceSeller(_service.seller);
     final resolved = await SellerDetailsHelper.resolve(
       context,
       sellerId: sellerId,
       seed: seed,
+      force: force,
     );
 
     if (!mounted) return;
@@ -81,16 +109,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     });
   }
 
-  Future<void> _resolveLocation() async {
+  Future<void> _resolveLocation({bool force = false}) async {
     if (!mounted) return;
-    var text = ServiceLocationHelper.resolve(context, widget.productModel);
-    if (text.isNotEmpty) {
+    var text = ServiceLocationHelper.resolve(context, _service);
+    if (text.isNotEmpty && !force) {
       setState(() => _locationText = text);
       return;
     }
 
-    final sellerId = ServiceLocationHelper.sellerIdFor(widget.productModel);
-    if (sellerId == null) return;
+    final sellerId = ServiceLocationHelper.sellerIdFor(_service);
+    if (sellerId == null) {
+      if (text.isNotEmpty) setState(() => _locationText = text);
+      return;
+    }
 
     setState(() => _loadingLocation = true);
     await Provider.of<SellerProvider>(context, listen: false)
@@ -116,7 +147,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   List<String> _serviceImages() {
     try {
-      return List<String>.from(json.decode(widget.productModel.images ?? ''));
+      return List<String>.from(json.decode(_service.images ?? ''));
     } catch (_) {
       return <String>[];
     }
@@ -127,9 +158,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => ServiceFromScreen(
-            productModel: widget.productModel,
-            sellerId: widget.productModel.seller?.id.toString() ?? '',
-            serviceId: widget.productModel.id.toString() ?? '',
+            productModel: _service,
+            sellerId: _service.seller?.id.toString() ?? '',
+            serviceId: _service.id.toString(),
           ),
         ));
   }
@@ -138,18 +169,17 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).primaryColor;
     final images = _serviceImages();
-    final hasDiscount = widget.productModel.discount != null &&
-        widget.productModel.discount! > 0;
+    final hasDiscount = _service.discount != null && _service.discount! > 0;
     final finalPrice = PriceConverter.convertPrice(
       context,
-      double.parse(widget.productModel.unitPrice.toString()),
-      discountType: widget.productModel.discountType,
-      discount: double.parse(widget.productModel.discount.toString()),
+      double.parse(_service.unitPrice.toString()),
+      discountType: _service.discountType,
+      discount: double.parse(_service.discount.toString()),
     );
     final addressText = _locationText ??
-        ServiceLocationHelper.formatFromSeller(widget.productModel.seller);
+        ServiceLocationHelper.formatFromSeller(_service.seller);
     final kmText = ServiceLocationHelper.formatKm(
-        ServiceLocationHelper.distanceKm(widget.productModel));
+        ServiceLocationHelper.distanceKm(_service));
     final locationLabel = kmText.isNotEmpty && addressText.isNotEmpty
         ? '$kmText · $addressText'
         : (kmText.isNotEmpty ? kmText : addressText);
@@ -171,7 +201,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       builder: (context) => DashBoardScreen(),
                     ));
               },
-              icon: const Icon(Icons.home_rounded, color: Colors.white, size: 22),
+              icon:
+                  const Icon(Icons.home_rounded, color: Colors.white, size: 22),
             ),
             Text(
               'Service Details',
@@ -232,343 +263,346 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ],
           ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (images.isNotEmpty)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                  child: Stack(
-                    alignment: Alignment.bottomCenter,
-                    children: [
-                      CarouselSlider(
-                        options: CarouselOptions(
-                          height: 210.0,
-                          autoPlay: images.length > 1,
-                          enlargeCenterPage: false,
-                          aspectRatio: 16 / 9,
-                          viewportFraction: 1,
-                          onPageChanged: (index, _) =>
-                              setState(() => _currentImage = index),
-                        ),
-                        items: images.map((url) {
-                          return Container(
-                            width: MediaQuery.of(context).size.width,
-                            color: AppColors.surfaceVariant(context),
-                            child: Image.network(
-                              '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.productImageUrl}/${url}',
-                              fit: BoxFit.cover,
-                              errorBuilder: (c, o, s) => Image.asset(
-                                Images.placeholder_3x1,
+        body: RefreshIndicator(
+          color: primary,
+          onRefresh: _refreshServiceDetails,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (images.isNotEmpty)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        CarouselSlider(
+                          options: CarouselOptions(
+                            height: 210.0,
+                            autoPlay: images.length > 1,
+                            enlargeCenterPage: false,
+                            aspectRatio: 16 / 9,
+                            viewportFraction: 1,
+                            onPageChanged: (index, _) =>
+                                setState(() => _currentImage = index),
+                          ),
+                          items: images.map((url) {
+                            return Container(
+                              width: MediaQuery.of(context).size.width,
+                              color: AppColors.surfaceVariant(context),
+                              child: Image.network(
+                                '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.productImageUrl}/${url}',
                                 fit: BoxFit.cover,
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      if (images.length > 1)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(images.length, (i) {
-                              final active = i == _currentImage;
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 3),
-                                width: active ? 18 : 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: active
-                                      ? primary
-                                      : Colors.white.withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(
-                                      Dimensions.radiusPill),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.productModel.name ?? '',
-                      style: AppTextStyles.headlineMedium.copyWith(
-                        color: AppColors.textPrimary(context),
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          finalPrice,
-                          style: AppTextStyles.titleLarge.copyWith(
-                            color: ColorResources.getPrimary(context),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (hasDiscount)
-                          Text(
-                            PriceConverter.convertPrice(
-                              context,
-                              double.parse(
-                                  widget.productModel.unitPrice.toString()),
-                            ),
-                            style: titleRegular.copyWith(
-                              color: AppColors.textMuted(context),
-                              decoration: TextDecoration.lineThrough,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Divider(height: 1, color: AppColors.outline(context)),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 20,
-                          color: primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: _loadingLocation && (_locationText == null)
-                              ? Text(
-                                  getTranslated('loading', context) ??
-                                      'Loading...',
-                                  style: AppTextStyles.bodyMedium.copyWith(
-                                      color: AppColors.textSecondary(context)),
-                                )
-                              : Text(
-                                  locationLabel,
-                                  style: AppTextStyles.bodyMedium.copyWith(
-                                      color: AppColors.textSecondary(context)),
-                                ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              const SectionHeader(title: 'Details'),
-              AppCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeExtraSmall,
-                  vertical: Dimensions.paddingSizeExtraSmall,
-                ),
-                child: Html(
-                  data: widget.productModel.details ?? '',
-                  style: {
-                    "body": Style(
-                      fontSize: FontSize(15),
-                      color: AppColors.textSecondary(context),
-                      lineHeight: const LineHeight(1.5),
-                    ),
-                  },
-                ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              const SectionHeader(title: 'Seller Details'),
-              Builder(
-                builder: (context) {
-                  final seller = _sellerInfo ??
-                      SellerDetailsHelper.fromServiceSeller(
-                          widget.productModel.seller);
-                  final sellerImage =
-                      seller.image ?? widget.productModel.seller?.image;
-                  return AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(50),
-                              child: FadeInImage.assetNetwork(
-                                placeholder: Images.placeholder,
-                                height: Dimensions.chooseReviewImageSize,
-                                width: Dimensions.chooseReviewImageSize,
-                                fit: BoxFit.cover,
-                                image:
-                                    '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.sellerImageUrl}/${sellerImage ?? ''}',
-                                imageErrorBuilder:
-                                    (context, error, stackTrace) =>
-                                        Image.asset(
-                                  Images.placeholder,
-                                  height: Dimensions.chooseReviewImageSize,
-                                  width: Dimensions.chooseReviewImageSize,
+                                errorBuilder: (c, o, s) => Image.asset(
+                                  Images.placeholder_3x1,
                                   fit: BoxFit.cover,
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                seller.display(seller.name,
-                                    fallback: 'Seller'),
-                                style: AppTextStyles.titleMedium.copyWith(
-                                  color: AppColors.textPrimary(context),
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                            );
+                          }).toList(),
                         ),
-                        if (_loadingSeller) ...[
-                          const SizedBox(height: 12),
-                          const LinearProgressIndicator(minHeight: 2),
-                        ],
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        _sellerInfoRow(
-                          context,
-                          Icons.phone_outlined,
-                          seller.display(
-                            seller.phone.isNotEmpty
-                                ? seller.phone
-                                : widget.productModel.seller?.phone,
-                          ),
-                        ),
-                        _sellerInfoRow(
-                          context,
-                          Icons.email_outlined,
-                          seller.display(
-                            seller.email.isNotEmpty
-                                ? seller.email
-                                : widget.productModel.seller?.email,
-                          ),
-                          maxLines: 2,
-                        ),
-                        _sellerInfoRow(
-                          context,
-                          Icons.location_on_outlined,
-                          seller.display(
-                            seller.address.isNotEmpty
-                                ? seller.address
-                                : ServiceLocationHelper.formatFromSeller(
-                                    widget.productModel.seller),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              SectionHeader(
-                  title: getTranslated('customer_reviews', context)!),
-              AppCard(
-                child: Consumer<ServiceReviewProvider>(
-                  builder: (context, reviewProvider, _) {
-                    final fallbackAvg =
-                        (widget.productModel.rating?.isNotEmpty ?? false)
-                            ? double.tryParse(widget
-                                    .productModel.rating![0].average
-                                    .toString()) ??
-                                0.0
-                            : 0.0;
-                    final double avg = reviewProvider.averageRating > 0
-                        ? reviewProvider.averageRating
-                        : fallbackAvg;
-                    final reviews = reviewProvider.reviews ??
-                        widget.productModel.reviews ??
-                        [];
-                    final total = reviewProvider.totalReviews > 0
-                        ? reviewProvider.totalReviews
-                        : reviews.length;
-
-                    return Column(
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              avg.toStringAsFixed(1),
-                              style: AppTextStyles.headlineLarge.copyWith(
-                                color: AppColors.textPrimary(context),
-                              ),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  RatingBar(rating: avg, size: 18),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${getTranslated('total', context)} $total ${getTranslated('reviews', context)}',
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: AppColors.textSecondary(context),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.primarySoft(context),
-                                borderRadius: BorderRadius.circular(
-                                    Dimensions.radiusPill),
-                              ),
-                              child: Text(
-                                '${avg.toStringAsFixed(1)} ${getTranslated('out_of_5', context)}',
-                                style: AppTextStyles.labelMedium
-                                    .copyWith(color: primary),
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (reviewProvider.isLoading)
-                          const ReviewShimmer()
-                        else if (reviews.isNotEmpty)
-                          ServiceReviewWidget(reviewModel: reviews.first)
-                        else
-                          const SizedBox(),
-                        if (reviews.length > 1)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ServiceReviewScreen(
-                                      reviewList: reviews,
-                                    ),
+                        if (images.length > 1)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: List.generate(images.length, (i) {
+                                final active = i == _currentImage;
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 3),
+                                  width: active ? 18 : 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: active
+                                        ? primary
+                                        : Colors.white.withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusPill),
                                   ),
                                 );
-                              },
-                              child: Text(
-                                getTranslated('view_more', context)!,
-                                style: AppTextStyles.labelMedium
-                                    .copyWith(color: primary),
-                              ),
+                              }),
                             ),
                           ),
                       ],
+                    ),
+                  ),
+                const SizedBox(height: Dimensions.paddingSizeDefault),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _service.name ?? '',
+                        style: AppTextStyles.headlineMedium.copyWith(
+                          color: AppColors.textPrimary(context),
+                        ),
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 10,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            finalPrice,
+                            style: AppTextStyles.titleLarge.copyWith(
+                              color: ColorResources.getPrimary(context),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (hasDiscount)
+                            Text(
+                              PriceConverter.convertPrice(
+                                context,
+                                double.parse(_service.unitPrice.toString()),
+                              ),
+                              style: titleRegular.copyWith(
+                                color: AppColors.textMuted(context),
+                                decoration: TextDecoration.lineThrough,
+                                fontSize: Dimensions.fontSizeDefault,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                      Divider(height: 1, color: AppColors.outline(context)),
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 20,
+                            color: primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: _loadingLocation && (_locationText == null)
+                                ? Text(
+                                    getTranslated('loading', context) ??
+                                        'Loading...',
+                                    style: AppTextStyles.bodyMedium.copyWith(
+                                        color:
+                                            AppColors.textSecondary(context)),
+                                  )
+                                : Text(
+                                    locationLabel,
+                                    style: AppTextStyles.bodyMedium.copyWith(
+                                        color:
+                                            AppColors.textSecondary(context)),
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeDefault),
+                const SectionHeader(title: 'Details'),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Dimensions.paddingSizeExtraSmall,
+                    vertical: Dimensions.paddingSizeExtraSmall,
+                  ),
+                  child: Html(
+                    data: _service.details ?? '',
+                    style: {
+                      "body": Style(
+                        fontSize: FontSize(15),
+                        color: AppColors.textSecondary(context),
+                        lineHeight: const LineHeight(1.5),
+                      ),
+                    },
+                  ),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeDefault),
+                const SectionHeader(title: 'Seller Details'),
+                Builder(
+                  builder: (context) {
+                    final seller = _sellerInfo ??
+                        SellerDetailsHelper.fromServiceSeller(_service.seller);
+                    final sellerImage = seller.image ?? _service.seller?.image;
+                    return AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(50),
+                                child: FadeInImage.assetNetwork(
+                                  placeholder: Images.placeholder,
+                                  height: Dimensions.chooseReviewImageSize,
+                                  width: Dimensions.chooseReviewImageSize,
+                                  fit: BoxFit.cover,
+                                  image:
+                                      '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.sellerImageUrl}/${sellerImage ?? ''}',
+                                  imageErrorBuilder:
+                                      (context, error, stackTrace) =>
+                                          Image.asset(
+                                    Images.placeholder,
+                                    height: Dimensions.chooseReviewImageSize,
+                                    width: Dimensions.chooseReviewImageSize,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  seller.display(seller.name,
+                                      fallback: 'Seller'),
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                    color: AppColors.textPrimary(context),
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_loadingSeller) ...[
+                            const SizedBox(height: 12),
+                            const LinearProgressIndicator(minHeight: 2),
+                          ],
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+                          _sellerInfoRow(
+                            context,
+                            Icons.phone_outlined,
+                            seller.display(
+                              seller.phone.isNotEmpty
+                                  ? seller.phone
+                                  : _service.seller?.phone,
+                            ),
+                          ),
+                          _sellerInfoRow(
+                            context,
+                            Icons.email_outlined,
+                            seller.display(
+                              seller.email.isNotEmpty
+                                  ? seller.email
+                                  : _service.seller?.email,
+                            ),
+                            maxLines: 2,
+                          ),
+                          _sellerInfoRow(
+                            context,
+                            Icons.location_on_outlined,
+                            seller.display(
+                              seller.address.isNotEmpty
+                                  ? seller.address
+                                  : ServiceLocationHelper.formatFromSeller(
+                                      _service.seller),
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-            ],
+                const SizedBox(height: Dimensions.paddingSizeDefault),
+                SectionHeader(
+                    title: getTranslated('customer_reviews', context)!),
+                AppCard(
+                  child: Consumer<ServiceReviewProvider>(
+                    builder: (context, reviewProvider, _) {
+                      final fallbackAvg = (_service.rating?.isNotEmpty ?? false)
+                          ? double.tryParse(widget
+                                  .productModel.rating![0].average
+                                  .toString()) ??
+                              0.0
+                          : 0.0;
+                      final double avg = reviewProvider.averageRating > 0
+                          ? reviewProvider.averageRating
+                          : fallbackAvg;
+                      final reviews =
+                          reviewProvider.reviews ?? _service.reviews ?? [];
+                      final total = reviewProvider.totalReviews > 0
+                          ? reviewProvider.totalReviews
+                          : reviews.length;
+
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                avg.toStringAsFixed(1),
+                                style: AppTextStyles.headlineLarge.copyWith(
+                                  color: AppColors.textPrimary(context),
+                                ),
+                              ),
+                              const SizedBox(
+                                  width: Dimensions.paddingSizeSmall),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    RatingBar(rating: avg, size: 18),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${getTranslated('total', context)} $total ${getTranslated('reviews', context)}',
+                                      style: AppTextStyles.bodySmall.copyWith(
+                                        color: AppColors.textSecondary(context),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primarySoft(context),
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusPill),
+                                ),
+                                child: Text(
+                                  '${avg.toStringAsFixed(1)} ${getTranslated('out_of_5', context)}',
+                                  style: AppTextStyles.labelMedium
+                                      .copyWith(color: primary),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (reviewProvider.isLoading)
+                            const ReviewShimmer()
+                          else if (reviews.isNotEmpty)
+                            ServiceReviewWidget(reviewModel: reviews.first)
+                          else
+                            const SizedBox(),
+                          if (reviews.length > 1)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ServiceReviewScreen(
+                                        reviewList: reviews,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  getTranslated('view_more', context)!,
+                                  style: AppTextStyles.labelMedium
+                                      .copyWith(color: primary),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeLarge),
+              ],
+            ),
           ),
         ),
       ),

@@ -4,7 +4,8 @@ class AppConstants {
   static const String appName = 'EJY User';
   static const String appVersion = '14.0';
   // static const String baseUrl = 'https://ejy.developmentalphawizz.com';
-  static const String baseUrl = 'https://eyjtent.com';
+  static const String baseUrl =
+      String.fromEnvironment('BASE_URL', defaultValue: 'https://eyjtent.com');
   static const String apiBaseUrlKey = 'api_base_url';
   static const String userId = 'userId';
   static const String name = 'name';
@@ -185,7 +186,7 @@ class AppConstants {
   static const String countryCode = 'country_code';
   static const String languageCode = 'language_code';
   static const String theme = 'theme';
-  static const String topic = 'sixvalley';
+  static const String topic = 'ejy-app-user';
   static const String userAddress = 'user_address';
   static const int balance = 500;
 

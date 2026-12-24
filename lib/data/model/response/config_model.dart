@@ -33,6 +33,7 @@ class ConfigModel {
   String? _inHouseSelectedShippingType;
   int? _billingAddress;
   int? _walletStatus;
+  String? _razorpayKey;
   int? _loyaltyPointStatus;
   int? _loyaltyPointExchangeRate;
   int? _loyaltyPointMinimumPoint;
@@ -198,6 +199,7 @@ class ConfigModel {
   String? get inHouseSelectedShippingType => _inHouseSelectedShippingType;
   int? get billingAddress => _billingAddress;
   int? get walletStatus => _walletStatus;
+  String? get razorpayKey => _razorpayKey;
   int? get loyaltyPointStatus => _loyaltyPointStatus;
   int? get loyaltyPointExchangeRate => _loyaltyPointExchangeRate;
   int? get loyaltyPointMinimumPoint => _loyaltyPointMinimumPoint;
@@ -286,7 +288,8 @@ class ConfigModel {
 
     }
 
-    _walletStatus = json['wallet_status'];
+    _walletStatus = int.tryParse(json['wallet_status']?.toString() ?? '');
+    _razorpayKey = json['razorpay_key']?.toString();
     _loyaltyPointStatus = json['loyalty_point_status'];
 
 
@@ -417,6 +420,7 @@ class ConfigModel {
       data['inhouse_selected_shipping_type'] = _inHouseSelectedShippingType;
     }
     data['wallet_status'] = _walletStatus;
+    data['razorpay_key'] = _razorpayKey;
     data['loyalty_point_status'] = _loyaltyPointStatus;
     data['loyalty_point_exchange_rate'] = _loyaltyPointExchangeRate;
     data['loyalty_point_minimum_point'] = _loyaltyPointMinimumPoint;

@@ -123,83 +123,91 @@ class _MoreScreenState extends State<MoreScreen> {
             builder: (context, profile, child) {
               return Row(children: [
                 const AppLogo.appBar(height: 44, maxWidth: 120),
-                const Expanded(child: SizedBox.shrink()),
-                InkWell(
-                  onTap: () {
-                    if (isGuestMode) {
-                      showAnimatedDialog(context, const GuestDialog(),
-                          isFlip: true);
-                    } else {
-                      if (Provider.of<ProfileProvider>(context, listen: false)
-                              .userInfoModel !=
-                          null) {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (context) => const ProfileScreen()));
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Expanded(
+                    child: Align(
+                  alignment: Alignment.centerRight,
+                  child: InkWell(
+                    onTap: () {
+                      if (isGuestMode) {
+                        showAnimatedDialog(context, const GuestDialog(),
+                            isFlip: true);
+                      } else {
+                        if (Provider.of<ProfileProvider>(context, listen: false)
+                                .userInfoModel !=
+                            null) {
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (context) => const ProfileScreen()));
+                        }
                       }
-                    }
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Text(
-                            !isGuestMode
-                                ? profile.userInfoModel != null
-                                    ? '${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName}'
-                                    : 'Full Name'
-                                : 'Guest',
-                            style: titilliumRegular.copyWith(
-                                color: ColorResources.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16)),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                        isGuestMode
-                            ? const CircleAvatar(
-                                child: Icon(Icons.person, size: 35))
-                            : profile.userInfoModel == null
-                                ? const CircleAvatar(
-                                    child: Icon(Icons.person, size: 35))
-                                : ClipRRect(
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: FadeInImage.assetNetwork(
-                                      placeholder: Images.logoImage,
-                                      width: 35,
-                                      height: 35,
-                                      fit: BoxFit.fill,
-                                      image:
-                                          '${Provider.of<SplashProvider>(context, listen: false).baseUrls?.customerImageUrl ?? ''}/'
-                                          '${profile.userInfoModel!.image}',
-                                      imageErrorBuilder: (c, o, s) =>
-                                          const CircleAvatar(
-                                              child:
-                                                  Icon(Icons.person, size: 35)),
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          Flexible(
+                            child: Text(
+                                !isGuestMode
+                                    ? profile.userInfoModel != null
+                                        ? '${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName}'
+                                        : 'Full Name'
+                                    : 'Guest',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: titilliumRegular.copyWith(
+                                    color: ColorResources.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16)),
+                          ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          isGuestMode
+                              ? const CircleAvatar(
+                                  child: Icon(Icons.person, size: 35))
+                              : profile.userInfoModel == null
+                                  ? const CircleAvatar(
+                                      child: Icon(Icons.person, size: 35))
+                                  : ClipRRect(
+                                      borderRadius: BorderRadius.circular(20),
+                                      child: FadeInImage.assetNetwork(
+                                        placeholder: Images.logoImage,
+                                        width: 35,
+                                        height: 35,
+                                        fit: BoxFit.fill,
+                                        image:
+                                            '${Provider.of<SplashProvider>(context, listen: false).baseUrls?.customerImageUrl ?? ''}/'
+                                            '${profile.userInfoModel!.image}',
+                                        imageErrorBuilder: (c, o, s) =>
+                                            const CircleAvatar(
+                                                child: Icon(Icons.person,
+                                                    size: 35)),
+                                      ),
                                     ),
-                                  ),
-                      ]),
-                      // SizedBox(
-                      //   height: 8,
-                      // ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.start,
-                      //   children: [
-                      //     Text(
-                      //       'Refer By : ${profile.userInfoModel?.referrData?.name ?? ''}',
-                      //       style: TextStyle(color: Colors.white, fontSize: 12),
-                      //     ),
-                      //   ],
-                      // ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.start,
-                      //   children: [
-                      //     Text(
-                      //       'Mobile No. : ${profile.userInfoModel?.referrData?.number ?? ''}',
-                      //       style: TextStyle(color: Colors.white, fontSize: 12),
-                      //     ),
-                      //   ],
-                      // )
-                    ],
+                        ]),
+                        // SizedBox(
+                        //   height: 8,
+                        // ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.start,
+                        //   children: [
+                        //     Text(
+                        //       'Refer By : ${profile.userInfoModel?.referrData?.name ?? ''}',
+                        //       style: TextStyle(color: Colors.white, fontSize: 12),
+                        //     ),
+                        //   ],
+                        // ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.start,
+                        //   children: [
+                        //     Text(
+                        //       'Mobile No. : ${profile.userInfoModel?.referrData?.number ?? ''}',
+                        //       style: TextStyle(color: Colors.white, fontSize: 12),
+                        //     ),
+                        //   ],
+                        // )
+                      ],
+                    ),
                   ),
-                ),
+                )),
               ]);
             },
           ),
@@ -546,6 +554,49 @@ class _MoreScreenState extends State<MoreScreen> {
                             leading: Container(
                               width: 40,
                               height: 40,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .error
+                                    .withValues(alpha: .1),
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusDefault),
+                              ),
+                              child: Image.asset(Images.delete),
+                            ),
+                            title: Text(
+                                getTranslated('delete_account', context)!,
+                                style: AppTextStyles.titleSmall.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.error)),
+                            onTap: () => showAnimatedDialog(
+                                context,
+                                SignOutConfirmationDialog(
+                                  isDelete: true,
+                                  customerId: Provider.of<ProfileProvider>(
+                                          context,
+                                          listen: false)
+                                      .userInfoModel
+                                      ?.id,
+                                ),
+                                isFlip: true),
+                          ),
+                        ),
+                  isGuestMode
+                      ? const SizedBox()
+                      : Container(
+                          margin: const EdgeInsets.fromLTRB(
+                              Dimensions.paddingSizeDefault,
+                              Dimensions.paddingSizeSmall,
+                              Dimensions.paddingSizeDefault,
+                              0),
+                          clipBehavior: Clip.antiAlias,
+                          decoration: appCardDecoration(context),
+                          child: ListTile(
+                            leading: Container(
+                              width: 40,
+                              height: 40,
                               decoration: BoxDecoration(
                                 color: Theme.of(context)
                                     .colorScheme
@@ -560,7 +611,8 @@ class _MoreScreenState extends State<MoreScreen> {
                             ),
                             title: Text(getTranslated('sign_out', context)!,
                                 style: AppTextStyles.titleSmall.copyWith(
-                                    color: Theme.of(context).colorScheme.error)),
+                                    color:
+                                        Theme.of(context).colorScheme.error)),
                             onTap: () => showAnimatedDialog(
                                 context, const SignOutConfirmationDialog(),
                                 isFlip: true),
@@ -650,8 +702,8 @@ class SquareButton extends StatelessWidget {
           child: Text(title!,
               maxLines: 1,
               overflow: TextOverflow.clip,
-              style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.textPrimary(context))),
+              style: AppTextStyles.labelMedium
+                  .copyWith(color: AppColors.textPrimary(context))),
         ),
       ]),
     );

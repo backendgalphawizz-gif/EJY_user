@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/api_config.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/booking_status_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/notification_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_detail_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/order_details_screen.dart';
@@ -207,6 +208,7 @@ class MyNotification {
       if (NotificationPayload.fromRemoteMessage(message).isBooking) {
         _refreshBookings();
       }
+      _refreshNotificationList();
       showFromRemoteMessage(message, fln);
     });
 
@@ -214,8 +216,20 @@ class MyNotification {
       if (kDebugMode) {
         print('FCM opened from background: ${message.messageId}');
       }
+      _refreshNotificationList();
       _openFromRemoteMessage(message);
     });
+  }
+
+  static Future<void> _refreshNotificationList() async {
+    final context = Get.context;
+    if (context == null) return;
+    try {
+      await Provider.of<NotificationProvider>(context, listen: false)
+          .initNotificationList(context);
+    } catch (e) {
+      if (kDebugMode) print('Notification list refresh failed: $e');
+    }
   }
 
   static Future<void> _refreshBookings() async {
@@ -430,6 +444,9 @@ Future<void> myBackgroundMessageHandler(RemoteMessage message) async {
   if (kDebugMode) {
     print('FCM background: ${message.messageId} data=${message.data}');
   }
+
+  // Android already shows messages that carry a notification payload.
+  if (message.notification != null) return;
 
   try {
     final fln = FlutterLocalNotificationsPlugin();

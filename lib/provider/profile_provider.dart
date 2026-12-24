@@ -295,8 +295,19 @@ class ProfileProvider extends ChangeNotifier {
       if (kDebugMode) {
         print('${response.statusCode} ${response.reasonPhrase}');
       }
-      responseModel = ResponseModel(
-          '${response.statusCode} ${response.reasonPhrase}', false);
+      String message = 'Failed to update profile. Please try again.';
+      try {
+        final body = jsonDecode(await response.stream.bytesToString());
+        if (body is Map) {
+          final errors = body['errors'];
+          if (errors is List && errors.isNotEmpty && errors.first is Map) {
+            message = errors.first['message']?.toString() ?? message;
+          } else if (body['message'] is String) {
+            message = body['message'];
+          }
+        }
+      } catch (_) {}
+      responseModel = ResponseModel(message, false);
     }
     notifyListeners();
     return responseModel;

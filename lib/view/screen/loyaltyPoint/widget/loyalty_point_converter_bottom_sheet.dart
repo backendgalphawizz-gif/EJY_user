@@ -75,7 +75,7 @@ class _LoyaltyPointConverterBottomSheetState extends State<LoyaltyPointConverter
               isBorder: true,
               onTap: (){
 
-                int point = int.parse(_convertPointAmountController.text.trim());
+                int point = int.tryParse(_convertPointAmountController.text.trim()) ?? 0;
                 if(point< min!){
                   Navigator.pop(context);
                   Fluttertoast.showToast(
@@ -102,7 +102,8 @@ class _LoyaltyPointConverterBottomSheetState extends State<LoyaltyPointConverter
                   Provider.of<WalletTransactionProvider>(context, listen: false).convertPointToCurrency(context ,point).then((value){
                     Navigator.pop(context);
                     Provider.of<ProfileProvider>(context, listen: false).getUserInfo(context);
-                    Provider.of<WalletTransactionProvider>(context, listen: false).getLoyaltyPointList(context,1);
+                    Provider.of<WalletTransactionProvider>(context, listen: false).getLoyaltyPointList(context,1, reload: true);
+                    Provider.of<WalletTransactionProvider>(context, listen: false).getTransactionList(context, 1);
 
                   });
                 }

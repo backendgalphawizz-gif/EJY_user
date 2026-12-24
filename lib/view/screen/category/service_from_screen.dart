@@ -70,8 +70,6 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
   String _pendingPaidAmount = '0';
   String _pendingWalletAmount = '0';
 
-  final LayerLink _couponLayerLink = LayerLink();
-  OverlayEntry? _couponOverlayEntry;
   bool _isCouponDropdownOpen = false;
 
   void _openCouponDropdown() {
@@ -83,90 +81,90 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
         Provider.of<CouponProvider>(context, listen: false).couponList;
     if (couponList.isEmpty) return;
 
-    _isCouponDropdownOpen = true;
-    _couponOverlayEntry = OverlayEntry(
-      builder: (ctx) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: _closeCouponDropdown,
-        child: Stack(
-          children: [
-            Positioned.fill(child: Container(color: Colors.transparent)),
-            CompositedTransformFollower(
-              link: _couponLayerLink,
-              showWhenUnlinked: false,
-              offset: const Offset(0, 52),
-              child: Material(
-                elevation: 6,
-                borderRadius: BorderRadius.circular(8),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: couponList.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final c = couponList[i];
-                      final code = c['code']?.toString() ?? '';
-                      final title = c['title']?.toString() ?? '';
-                      final discount = c['discount'];
-                      final discountType = c['discount_type']?.toString() ?? '';
-                      final minPurchase = c['min_purchase'];
-                      final discountStr = discountType == 'percent'
-                          ? '$discount%'
-                          : '₹$discount';
-                      return InkWell(
-                        onTap: () {
-                          _controller.text = code;
-                          _closeCouponDropdown();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.local_offer,
-                                  size: 18, color: Color(0xffFF3030)),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '$title  •  $code',
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13),
-                                    ),
-                                    Text(
-                                      'Discount: $discountStr   Min: ₹$minPurchase',
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey[600]),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    Overlay.of(context).insert(_couponOverlayEntry!);
+    FocusScope.of(context).unfocus();
+    setState(() => _isCouponDropdownOpen = true);
   }
 
   void _closeCouponDropdown() {
-    _couponOverlayEntry?.remove();
-    _couponOverlayEntry = null;
-    _isCouponDropdownOpen = false;
+    if (mounted && _isCouponDropdownOpen) {
+      setState(() => _isCouponDropdownOpen = false);
+    } else {
+      _isCouponDropdownOpen = false;
+    }
+  }
+
+  Widget _buildCouponDropdownList(List couponList) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 6),
+      constraints: const BoxConstraints(maxHeight: 220),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: AppColors.outline(context)),
+      ),
+      child: ListView.separated(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        primary: false,
+        itemCount: couponList.length,
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, color: AppColors.outline(context)),
+        itemBuilder: (_, i) {
+          final c = couponList[i];
+          final code = c['code']?.toString() ?? '';
+          final title = c['title']?.toString() ?? '';
+          final discount = c['discount'];
+          final discountType = c['discount_type']?.toString() ?? '';
+          final minPurchase = c['min_purchase'];
+          final discountStr =
+              discountType == 'percent' ? '$discount%' : '₹$discount';
+          return InkWell(
+            onTap: () {
+              _controller.text = code;
+              _closeCouponDropdown();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(Icons.local_offer,
+                      size: 18, color: Theme.of(context).primaryColor),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$title  •  $code',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              color: AppColors.textPrimary(context)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Discount: $discountStr   Min: ₹$minPurchase',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted(context)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -228,7 +226,6 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   @override
   void dispose() {
-    _closeCouponDropdown();
     _walletAmountController.dispose();
     _controller.dispose();
     noteController.dispose();
@@ -264,7 +261,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     log('Error Response: ${response.code} - ${response.message}');
     paymentSucess = false;
     Fluttertoast.showToast(
-      msg: "ERROR: ${response.code} - ${response.message}",
+      msg: 'Payment was not completed',
       toastLength: Toast.LENGTH_SHORT,
     );
   }
@@ -280,10 +277,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     final payable = double.tryParse(amount ?? '') ?? _totalPayable;
     final branding = await RazorpayBranding.options();
     final options = <String, dynamic>{
-      'key': 'rzp_test_UUBtmcArqOLqIY',
-      'amount': (payable * 100).round(),
-      'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
       ...branding,
+      'amount': RazorpayBranding.toPaise(payable),
     };
     try {
       _razorpay.open(options);
@@ -391,8 +386,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     if (slot == null || selectedDate == null) return false;
     final now = DateTime.now();
     if (!_isSameCalendarDay(selectedDate!, now)) return false;
-    final start = _parseSlotTime(slot.fromTime) ??
-        _parseSlotTime(slot.fromTimeDisplay);
+    final start =
+        _parseSlotTime(slot.fromTime) ?? _parseSlotTime(slot.fromTimeDisplay);
     if (start == null) return false;
     return !start.isAfter(now);
   }
@@ -436,6 +431,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
   Widget build(BuildContext context) {
     print(
         "jhgjjjjjfhj${PaymentMethod} ddassss ${_digitalPayment} asadad ${_cod} asddsdadwqdw ${widget.onlyDigital}");
+    final walletEnabled = Provider.of<SplashProvider>(context, listen: false)
+            .configModel
+            ?.walletStatus ==
+        1;
     List<PaymentMethod> paymentMethods = [
       // if ((_cod ?? false) && !widget.onlyDigital)
       PaymentMethod('cash_on_delivery', Images.cod),
@@ -446,12 +445,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       //             ?.razorPay ??
       //         false))
       PaymentMethod('razor_pay', Images.razorpay),
-      // if ((_digitalPayment ?? false) &&
-      //     (Provider.of<SplashProvider>(context, listen: false)
-      //             .configModel
-      //             ?.walletStatus ==
-      //         1))
-      PaymentMethod('wallet', Images.walletPay),
+      if (walletEnabled) PaymentMethod('wallet', Images.walletPay),
     ];
 
     return SafeArea(
@@ -842,123 +836,143 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   Padding(
                     padding: const EdgeInsets.only(
                         bottom: Dimensions.paddingSizeDefault),
-                    child: Container(
-                      height: 52,
-                      width: MediaQuery.of(context).size.width,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                          color: AppColors.primarySoft(context),
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusDefault),
-                          border: Border.all(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: 0.35))),
-                      child: Row(children: [
-                        Expanded(
-                          child: CompositedTransformTarget(
-                            link: _couponLayerLink,
-                            child: SizedBox(
-                              height: 50,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                    left: Dimensions.paddingSizeSmall,
-                                    bottom: 5),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _controller,
-                                        decoration: InputDecoration(
-                                          hintText: 'Have a coupon?',
-                                          hintStyle: titilliumRegular.copyWith(
-                                              color:
-                                                  AppColors.textMuted(context),
-                                              fontSize:
-                                                  Dimensions.fontSizeDefault),
-                                          filled: false,
-                                          border: InputBorder.none,
-                                          enabledBorder: InputBorder.none,
-                                          focusedBorder: InputBorder.none,
-                                          icon: Icon(Icons.local_offer_outlined,
-                                              size: 20,
-                                              color: Theme.of(context)
-                                                  .primaryColor),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            height: 52,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                                color: AppColors.primarySoft(context),
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusDefault),
+                                border: Border.all(
+                                    color: Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.35))),
+                            child: Row(children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 50,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                        left: Dimensions.paddingSizeDefault),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _controller,
+                                            textAlignVertical:
+                                                TextAlignVertical.center,
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              hintText: 'Have a coupon?',
+                                              hintStyle:
+                                                  titilliumRegular.copyWith(
+                                                      color:
+                                                          AppColors.textMuted(
+                                                              context),
+                                                      fontSize: Dimensions
+                                                          .fontSizeDefault),
+                                              filled: false,
+                                              border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              icon: Icon(
+                                                  Icons.local_offer_outlined,
+                                                  size: 20,
+                                                  color: Theme.of(context)
+                                                      .primaryColor),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    Consumer<CouponProvider>(
-                                      builder: (_, cp, __) => cp.isListLoading
-                                          ? const Padding(
-                                              padding:
-                                                  EdgeInsets.only(right: 8),
-                                              child: SizedBox(
-                                                  width: 16,
-                                                  height: 16,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                          strokeWidth: 2)),
-                                            )
-                                          : cp.couponList.isEmpty
-                                              ? const SizedBox.shrink()
-                                              : GestureDetector(
-                                                  onTap: _openCouponDropdown,
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            right: 8),
-                                                    child: Icon(
-                                                      _isCouponDropdownOpen
-                                                          ? Icons.arrow_drop_up
-                                                          : Icons
-                                                              .arrow_drop_down,
-                                                      color: Theme.of(context)
-                                                          .primaryColor,
+                                        Consumer<CouponProvider>(
+                                          builder: (_, cp, __) => cp
+                                                  .isListLoading
+                                              ? const Padding(
+                                                  padding:
+                                                      EdgeInsets.only(right: 8),
+                                                  child: SizedBox(
+                                                      width: 16,
+                                                      height: 16,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                              strokeWidth: 2)),
+                                                )
+                                              : cp.couponList.isEmpty
+                                                  ? const SizedBox.shrink()
+                                                  : GestureDetector(
+                                                      onTap:
+                                                          _openCouponDropdown,
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(right: 8),
+                                                        child: Icon(
+                                                          _isCouponDropdownOpen
+                                                              ? Icons
+                                                                  .arrow_drop_up
+                                                              : Icons
+                                                                  .arrow_drop_down,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .primaryColor,
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(
+                                  width: Dimensions.paddingSizeSmall),
+                              !Provider.of<CouponProvider>(context).isLoading
+                                  ? InkWell(
+                                      onTap: () {
+                                        if (_controller.text.isNotEmpty) {
+                                          Provider.of<CouponProvider>(context,
+                                                  listen: false)
+                                              .initCoupon(
+                                                  context,
+                                                  _controller.text,
+                                                  _servicePrice);
+                                        }
+                                      },
+                                      child: Container(
+                                          width: 96,
+                                          height: 52,
+                                          color: Theme.of(context).primaryColor,
+                                          child: Center(
+                                              child: Text(
+                                            getTranslated('APPLY', context)!,
+                                            style: AppTextStyles.labelLarge
+                                                .copyWith(color: Colors.white),
+                                          ))),
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.all(
+                                          Dimensions.paddingSizeSmall),
+                                      child: SizedBox(
+                                          width: 30,
+                                          height: 30,
+                                          child: CircularProgressIndicator(
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                      Theme.of(context)
+                                                          .primaryColor))),
+                                    ),
+                            ]),
                           ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                        !Provider.of<CouponProvider>(context).isLoading
-                            ? InkWell(
-                                onTap: () {
-                                  if (_controller.text.isNotEmpty) {
-                                    Provider.of<CouponProvider>(context,
-                                            listen: false)
-                                        .initCoupon(context, _controller.text,
-                                            _servicePrice);
-                                  }
-                                },
-                                child: Container(
-                                    width: 96,
-                                    height: 52,
-                                    color: Theme.of(context).primaryColor,
-                                    child: Center(
-                                        child: Text(
-                                      getTranslated('APPLY', context)!,
-                                      style: AppTextStyles.labelLarge
-                                          .copyWith(color: Colors.white),
-                                    ))),
-                              )
-                            : Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeSmall),
-                                child: SizedBox(
-                                    width: 30,
-                                    height: 30,
-                                    child: CircularProgressIndicator(
-                                        valueColor: AlwaysStoppedAnimation<
-                                                Color>(
-                                            Theme.of(context).primaryColor))),
-                              ),
-                      ]),
-                    ),
+                          if (_isCouponDropdownOpen)
+                            Consumer<CouponProvider>(
+                              builder: (_, cp, __) => cp.couponList.isEmpty
+                                  ? const SizedBox.shrink()
+                                  : _buildCouponDropdownList(cp.couponList),
+                            ),
+                        ]),
                   ),
 
                   const SizedBox(
@@ -1043,9 +1057,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                         }),
                         Consumer2<OrderProvider, WalletTransactionProvider>(
                           builder: (context, order, wallet, _) {
-                            final selected =
-                                paymentMethods[order.paymentMethodIndex].name;
-                            if (selected == 'wallet') {
+                            final selected = order.paymentMethodIndex <
+                                    paymentMethods.length
+                                ? paymentMethods[order.paymentMethodIndex].name
+                                : '';
+                            if (!walletEnabled || selected == 'wallet') {
                               return const SizedBox.shrink();
                             }
                             final balance = wallet.displayWalletBalance;
@@ -1068,7 +1084,6 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                     'Balance: ${PriceConverter.convertPrice(context, balance)}',
                                   ),
                                   value: _useWallet,
-                                  activeColor: Theme.of(context).primaryColor,
                                   onChanged: balance <= 0
                                       ? null
                                       : (value) {
@@ -1177,7 +1192,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                         radius: Dimensions.radiusDefault,
                         isLoading: isLoading,
                         onTap: () async {
-                          if (_formKey.currentState!.validate()) {
+                          if (!_formKey.currentState!.validate()) {
+                            // The wrong field can be scrolled out of view.
+                            Fluttertoast.showToast(
+                                msg: 'Please check your contact details');
+                          } else {
                             if (selectedDate == null) {
                               Fluttertoast.showToast(msg: 'Please Select Date');
                             } else if (timeSlot == null) {
@@ -1259,7 +1278,7 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
               orderAmount: total,
               onTap: () {
                 final walletBal = walletTransaction.displayWalletBalance;
-                if (walletBal < total) {
+                if (walletBal + 0.001 < total) {
                   Fluttertoast.showToast(
                     msg:
                         'Insufficient wallet balance. Your balance is: ${_money(walletBal)}',
@@ -1326,9 +1345,12 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       required String paymentMethod,
       String? walletAmount,
       String? transaction_id,
-      required String paidAmount}) async {
+      required String paidAmount,
+      int attempt = 1}) async {
     isLoading = true;
     setState(() {});
+    final paymentNote =
+        transaction_id == null ? '' : ' (Payment ID: $transaction_id)';
 
     final sharedPreferences = await SharedPreferences.getInstance();
     String? token = sharedPreferences.getString(AppConstants.token);
@@ -1420,18 +1442,33 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
         );
       } else {
         Fluttertoast.showToast(
-          msg: (message == null || message.isEmpty)
-              ? 'Could not book this service'
-              : message,
+          msg: ((message == null || message.isEmpty)
+                  ? 'Could not book this service'
+                  : message) +
+              paymentNote,
         );
       }
     } catch (e) {
+      // The online payment is already made: send the same one again instead of
+      // asking the customer to pay twice. The server books it only once.
+      if (transaction_id != null && attempt < 3 && mounted) {
+        await Future.delayed(const Duration(seconds: 3));
+        if (!mounted) return;
+        return await bookServiceApi(
+          isPaid: isPaid,
+          paymentMethod: paymentMethod,
+          walletAmount: walletAmount,
+          transaction_id: transaction_id,
+          paidAmount: paidAmount,
+          attempt: attempt + 1,
+        );
+      }
       Fluttertoast.showToast(
-        msg: 'Could not book this service. Please try again.',
+        msg: 'Could not book this service. Please try again.$paymentNote',
       );
     } finally {
       isLoading = false;
-      setState(() {});
+      if (mounted) setState(() {});
     }
   }
 

@@ -12,16 +12,23 @@ class TransactionWidget extends StatelessWidget {
   final WalletTransactioList? transactionModel;
   const TransactionWidget({Key? key, this.transactionModel}) : super(key: key);
 
+  static String? _title(String? transactionType) {
+    final type = (transactionType ?? '').replaceAll('_', ' ').trim();
+    if (type.isEmpty) return null;
+    if (type == 'add wallet') return 'Add Money';
+    if (type == 'add fund by admin') return 'Added by admin';
+    return type[0].toUpperCase() + type.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
-    String type = transactionModel!.transactionType!;
-    String? reformatType;
-    if (type.contains('_')) {
-      reformatType = type.replaceAll('_', ' ');
-    }
+    final String? reformatType = _title(transactionModel!.transactionType);
+    final String reference = transactionModel!.reference?.trim() ?? '';
+    final DateTime? createdAt =
+        DateTime.tryParse(transactionModel!.createdAt ?? '');
     final txnId = transactionModel!.transactionId?.trim();
     final showTxnId = txnId != null && txnId.isNotEmpty;
-    final bool isCredit = transactionModel!.credit! > 0;
+    final bool isCredit = (transactionModel!.credit ?? 0) > 0;
     final Color statusColor = isCredit ? AppColors.success : AppColors.error;
 
     return Container(
@@ -93,15 +100,23 @@ class TransactionWidget extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  DateConverter.localDateToIsoStringAMPM(
-                      DateTime.parse(transactionModel!.createdAt!)),
-                  style: AppTextStyles.caption
-                      .copyWith(color: AppColors.textMuted(context)),
-                ),
+                if (createdAt != null)
+                  Text(
+                    DateConverter.localDateToIsoStringAMPM(createdAt),
+                    style: AppTextStyles.caption
+                        .copyWith(color: AppColors.textMuted(context)),
+                  ),
               ],
             ),
           ]),
+          if (reference.isNotEmpty) ...[
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Text(
+              reference.replaceAll('_', ' '),
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.textSecondary(context)),
+            ),
+          ],
           if (showTxnId) ...[
             const SizedBox(height: Dimensions.paddingSizeSmall),
             Text(
