@@ -3,7 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -35,10 +35,10 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
       isFirstTime = false;
     }
     return Scaffold(
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: RefreshIndicator(
-        color: Theme.of(context).cardColor,
-        backgroundColor: Theme.of(context).primaryColor,
+        color: Theme.of(context).primaryColor,
+        backgroundColor: AppColors.surface(context),
         onRefresh: () async {
           Provider.of<WalletTransactionProvider>(context, listen: false).getTransactionList(context,1,reload: true);
         },
@@ -53,7 +53,7 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
               iconTheme: const IconThemeData(color: Colors.white),
               title: Text(
                 getTranslated('loyalty_point', context)!,
-                style: const TextStyle(color: Colors.white),
+                style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
               ),
             ),
             SliverToBoxAdapter(
@@ -69,9 +69,10 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
                                 Padding(
                                   padding: const EdgeInsets.all(Dimensions.homePagePadding),
                                   child: Container(
-                                    decoration:BoxDecoration(
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                        color: Theme.of(context).hintColor.withOpacity(.15)
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                                        color: AppColors.primarySoft(context),
+                                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: .25)),
                                     ),
                                     height: MediaQuery.of(context).size.width/2,
                                     width: MediaQuery.of(context).size.width,
@@ -94,12 +95,11 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
 
                                                 Text('${(profile.userInfoModel != null && profile.userInfoModel!.loyaltyPoint != null) ?
                                                 profile.userInfoModel!.loyaltyPoint ?? 0 : 0}',
-                                                    style: robotoBold.copyWith(color: ColorResources.getTextTitle(context),
-                                                        fontSize: Dimensions.fontSizeOverLarge)),
+                                                    style: AppTextStyles.headlineLarge.copyWith(color: Theme.of(context).primaryColor)),
                                                 const SizedBox(height: Dimensions.paddingSizeExtraExtraSmall),
 
                                                 Text('${getTranslated('loyalty_point', context)} !',
-                                                    style: robotoRegular.copyWith(color: ColorResources.getTextTitle(context))),
+                                                    style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary(context))),
 
                                               ],
                                             ),
@@ -122,11 +122,21 @@ class _LoyaltyPointScreenState extends State<LoyaltyPointScreen> {
                                             builder: (con) => LoyaltyPointConverterBottomSheet(myPoint:  profile.userInfoModel!.loyaltyPoint ?? 0)
                                         );
                                       },
-                                      child: Row(
-                                        children: [
-                                          Text('${getTranslated('convert_to_currency', context)}'),
-                                          const Icon(Icons.keyboard_arrow_down)
-                                        ],
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surface(context),
+                                          borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+                                          border: Border.all(color: AppColors.outline(context)),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text('${getTranslated('convert_to_currency', context)}',
+                                                style: AppTextStyles.labelMedium.copyWith(color: Theme.of(context).primaryColor)),
+                                            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Theme.of(context).primaryColor)
+                                          ],
+                                        ),
                                       ),
                                     ))
                               ],

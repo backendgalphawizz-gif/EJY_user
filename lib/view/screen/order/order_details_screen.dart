@@ -11,7 +11,9 @@ import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/localization_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/shimmer_loading.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/dashboard/dashboard_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/cal_chat_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/cancel_and_support_center.dart';
@@ -20,6 +22,7 @@ import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/payment_inf
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/seller_section.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/order/widget/shipping_info.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
@@ -89,13 +92,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
     log('Success Response:  $response');
-    await updateOrderPaymentDetails(
+    final error = await updateOrderPaymentDetails(
       widget.orderId.toString(),
       response.paymentId ?? '',
     );
+    if (!mounted) return;
+    paymentSucess = error == null;
     Fluttertoast.showToast(
-        msg: "SUCCESS: ${response.paymentId}", toastLength: Toast.LENGTH_SHORT);
-    paymentSucess = true;
+        msg: error == null
+            ? 'Payment successful'
+            : error.contains(response.paymentId ?? '')
+                ? error
+                : '$error (Payment ID: ${response.paymentId})',
+        toastLength: Toast.LENGTH_LONG);
     _loadData(context);
     // Navigator.of(context).pushAndRemoveUntil(
     //     MaterialPageRoute(builder: (_) => const DashBoardScreen()),
@@ -130,11 +139,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   }
 
   Future<void> openRazorpay(String? amount) async {
-    var options = {
-      'key': 'rzp_test_UUBtmcArqOLqIY',
-      'amount': double.parse(amount ?? '0.0').toInt() * 100,
-      'description': 'EJY',
-      'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
+      ...branding,
+      'amount':
+          RazorpayBranding.toPaise(double.tryParse(amount ?? '') ?? 0),
     };
     try {
       _razorpay.open(options);
@@ -154,7 +163,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         return true;
       },
       child: Scaffold(
-        backgroundColor: ColorResources.getIconBg(context),
+        backgroundColor: AppColors.background(context),
         appBar: AppBar(
             iconTheme: const IconThemeData(color: Colors.white),
             backgroundColor: Theme.of(context).primaryColor,
@@ -167,12 +176,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               const DashBoardScreen()))
                       : Navigator.pop(context);
                 },
-                child: const Icon(Icons.keyboard_backspace)),
+                child: const Icon(Icons.arrow_back_ios_new_rounded, size: 20)),
             title: Text(
               getTranslated('ORDER_DETAILS', context)!,
-              style: robotoRegular.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeLarge),
+              style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
             )),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,10 +274,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ),
 
                             Container(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault),
                               padding: const EdgeInsets.all(
-                                  Dimensions.marginSizeSmall),
-                              decoration: BoxDecoration(
-                                  color: Theme.of(context).highlightColor),
+                                  Dimensions.paddingSizeDefault),
+                              decoration: appCardDecoration(context),
                               child: Column(
                                 children: [
                                   widget.orderType == 'POS'
@@ -392,7 +400,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                   vertical: Dimensions.paddingSizeDefault),
                               child: Text(
                                   getTranslated('ORDERED_PRODUCT', context)!,
-                                  style: titilliumSemiBold.copyWith()),
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                      color: AppColors.textPrimary(context))),
                             ),
 
                             SellerSection(order: orderProvider),
@@ -406,9 +415,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                             // Amounts
                             Container(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: Dimensions.paddingSizeDefault),
                               padding: const EdgeInsets.all(
-                                  Dimensions.paddingSizeSmall),
-                              color: Theme.of(context).highlightColor,
+                                  Dimensions.paddingSizeDefault),
+                              decoration: appCardDecoration(context),
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -488,19 +499,11 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
                             orderProvider.trackingModel!.deliveryMan != null
                                 ? Container(
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: Dimensions.paddingSizeDefault),
                                     padding: const EdgeInsets.all(
                                         Dimensions.paddingSizeDefault),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).highlightColor,
-                                      boxShadow: [
-                                        BoxShadow(
-                                            color: Theme.of(context)
-                                                .hintColor
-                                                .withOpacity(0.2),
-                                            spreadRadius: 2,
-                                            blurRadius: 10)
-                                      ],
-                                    ),
+                                    decoration: appCardDecoration(context),
                                     child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -566,10 +569,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             const SizedBox(height: Dimensions.paddingSizeSmall),
 
                             orderProvider.trackingModel!.paymentStatus ==
-                                    'unpaid'
+                                        'unpaid' &&
+                                    !const [
+                                      'delivered',
+                                      'canceled',
+                                      'returned',
+                                      'failed'
+                                    ].contains(orderProvider
+                                        .trackingModel!.orderStatus)
                                 ? Container(
-                                    padding:
-                                        EdgeInsets.only(left: 10, right: 20),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: Dimensions.paddingSizeDefault),
                                     child: CustomButton(
                                       buttonText:
                                           getTranslated('pay_now', context),
@@ -670,7 +680,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                 orderModel: orderProvider.orderModel),
                           ],
                         )
-                      : const LoadingPage();
+                      : const AppLoadingView();
                 },
               ),
             )
@@ -680,7 +690,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     );
   }
 
-  Future<bool> updateOrderPaymentDetails(
+  /// Returns null when the server verified and saved the payment, else the message to show.
+  Future<String?> updateOrderPaymentDetails(
       String orderId, String transactionRef) async {
     final sharedPreferences = await SharedPreferences.getInstance();
     String? token = sharedPreferences.getString(AppConstants.token);
@@ -697,15 +708,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       'order_id': orderId
     });
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
-
-    if (response.statusCode == 200) {
-      final responseBody = await response.stream.bytesToString();
-      final responseJson = jsonDecode(responseBody);
-
-      return true;
-    } else {
-      return false;
+    const fallback = 'Payment could not be confirmed. Please contact support.';
+    try {
+      final response = await request.send();
+      final body = await response.stream.bytesToString();
+      if (response.statusCode == 200) return null;
+      final decoded = jsonDecode(body);
+      return decoded is Map && decoded['message'] != null
+          ? decoded['message'].toString()
+          : fallback;
+    } catch (_) {
+      return fallback;
     }
   }
 }

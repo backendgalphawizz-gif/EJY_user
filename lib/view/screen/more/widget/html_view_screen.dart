@@ -6,6 +6,8 @@ import 'package:flutter_sixvalley_ecommerce/helper/config_api_log.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/html_brand_styles.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 
 class HtmlViewScreen extends StatelessWidget {
@@ -23,7 +25,8 @@ class HtmlViewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const primary = AppColors.brandPrimary;
-    final html = HtmlBrandStyles.normalizeColors(url, primary);
+    final html = HtmlBrandStyles.adaptToTheme(
+        HtmlBrandStyles.normalizeColors(url, primary), context);
 
     ConfigApiLog.logScreenContent(
       screenTitle: title ?? '',
@@ -34,19 +37,24 @@ class HtmlViewScreen extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppSystemUi.brand,
       child: Scaffold(
-        backgroundColor: Theme.of(context).cardColor,
+        backgroundColor: AppColors.background(context),
         body: Column(
           children: [
             CustomAppBar(title: title),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                physics: const BouncingScrollPhysics(),
-                child: Html(
-                  data: html,
-                  style: HtmlBrandStyles.contentStyles(context),
-                ),
-              ),
+              child: html.trim().isEmpty
+                  ? const AppEmptyView(icon: Icons.article_outlined)
+                  : SingleChildScrollView(
+                      padding:
+                          const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                      physics: const BouncingScrollPhysics(),
+                      child: AppCard(
+                        child: Html(
+                          data: html,
+                          style: HtmlBrandStyles.contentStyles(context),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),

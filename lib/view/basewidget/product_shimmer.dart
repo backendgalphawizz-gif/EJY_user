@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:shimmer/shimmer.dart';
+
+/// Theme-aware shimmer colors so skeletons look right in light and dark.
+Color shimmerBase(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkSurfaceVariant
+        : const Color(0xFFE9ECF1);
+
+Color shimmerHighlight(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? AppColors.darkOutline
+        : const Color(0xFFF7F8FA);
 
 class ProductShimmer extends StatelessWidget {
   final bool isEnabled;
@@ -10,6 +23,7 @@ class ProductShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color block = shimmerBase(context);
     return GridView.builder(
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -21,29 +35,25 @@ class ProductShimmer extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (BuildContext context, int index) {
         return Container(
-          margin: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: Theme.of(context).highlightColor,
-            boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.3), spreadRadius: 1, blurRadius: 5)],
-          ),
+          margin: const EdgeInsets.all(6),
+          decoration: appCardDecoration(context),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: shimmerBase(context),
+            highlightColor: shimmerHighlight(context),
             enabled: isEnabled,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // Product Image
               Expanded(
                 flex: 6,
                 child: Container(
                   decoration: BoxDecoration(
                     color: ColorResources.getIconBg(context),
-                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10)),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(Dimensions.radiusDefault),
+                      topRight: Radius.circular(Dimensions.radiusDefault),
+                    ),
                   ),
                 ),
               ),
-
-              // Product Details
               Expanded(
                 flex: 4,
                 child: Padding(
@@ -52,16 +62,23 @@ class ProductShimmer extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(height: 20, color: Colors.white),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                      Container(
+                        height: 14,
+                        decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(4)),
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
                       Row(children: [
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Container(height: 20, width: 50, color: Colors.white),
-                          ]),
+                        Container(
+                          height: 12,
+                          width: 60,
+                          decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(4)),
                         ),
-                        Container(height: 10, width: 50, color: Colors.white),
-                        const Icon(Icons.star, color: Colors.orange, size: 15),
+                        const Spacer(),
+                        Container(
+                          height: 12,
+                          width: 36,
+                          decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(4)),
+                        ),
                       ]),
                     ],
                   ),

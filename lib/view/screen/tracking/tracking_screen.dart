@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -22,7 +23,7 @@ class TrackingScreen extends StatelessWidget {
 
     return Scaffold(
       key: _globalKey,
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(title: getTranslated('TRACKING', context)),
@@ -40,14 +41,15 @@ class TrackingScreen extends StatelessWidget {
                       height: MediaQuery.of(context).size.height * 0.35,),
                       const SizedBox(height: 50),
 
-                      Text(getTranslated('TRACK_ORDER', context)!, style: robotoBold),
+                      Text(getTranslated('TRACK_ORDER', context)!,
+                          style: AppTextStyles.headlineMedium.copyWith(color: AppColors.textPrimary(context))),
                       Stack(children: [
                         Container(width: double.infinity, height: 1,
                           margin: const EdgeInsets.only(top: Dimensions.marginSizeSmall),
-                          color: ColorResources.colorMap[50],),
+                          color: AppColors.outline(context),),
 
 
-                        Container(width: 70, height: 1,
+                        Container(width: 70, height: 2,
                           margin: const EdgeInsets.only(top: Dimensions.marginSizeSmall),
                           decoration: BoxDecoration(color: ColorResources.getPrimary(context),
                               borderRadius: BorderRadius.circular(1)),),

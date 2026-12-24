@@ -2,9 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/search_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/search_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/search/widget/search_results_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/search/widget/search_service_empty_widget.dart';
@@ -78,30 +79,29 @@ class _SearchScreenState extends State<SearchScreen> {
       },
       child: SafeArea(
         child: Scaffold(
-          backgroundColor: ColorResources.getIconBg(context),
+          backgroundColor: AppColors.background(context),
           resizeToAvoidBottomInset: true,
           body: Column(
             children: [
               Container(
                 decoration: BoxDecoration(
-                  color: Theme.of(context).canvasColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.1),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
+                  color: AppColors.surface(context),
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.outline(context)),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(
-                          left: Dimensions.paddingSizeDefault),
-                      child: InkWell(
-                        onTap: _goBack,
-                        child: const Icon(Icons.arrow_back_ios),
+                          left: Dimensions.paddingSizeExtraSmall),
+                      child: IconButton(
+                        onPressed: _goBack,
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20,
+                          color: AppColors.textPrimary(context),
+                        ),
                       ),
                     ),
                     Expanded(
@@ -123,11 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   }
                   if (searchProvider.isSearching) {
                     return const Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: Color(0xffFF3030),
-                        ),
-                      ),
+                      child: AppLoadingView(),
                     );
                   }
                   if (searchProvider.hasSearchResults) {
@@ -152,13 +148,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildHistory(BuildContext context, SearchProvider searchProvider) {
     if (searchProvider.historyList.isEmpty) {
       return Expanded(
-        child: Center(
-          child: Text(
-            getTranslated('SEARCH_HINT', context) ?? 'Search Service...',
-            style: titilliumRegular.copyWith(
-              color: Theme.of(context).hintColor,
-            ),
-          ),
+        child: AppEmptyView(
+          icon: Icons.search_rounded,
+          title: getTranslated('SEARCH_HINT', context) ?? 'Search Service...',
         ),
       );
     }
@@ -173,7 +165,8 @@ class _SearchScreenState extends State<SearchScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(getTranslated('SEARCH_HISTORY', context)!,
-                    style: robotoBold),
+                    style: AppTextStyles.titleMedium
+                        .copyWith(color: AppColors.textPrimary(context))),
                 InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: () => Provider.of<SearchProvider>(context,
@@ -206,29 +199,40 @@ class _SearchScreenState extends State<SearchScreen> {
                     searchController.text = term;
                     _runSearch(term);
                   },
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(Dimensions.radiusPill),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 10),
+                        horizontal: 12, vertical: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: ColorResources.getGrey(context),
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusPill),
+                      color: AppColors.surface(context),
+                      border: Border.all(color: AppColors.outline(context)),
                     ),
                     width: double.infinity,
-                    child: Center(
-                      child: Text(
-                        searchProvider.historyList[index],
-                        style: titilliumItalic.copyWith(
-                          fontSize: Dimensions.fontSizeDefault,
+                    child: Row(
+                      children: [
+                        Icon(Icons.history_rounded,
+                            size: 16, color: AppColors.textMuted(context)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            searchProvider.historyList[index],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: AppColors.textSecondary(context),
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
                 staggeredTileBuilder: (int index) =>
                     const StaggeredTile.fit(1),
-                mainAxisSpacing: 4.0,
-                crossAxisSpacing: 4.0,
+                mainAxisSpacing: 8.0,
+                crossAxisSpacing: 8.0,
               ),
             ),
           ],

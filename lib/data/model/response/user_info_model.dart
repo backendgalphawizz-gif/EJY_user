@@ -110,7 +110,7 @@ class UserInfoModel {
     if (json['loyalty_point'] != null) {
       loyaltyPoint = json['loyalty_point'].toDouble();
     } else {
-      walletBalance = 0.0;
+      loyaltyPoint = 0.0;
     }
   }
 

@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 /// Highlighted booking ID (left) and date dd/MM/yy (right) for service list & detail.
 class ServiceBookingHeader extends StatelessWidget {
   static const Color _primary = AppColors.brandPrimary;
-  static const Color _textMuted = Color(0xFF6B7280);
   final String bookingId;
   final String date;
   final bool compact;
@@ -123,8 +122,8 @@ class ServiceBookingHeader extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _primary.withOpacity(0.14),
-            _primary.withOpacity(0.06),
+            _primary.withValues(alpha: 0.14),
+            _primary.withValues(alpha: 0.05),
           ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
@@ -152,12 +151,12 @@ class ServiceBookingHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Booking ID',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: _textMuted,
+                    color: AppColors.textSecondary(context),
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -177,12 +176,12 @@ class ServiceBookingHeader extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text(
+              Text(
                 'Date',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: _textMuted,
+                  color: AppColors.textSecondary(context),
                 ),
               ),
               const SizedBox(height: 2),

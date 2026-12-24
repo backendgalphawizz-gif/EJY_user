@@ -9,6 +9,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/forget_password_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/widget/auth_ui_helpers.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/widget/mobile_verify_screen.dart';
@@ -55,6 +56,9 @@ class SignInWidgetState extends State<SignInWidget> {
   LoginModel loginBody = LoginModel();
 
   void loginUser() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.isLoading) return;
+
     if (_formKeyLogin!.currentState!.validate()) {
       _formKeyLogin!.currentState!.save();
 
@@ -62,39 +66,32 @@ class SignInWidgetState extends State<SignInWidget> {
       String password = _passwordController!.text.trim();
 
       if (email.isEmpty || email.length != 10) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(
-            email.isEmpty
-                ? AuthValidationMessages.enterValidPhone
-                : AuthValidationMessages.phoneTenDigits,
-          ),
-          backgroundColor: Colors.red,
-        ));
+        showCustomSnackBar(
+          email.isEmpty
+              ? AuthValidationMessages.enterValidPhone
+              : AuthValidationMessages.phoneTenDigits,
+          context,
+        );
         return;
       } else if (password.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AuthValidationMessages.passwordRequired),
-          backgroundColor: Colors.red,
-        ));
+        showCustomSnackBar(AuthValidationMessages.passwordRequired, context);
       } else {
-        if (Provider.of<AuthProvider>(context, listen: false).isRemember!) {
-          Provider.of<AuthProvider>(context, listen: false)
-              .saveUserEmail(email, password);
+        if (authProvider.isRemember!) {
+          authProvider.saveUserEmail(email, password);
         } else {
-          Provider.of<AuthProvider>(context, listen: false)
-              .clearUserEmailAndPassword();
+          authProvider.clearUserEmailAndPassword();
         }
         // email = email.replaceAll("+91", "");
         loginBody.email = email;
         loginBody.password = password;
-        await Provider.of<AuthProvider>(context, listen: false)
-            .login(loginBody, route);
+        await authProvider.login(loginBody, route);
       }
     }
   }
 
   route(bool isRoute, String? token, String? temporaryToken,
       String? errorMessage, bool isPurchase) async {
+    if (!mounted) return;
     if (isRoute) {
       if (token == null || token.isEmpty) {
         if (Provider.of<SplashProvider>(context, listen: false)
@@ -103,6 +100,7 @@ class SignInWidgetState extends State<SignInWidget> {
           Provider.of<AuthProvider>(context, listen: false)
               .checkEmail(_emailController!.text.toString(), temporaryToken!)
               .then((value) async {
+            if (!mounted) return;
             if (value.isSuccess) {
               Provider.of<AuthProvider>(context, listen: false)
                   .updateEmail(_emailController!.text.toString());
@@ -127,15 +125,13 @@ class SignInWidgetState extends State<SignInWidget> {
         if (isPurchase) {
           await Provider.of<ProfileProvider>(context, listen: false)
               .getUserInfo(context);
-          if (context.mounted) {}
+          if (!mounted) return;
           Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (_) => const DashBoardScreen()),
               (route) => false);
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text("Please Purchase plan"),
-              backgroundColor: Colors.red));
+          showCustomSnackBar("Please Purchase plan", context);
           Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(builder: (_) => PlansScreen()),
@@ -143,8 +139,10 @@ class SignInWidgetState extends State<SignInWidget> {
         }
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMessage!), backgroundColor: Colors.red));
+      final displayMsg = (errorMessage ?? '').trim().isNotEmpty
+          ? errorMessage!.trim()
+          : AuthValidationMessages.loginFailed;
+      showCustomSnackBar(displayMsg, context);
     }
   }
 

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/loyalty_point_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/loyaltyPoint/widget/loyalty_point_widget.dart';
@@ -44,9 +46,9 @@ class LoyaltyPointListView extends StatelessWidget {
 
           const SizedBox(height: Dimensions.paddingSizeDefault,),
           Padding(
-            padding: const EdgeInsets.only(left: Dimensions.homePagePadding,right: Dimensions.homePagePadding),
+            padding: const EdgeInsets.only(left: Dimensions.homePagePadding,right: Dimensions.homePagePadding, bottom: Dimensions.paddingSizeSmall),
             child: Text('${getTranslated('transaction_history', context)}',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),),
+              style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary(context)),),
           ),
           !loyaltyProvider.firstLoading ? (loyaltyPointList.isNotEmpty) ?
           ListView.builder(
@@ -58,7 +60,7 @@ class LoyaltyPointListView extends StatelessWidget {
                 return SizedBox(width: (MediaQuery.of(context).size.width/2)-20,
                     child: LoyaltyPointWidget(loyaltyPointModel: loyaltyPointList[index]));
 
-              }): const SizedBox.shrink() : ProductShimmer(isHomePage: true ,isEnabled: loyaltyProvider.firstLoading),
+              }): const AppEmptyView(compact: true, icon: Icons.stars_outlined) : ProductShimmer(isHomePage: true ,isEnabled: loyaltyProvider.firstLoading),
           loyaltyProvider.isLoading ? Center(child: Padding(
             padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
             child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),

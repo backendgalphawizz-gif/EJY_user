@@ -3,6 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/helper/back_press_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/widget/auth_ui_helpers.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/widget/sign_in_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/auth/widget/sign_in_with_otp.dart';
@@ -56,7 +57,7 @@ class _AuthScreenState extends State<AuthScreen> {
         return _backExit.handle(context);
       },
       child: Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background(context),
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Consumer<AuthProvider>(

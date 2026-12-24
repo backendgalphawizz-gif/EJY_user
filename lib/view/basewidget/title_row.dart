@@ -5,7 +5,6 @@ import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class TitleRow extends StatelessWidget {
   final String? title;
@@ -31,91 +30,111 @@ class TitleRow extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
         color: Theme.of(context).primaryColor.withOpacity(.05),
       ):null,
-      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
           children: [
-            isFlash?
-            Padding(
-              padding: isFlash?  const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall):const EdgeInsets.all(0),
-              child: Image.asset(Images.flashDeal, scale: 4,),
-            ):const SizedBox(),
-            Text(title!, style: titleHeader),
-            const Spacer(),
-            eventDuration == null
-                ? const Expanded(child: SizedBox.shrink())
-                : Padding(
-              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                  child: Row(children: [
-                    const SizedBox(width: 5),
-                    TimerBox(time: days, day: getTranslated('day', context),),
-                    Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
-                    TimerBox(time: hours, day: getTranslated('hour', context)),
-                    Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
-                    TimerBox(time: minutes, day: getTranslated('min', context)),
-                    Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
-                    TimerBox(time: seconds,day: getTranslated('sec', context)),
-                    const SizedBox(width: 5),
-                  ]),
-                ),
-
-            const Spacer(),
-            icon != null
-                ? InkWell(
+            if (isFlash)
+              Padding(
+                padding: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall),
+                child: Image.asset(Images.flashDeal, scale: 4,),
+              ),
+            Expanded(
+              child: Text(title!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                      color: ColorResources.getTextTitle(context))),
+            ),
+            if (eventDuration != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                child: Row(children: [
+                  const SizedBox(width: 5),
+                  TimerBox(time: days, day: getTranslated('day', context),),
+                  Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
+                  TimerBox(time: hours, day: getTranslated('hour', context)),
+                  Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
+                  TimerBox(time: minutes, day: getTranslated('min', context)),
+                  Text(':', style: TextStyle(color: Theme.of(context).primaryColor)),
+                  TimerBox(time: seconds, day: getTranslated('sec', context)),
+                  const SizedBox(width: 5),
+                ]),
+              ),
+            if (icon != null)
+              InkWell(
                 onTap: icon as void Function()?,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
-                  child:  SvgPicture.asset(
+                  child: Image.asset(
                     Images.filterImage,
                     height: Dimensions.iconSizeDefault,
                     width: Dimensions.iconSizeDefault,
                     color: ColorResources.getPrimary(context),
-                  ),
-                )
-            )
-                : const SizedBox.shrink(),
-
-            onTap != null && isFlash?
-            InkWell(
-              onTap: onTap as void Function()?,
-              child: Stack(
-                children: [
-                  Container(
-                    width: MediaQuery.of(context).size.width/8,height: MediaQuery.of(context).size.width/6.5,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                      bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                      color: Theme.of(context).primaryColor.withOpacity(.3)
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.filter_list,
+                      size: Dimensions.iconSizeDefault,
+                      color: ColorResources.getPrimary(context),
                     ),
                   ),
-                  Positioned(left: 12,right: 12,top: 18,bottom: 18,
-                    child: Container(
-                      width: 20,height: 20,
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(Radius.circular(25)),
-                        color: Theme.of(context).primaryColor
-                      ),
-                        child: Icon(Icons.arrow_forward_outlined, size: 15, color: Theme.of(context).cardColor,)),
-                  ),
-                ],
+                ),
               ),
-            ) :onTap != null && !isFlash ?
-            InkWell(
-              onTap: onTap as void Function()?,
-              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+            if (onTap != null && isFlash)
+              InkWell(
+                onTap: onTap as void Function()?,
+                child: Stack(
                   children: [
-                    isDetailsPage == null
-                        ? Text(getTranslated('VIEW_ALL', context)!,
-                        style: titilliumRegular.copyWith(
-                          color: ColorResources.getArrowButtonColor(context),
-                          fontSize: Dimensions.fontSizeDefault,
-                        ))
-                        : const SizedBox.shrink(),
-                    Icon(Icons.arrow_forward_outlined,
-                      color: isDetailsPage == null ? ColorResources.getArrowButtonColor(context) : Theme.of(context).hintColor,
-                      size: Dimensions.fontSizeDefault,
+                    Container(
+                      width: MediaQuery.of(context).size.width / 8,
+                      height: MediaQuery.of(context).size.width / 6.5,
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.only(
+                            topRight: Radius.circular(
+                                Dimensions.paddingSizeExtraSmall),
+                            bottomRight: Radius.circular(
+                                Dimensions.paddingSizeExtraSmall)),
+                        color: Theme.of(context).primaryColor.withOpacity(.3),
+                      ),
                     ),
-                  ]),
-            ):
-            const SizedBox.shrink(),
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      top: 18,
+                      bottom: 18,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(25)),
+                          color: Theme.of(context).primaryColor,
+                        ),
+                        child: Icon(Icons.arrow_forward_outlined,
+                            size: 15, color: Theme.of(context).cardColor),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (onTap != null)
+              InkWell(
+                onTap: onTap as void Function()?,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isDetailsPage == null)
+                      Text(getTranslated('VIEW_ALL', context)!,
+                          style: AppTextStyles.labelMedium.copyWith(
+                            color: Theme.of(context).primaryColor,
+                          )),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: isDetailsPage == null
+                          ? Theme.of(context).primaryColor
+                          : Theme.of(context).hintColor,
+                      size: Dimensions.iconSizeSmall,
+                    ),
+                  ],
+                ),
+              ),
           ]),
     );
   }

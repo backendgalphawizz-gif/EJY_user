@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 
@@ -13,8 +14,15 @@ class AmountWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(title!, style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
-        Text(amount, style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
+        Expanded(
+          child: Text(title!,
+              style: AppTextStyles.bodyMedium
+                  .copyWith(color: AppColors.textSecondary(context))),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Text(amount,
+            style: AppTextStyles.titleSmall
+                .copyWith(color: AppColors.textPrimary(context))),
       ]),
     );
   }

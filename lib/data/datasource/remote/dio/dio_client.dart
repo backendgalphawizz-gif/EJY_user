@@ -36,6 +36,7 @@ class DioClient {
       ..options.headers = _buildHeaders(token, countryCode!);
     dio!.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
+        options.headers.putIfAbsent('Accept', () => 'application/json');
         final isPublicAuthRequest = options.path.contains('/auth/forgot-password') ||
             options.path.contains('/auth/login') ||
             options.path.contains('/auth/register');
@@ -60,6 +61,7 @@ class DioClient {
     final lang =
         country == 'US' ? 'en' : country.toLowerCase();
     final headers = <String, String>{
+      'Accept': 'application/json',
       'Content-Type': 'application/json; charset=UTF-8',
       AppConstants.langKey: lang,
     };
@@ -96,12 +98,9 @@ class DioClient {
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
       );
-      print("object options queryParameters ${uri}");
-      print("object options queryParameters ${token}");
-
-      print("object   $options");
-      print("object   $cancelToken");
-      print("object   $queryParameters");
+      if (kDebugMode) {
+        debugPrint('GET $uri');
+      }
       return response;
     } on SocketException catch (e) {
       throw SocketException(e.toString());
@@ -122,7 +121,9 @@ class DioClient {
     ProgressCallback? onReceiveProgress,
   }) async {
     try {
-      print("data $data");
+      if (kDebugMode) {
+        debugPrint('POST $uri');
+      }
       var response = await dio!.post(
         uri,
         data: data,
@@ -132,7 +133,6 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
-      print("ResponseBidy ${response.data}");
       return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");

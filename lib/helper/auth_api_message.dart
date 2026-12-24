@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_sixvalley_ecommerce/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/base/error_response.dart';
 
 /// Parses dynamic auth API bodies — e.g. `{"message": "User not found"}`.
@@ -6,33 +7,62 @@ class AuthApiMessage {
   static String? fromMap(dynamic data) {
     if (data is! Map) return null;
     final message = data['message'];
-    if (message != null && message.toString().trim().isNotEmpty) {
+    if (message != null &&
+        message.toString().trim().isNotEmpty &&
+        !ApiErrorHandler.looksLikeHtml(message.toString())) {
       return message.toString().trim();
     }
     final error = data['error'];
-    if (error != null && error.toString().trim().isNotEmpty) {
+    if (error != null &&
+        error.toString().trim().isNotEmpty &&
+        !ApiErrorHandler.looksLikeHtml(error.toString())) {
       return error.toString().trim();
     }
     final errors = data['errors'];
     if (errors is List && errors.isNotEmpty) {
       final first = errors.first;
       if (first is Map && first['message'] != null) {
-        return first['message'].toString().trim();
+        final msg = first['message'].toString().trim();
+        if (msg.isNotEmpty && !ApiErrorHandler.looksLikeHtml(msg)) {
+          return msg;
+        }
       }
-      if (first is String) return first.trim();
+      if (first is String &&
+          first.trim().isNotEmpty &&
+          !ApiErrorHandler.looksLikeHtml(first)) {
+        return first.trim();
+      }
     }
     return null;
   }
 
   static String fromError(dynamic error) {
     if (error == null) return 'Something went wrong';
-    if (error is String && error.trim().isNotEmpty) return error.trim();
+    if (error is String) {
+      final text = error.trim();
+      if (text.isEmpty || ApiErrorHandler.looksLikeHtml(text)) {
+        return 'Something went wrong';
+      }
+      return text;
+    }
     if (error is DioException) {
+      if (error.response?.statusCode == 429) {
+        return ApiErrorHandler.formatRateLimitMessage(error.response);
+      }
       final fromBody = fromMap(error.response?.data);
       if (fromBody != null) return fromBody;
-      if (error.message != null && error.message!.trim().isNotEmpty) {
-        return error.message!.trim();
+      final handled = ApiErrorHandler.getMessage(error);
+      if (handled is String &&
+          handled.trim().isNotEmpty &&
+          !ApiErrorHandler.looksLikeHtml(handled)) {
+        return handled.trim();
       }
+      if (handled is ErrorResponse &&
+          handled.errors != null &&
+          handled.errors!.isNotEmpty) {
+        return handled.errors!.first.message ?? 'Something went wrong';
+      }
+      return 'Something went wrong';
     }
     if (error is ErrorResponse &&
         error.errors != null &&
@@ -40,7 +70,10 @@ class AuthApiMessage {
       return error.errors!.first.message ?? 'Something went wrong';
     }
     final text = error.toString().trim();
-    return text.isEmpty ? 'Something went wrong' : text;
+    if (text.isEmpty || ApiErrorHandler.looksLikeHtml(text)) {
+      return 'Something went wrong';
+    }
+    return text;
   }
 
   /// 4-digit OTP from check-phone / resend response.

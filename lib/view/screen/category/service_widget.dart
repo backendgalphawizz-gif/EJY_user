@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/product_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_sixvalley_ecommerce/view/screen/product/product_details_
 import 'package:provider/provider.dart';
 
 import '../../../data/model/response/service_model.dart';
+import '../../../helper/service_location_helper.dart';
 
 class ServiceWidget extends StatelessWidget {
   final ServiceData productModel;
@@ -40,32 +43,23 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
         //height: MediaQuery.of(context).size.width/5,
         width: MediaQuery.of(context).size.width / 2.4,
         height: Dimensions.cardHeight1,
-        margin: const EdgeInsets.only(left: 9, right: 9, top: 5, bottom: 5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: Theme.of(context).highlightColor,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.grey.withOpacity(0.2),
-                spreadRadius: 1,
-                blurRadius: 5)
-          ],
-        ),
+        margin: const EdgeInsets.all(6),
+        decoration: appCardDecoration(context),
         child: Stack(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             // Product Image
             Container(
               height: 150,
               decoration: BoxDecoration(
-                color: ColorResources.getIconBg(context),
+                color: AppColors.surfaceVariant(context),
                 borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10)),
+                    topLeft: Radius.circular(Dimensions.radiusDefault),
+                    topRight: Radius.circular(Dimensions.radiusDefault)),
               ),
               child: ClipRRect(
                 borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(10),
-                    topRight: Radius.circular(10)),
+                    topLeft: Radius.circular(Dimensions.radiusDefault),
+                    topRight: Radius.circular(Dimensions.radiusDefault)),
                 child: FadeInImage.assetNetwork(
                   placeholder: Images.placeholder,
                   fit: BoxFit.cover,
@@ -84,9 +78,9 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
             Padding(
               padding: const EdgeInsets.only(
                   top: Dimensions.paddingSizeSmall,
-                  bottom: 5,
-                  left: 5,
-                  right: 5),
+                  bottom: 6,
+                  left: 8,
+                  right: 8),
               child: Center(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -97,9 +91,8 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
                         Expanded(
                           child: Text(productModel.name ?? '',
                               textAlign: TextAlign.center,
-                              style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  fontWeight: FontWeight.w400),
+                              style: AppTextStyles.titleSmall.copyWith(
+                                  color: AppColors.textPrimary(context)),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
                         ),
@@ -109,72 +102,88 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       RatingBar(
                         rating: double.parse(ratting),
-                        size: 18,
+                        size: 16,
                       ),
+                      const SizedBox(width: 4),
                       Text('${(productModel.rating?.isNotEmpty ?? false) ? (productModel.rating?[0].average) : '0' }',
-                          style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textSecondary(context),
                           )),
                     ]),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        productModel.discount != null &&
-                                productModel.discount! > 0
-                            ? Text(
-                                PriceConverter.convertPrice(
-                                    context, double.parse(productModel.unitPrice.toString())),
-                                style: titleRegular.copyWith(
-                                  color: ColorResources.getRed(context),
-                                  decoration: TextDecoration.lineThrough,
-                                  fontSize: Dimensions.fontSizeExtraSmall,
+                    Builder(
+                      builder: (context) {
+                        final location = ServiceLocationHelper.listLabel(
+                            context, productModel);
+                        if (location.isEmpty) {
+                          return const SizedBox(
+                              height: Dimensions.paddingSizeExtraSmall);
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                              top: Dimensions.paddingSizeExtraSmall),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: Icon(
+                                  Icons.location_on_outlined,
+                                  size: 12,
+                                  color: AppColors.textMuted(context),
                                 ),
-                              )
-                            : const SizedBox.shrink(),
-                        productModel.discount != null &&
-                                productModel.discount! > 0
-                            ? SizedBox(
-                                width: 10,
-                              )
-                            : SizedBox(),
-                        Text(
-                          PriceConverter.convertPrice(
-                              context,  double.parse(productModel.unitPrice.toString()),
-                              discountType: productModel.discountType,
-                              discount: double.parse(productModel.discount.toString()),),
-                          style: titilliumSemiBold.copyWith(
-                              color: ColorResources.getPrimary(context),
-                              fontSize: 18),
-                        ),
-                      ],
+                              ),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: Text(
+                                  location,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.start,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    fontSize: Dimensions.fontSizeExtraSmall,
+                                    height: 1.25,
+                                    color: AppColors.textMuted(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                    // SizedBox(height: 5,),
-                    // Container(
-                    //   width: double.infinity, // or any specific width
-                    //
-                    //   child: Row(
-                    //     crossAxisAlignment: CrossAxisAlignment.start
-                    //     ,
-                    //     children: [
-                    //       Icon(
-                    //         Icons.location_on_outlined,
-                    //         size: 20,
-                    //       ),
-                    //       Expanded(
-                    //         child: Text(
-                    //           productModel.seller?.address ?? '',
-                    //
-                    //           maxLines: 2,
-                    //           style: TextStyle(overflow: TextOverflow.ellipsis),
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-
-                    const SizedBox(
-                      height: 5,
+                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          productModel.discount != null &&
+                                  productModel.discount! > 0
+                              ? Text(
+                                  PriceConverter.convertPrice(
+                                      context, double.parse(productModel.unitPrice.toString())),
+                                  style: titleRegular.copyWith(
+                                    color: AppColors.textMuted(context),
+                                    decoration: TextDecoration.lineThrough,
+                                    fontSize: Dimensions.fontSizeExtraSmall,
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                          productModel.discount != null &&
+                                  productModel.discount! > 0
+                              ? const SizedBox(width: 10)
+                              : const SizedBox(),
+                          Text(
+                            PriceConverter.convertPrice(
+                                context,  double.parse(productModel.unitPrice.toString()),
+                                discountType: productModel.discountType,
+                                discount: double.parse(productModel.discount.toString()),),
+                            style: AppTextStyles.titleMedium.copyWith(
+                                color: ColorResources.getPrimary(context),
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
                     ),
                     // Container(
                     //   height: 30,
@@ -196,17 +205,16 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
 
           productModel.discount! > 0
               ? Positioned(
-                  top: 0,
-                  left: 0,
+                  top: 8,
+                  left: 8,
                   child: Container(
-                    height: 20,
+                    height: 22,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeExtraSmall),
+                        horizontal: Dimensions.paddingSizeSmall),
                     decoration: BoxDecoration(
                       color: ColorResources.getPrimary(context),
-                      borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(10),
-                          bottomRight: Radius.circular(10)),
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusPill),
                     ),
                     child: Center(
                       child: Text(
@@ -216,7 +224,8 @@ print('safgfg gdgsdg${AppConstants.baseUrl}/storage/app/public/product/${product
                             double.parse(productModel.discount.toString()),
                             productModel.discountType),
                         style: robotoRegular.copyWith(
-                            color: Theme.of(context).highlightColor,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
                             fontSize: Dimensions.fontSizeSmall),
                       ),
                     ),

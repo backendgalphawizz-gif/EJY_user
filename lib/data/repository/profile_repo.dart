@@ -159,7 +159,9 @@ class ProfileRepo {
       File? addharf, File? addharb, File? passBook, String token) async {
     http.MultipartRequest request = http.MultipartRequest('POST',
         Uri.parse('${AppConstants.baseUrl}${AppConstants.addKYCProfileUri}'));
-    // request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
+    if (token.isNotEmpty) {
+      request.headers.addAll(<String, String>{'Authorization': 'Bearer $token'});
+    }
     if (pan != null) {
       request.files.add(http.MultipartFile(
           'pan_image', pan.readAsBytes().asStream(), pan.lengthSync(),

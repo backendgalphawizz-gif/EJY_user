@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
@@ -34,25 +33,8 @@ class SplashScreenState extends State<SplashScreen> {
     bool firstTime = true;
     _onConnectivityChanged =
         Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
-      if (!firstTime) {
-        final isNotConnected = result != ConnectivityResult.wifi &&
-            result != ConnectivityResult.mobile;
-        if (!isNotConnected) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        }
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          backgroundColor: isNotConnected ? Colors.red : Colors.green,
-          duration: Duration(seconds: isNotConnected ? 6000 : 3),
-          content: Text(
-            isNotConnected
-                ? getTranslated('no_connection', context)!
-                : getTranslated('connected', context)!,
-            textAlign: TextAlign.center,
-          ),
-        ));
-        if (!isNotConnected) {
-          _route();
-        }
+      if (!firstTime && result != ConnectivityResult.none) {
+        _route();
       }
       firstTime = false;
     });
@@ -76,26 +58,44 @@ class SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
       if (!isSuccess) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Could not load app settings. Opening app anyway — please try again shortly.',
+          SnackBar(
+            content: const Text(
+              'Could not load app settings. Check your connection and retry.',
             ),
-            duration: Duration(seconds: 4),
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () {
+                _routeInProgress = false;
+                _route();
+              },
+            ),
           ),
         );
+        _routeInProgress = false;
+        return;
       }
       _openNextScreen();
     }).catchError((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Startup error. Please check your connection and retry.'),
-          duration: Duration(seconds: 4),
+        SnackBar(
+          content: const Text(
+              'Startup error. Please check your connection and retry.'),
+          duration: const Duration(seconds: 6),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: () {
+              _routeInProgress = false;
+              _route();
+            },
+          ),
         ),
       );
-      _openNextScreen();
-    }).whenComplete(() {
       _routeInProgress = false;
+    }).whenComplete(() {
+      // Keep _routeInProgress true until next screen opens on success;
+      // failure paths reset it above.
     });
   }
 
@@ -103,6 +103,7 @@ class SplashScreenState extends State<SplashScreen> {
     Provider.of<SplashProvider>(context, listen: false).initSharedPrefData();
     Timer(const Duration(milliseconds: 1800), () {
       if (!mounted) return;
+      _routeInProgress = false;
       if (false) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
@@ -119,8 +120,9 @@ class SplashScreenState extends State<SplashScreen> {
             MaterialPageRoute(builder: (_) => const DashBoardScreen()),
           );
         } else {
-          if (Provider.of<SplashProvider>(context, listen: false)
-              .showIntro()!) {
+          final showIntro =
+              Provider.of<SplashProvider>(context, listen: false).showIntro();
+          if (showIntro == true) {
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (_) => OnBoardingScreen(
@@ -149,17 +151,41 @@ class SplashScreenState extends State<SplashScreen> {
           ? Container(
               width: double.infinity,
               height: double.infinity,
-              color: primary,
-              child: Center(
-                child: Image.asset(
-                  Images.ejyHeader,
-                  height: 120,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                    Images.logoWithNameWhite,
-                    height: 120,
-                    fit: BoxFit.contain,
-                  ),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [primary, Color.lerp(primary, Colors.black, 0.18)!],
+                ),
+              ),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    const Spacer(),
+                    Image.asset(
+                      Images.ejyHeader,
+                      height: 120,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        Images.logoWithNameWhite,
+                        height: 120,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 48),
+                      child: SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )

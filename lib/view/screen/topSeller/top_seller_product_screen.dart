@@ -9,7 +9,9 @@ import 'package:flutter_sixvalley_ecommerce/provider/product_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/seller_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
@@ -77,7 +79,7 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
     }
 
     return Scaffold(
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(title: widget.topSeller!.name),
@@ -89,9 +91,9 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
               children: [
                 // Banner
                 Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
                     child: FadeInImage.assetNetwork(
                       placeholder: Images.placeholder,
                       height: 120,
@@ -107,7 +109,10 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                 ),
 
                 Container(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: Dimensions.paddingSizeDefault),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  decoration: appCardDecoration(context),
                   child: Column(children: [
                     // Seller Info
                     Row(
@@ -117,17 +122,14 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    color: Theme.of(context).highlightColor,
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.grey.withOpacity(0.3),
-                                          spreadRadius: 1,
-                                          blurRadius: 5)
-                                    ]),
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusDefault),
+                                    color: AppColors.surfaceVariant(context),
+                                    border: Border.all(
+                                        color: AppColors.outline(context))),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraSmall),
+                                      Dimensions.radiusDefault),
                                   child: FadeInImage.assetNetwork(
                                     placeholder: Images.placeholder,
                                     height: 80,
@@ -149,10 +151,10 @@ class _TopSellerProductScreenState extends State<TopSellerProductScreen> {
                                   width: 80,
                                   height: 80,
                                   decoration: BoxDecoration(
-                                    color: Colors.black.withOpacity(.5),
+                                    color: Colors.black.withValues(alpha: .5),
                                     borderRadius: const BorderRadius.all(
                                         Radius.circular(
-                                            Dimensions.paddingSizeExtraSmall)),
+                                            Dimensions.radiusDefault)),
                                   ),
                                 ),
                               widget.topSeller!.temporaryClose == 1

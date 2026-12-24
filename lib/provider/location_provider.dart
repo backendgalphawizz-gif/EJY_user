@@ -554,8 +554,8 @@ class LocationProvider with ChangeNotifier {
     detail = PlacesDetailsResponse.fromJson(response.response!.data);
 
     _pickPosition = Position(
-      longitude: detail.result.geometry!.location.lat,
-      latitude: detail.result.geometry!.location.lng,
+      latitude: detail.result.geometry!.location.lat,
+      longitude: detail.result.geometry!.location.lng,
       timestamp: DateTime.now(),
       accuracy: 1,
       altitude: 1,
@@ -591,6 +591,24 @@ class LocationProvider with ChangeNotifier {
     _address = _pickAddress!;
     _locationController.text = placeMarkToAddress(_address);
     _updateAddAddressData = false;
+    notifyListeners();
+  }
+
+  void setPickedAddress(String address, double latitude, double longitude) {
+    _position = Position(
+      latitude: latitude,
+      longitude: longitude,
+      timestamp: DateTime.now(),
+      accuracy: 1,
+      altitude: 1,
+      heading: 1,
+      speed: 1,
+      speedAccuracy: 1,
+      altitudeAccuracy: 1,
+      headingAccuracy: 1,
+    );
+    _address = Placemark(name: address);
+    _locationController.text = address;
     notifyListeners();
   }
 

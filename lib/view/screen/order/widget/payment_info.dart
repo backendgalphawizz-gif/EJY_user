@@ -3,6 +3,7 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 
 class PaymentInfo extends StatelessWidget {
   final OrderProvider? order;
@@ -11,8 +12,9 @@ class PaymentInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(color: Theme.of(context).highlightColor),
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: appCardDecoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(getTranslated('PAYMENT', context)!, style: robotoBold),
         Padding(

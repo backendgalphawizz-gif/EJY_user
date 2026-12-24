@@ -5,7 +5,9 @@ import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wishlist_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -21,10 +23,11 @@ class WishListWidget extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Container(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-      margin: const EdgeInsets.only(top: Dimensions.marginSizeSmall),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5)),
+      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+      margin: const EdgeInsets.symmetric(
+          horizontal: Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeExtraSmall),
+      decoration: appCardDecoration(context),
       child: GestureDetector(
         onTap: () {},
         child: Padding(
@@ -37,11 +40,12 @@ class WishListWidget extends StatelessWidget {
                   Stack(
                     children: [
                       Container(decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        border: Border.all(width: .5, color: Theme.of(context).primaryColor.withOpacity(.25)),),
+                        color: AppColors.surfaceVariant(context),
+                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                        border: Border.all(color: AppColors.outline(context)),),
 
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                           child: FadeInImage.assetNetwork(
                             placeholder: Images.placeholder, fit: BoxFit.scaleDown, width: 80, height: 80,
                             image: '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.productThumbnailUrl}/${product!.thumbnail}',
@@ -152,11 +156,8 @@ class WishListWidget extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                    boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), spreadRadius: 1,
-                                      blurRadius: 7, offset: const Offset(0, 1),),], gradient: LinearGradient(
-                                    colors: [Theme.of(context).primaryColor, Theme.of(context).primaryColor,
-                                      Theme.of(context).primaryColor,]),
-                                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
+                                    color: Theme.of(context).primaryColor,
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
 
 
 
@@ -182,8 +183,6 @@ class WishListWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              const Divider()
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/search_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -42,14 +43,16 @@ class SearchWidget extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Container(
+                height: isSeller ? 50 : 48,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeSmall),
-                        bottomLeft: Radius.circular(Dimensions.paddingSizeSmall))
+                    color: AppColors.surfaceVariant(context),
+                    border: Border.all(color: AppColors.outline(context)),
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.radiusDefault),
+                        bottomLeft: Radius.circular(Dimensions.radiusDefault))
                 ),
                 child: Padding(
-                  padding:  EdgeInsets.symmetric(
-                    vertical: isSeller ? Dimensions.paddingSizeExtraSmall : Dimensions.paddingSizeSmall,
+                  padding: const EdgeInsets.symmetric(
                     horizontal: Dimensions.paddingSizeSmall,
                   ),
                   child: TextFormField(
@@ -66,10 +69,15 @@ class SearchWidget extends StatelessWidget {
                     decoration: InputDecoration(
                       hintText: hintText,
                       isDense: true,
-                      hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+                      hintStyle: robotoRegular.copyWith(color: AppColors.textMuted(context)),
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
+                      prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textMuted(context)),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 32),
                       suffixIcon: Provider.of<SearchProvider>(context).searchText.isNotEmpty ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.black),
+                        icon: Icon(Icons.close_rounded, color: AppColors.textSecondary(context)),
                         onPressed: () {
                           onClearPressed();
                           controller.clear();
@@ -102,11 +110,11 @@ class SearchWidget extends StatelessWidget {
             InkWell(
               onTap: onTap,
               child: Container(
-                width: 55,height: 50,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
-                  borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.paddingSizeSmall),
-                      bottomRight: Radius.circular(Dimensions.paddingSizeSmall))
+                width: 52,height: 50,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
+                  borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.radiusDefault),
+                      bottomRight: Radius.circular(Dimensions.radiusDefault))
               ),
-                child: Icon(Icons.search, color: Theme.of(context).cardColor, size: Dimensions.iconSizeSmall),
+                child: const Icon(Icons.search_rounded, color: Colors.white, size: 22),
               ),
             ):
             InkWell(
@@ -124,11 +132,11 @@ class SearchWidget extends StatelessWidget {
                 }
               },
               child: Container(
-                width: 55,height: 50,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
-                  borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.paddingSizeSmall),
-                      bottomRight: Radius.circular(Dimensions.paddingSizeSmall))
+                width: 52,height: 48,decoration: BoxDecoration(color: Theme.of(context).primaryColor,
+                  borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.radiusDefault),
+                      bottomRight: Radius.circular(Dimensions.radiusDefault))
               ),
-                child: Icon(Icons.search, color: Theme.of(context).cardColor, size: Dimensions.iconSizeSmall),
+                child: const Icon(Icons.search_rounded, color: Colors.white, size: 22),
               ),
             ),
             const SizedBox(width: 10),

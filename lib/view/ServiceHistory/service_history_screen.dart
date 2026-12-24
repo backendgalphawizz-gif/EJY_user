@@ -1,17 +1,19 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/body/service_history_model.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/booking_status_helper.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/app_constants.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_sixvalley_ecommerce/provider/service_review_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_detail_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_ui.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:fluttertoast/fluttertoast.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/guest_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_review_bottom_sheet.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:http/http.dart' as http;
 
 class ServiceHistoryScreen extends StatefulWidget {
   bool? isBackButton;
@@ -22,24 +24,55 @@ class ServiceHistoryScreen extends StatefulWidget {
 }
 
 class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
+  final Set<String> _shownRescheduleIds = <String>{};
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    Provider.of<PlanProvider>(context, listen: false).initServiceHistoryList(
-      context,
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = Provider.of<PlanProvider>(context, listen: false);
+      provider.initServiceHistoryList(
+        context,
+        showLoader: provider.serviceList.isEmpty,
+      );
+    });
+  }
+
+  Future<void> _refresh() {
+    return Provider.of<PlanProvider>(context, listen: false)
+        .initServiceHistoryList(context, showLoader: false);
   }
 
   double _listBottomPadding(BuildContext context) {
-    final nav = (widget.isBackButton ?? true) ? 0.0 : kBottomNavigationBarHeight;
+    final nav =
+        (widget.isBackButton ?? true) ? 0.0 : kBottomNavigationBarHeight;
     return 24 + nav + MediaQuery.of(context).padding.bottom;
+  }
+
+  void _queueRescheduleDialogs(PlanProvider orderProvider) {
+    for (final item in orderProvider.serviceList) {
+      if (item.reScheduleUserStatus != '1') continue;
+      final id = '${item.id ?? item.hashCode}';
+      if (_shownRescheduleIds.contains(id)) continue;
+      _shownRescheduleIds.add(id);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => RescheduleServicePopup(
+            serviceHistoryData: item,
+          ),
+        );
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ServiceHistoryUi.pageBg,
+      backgroundColor: ServiceHistoryUi.pageBgOf(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -48,58 +81,86 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
             isSkip: false,
           )),
       body: Consumer<PlanProvider>(builder: (context, orderProvider, _) {
-        for (var i = 0; i < orderProvider.serviceList.length; i++) {
-          if (orderProvider.serviceList[i].reScheduleUserStatus == '1') {
-            WidgetsBinding.instance.addPostFrameCallback((_) async {
-              if (!mounted) return;
-              await showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => RescheduleServicePopup(
-                  serviceHistoryData: orderProvider.serviceList[i],
-                ),
-              );
-            });
-          }
+        _queueRescheduleDialogs(orderProvider);
+
+        if (orderProvider.isLoading && orderProvider.serviceList.isEmpty) {
+          return const AppLoadingView();
         }
 
-        if (orderProvider.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(ServiceHistoryUi.primary),
+        if (orderProvider.serviceHistoryError != null &&
+            orderProvider.serviceList.isEmpty) {
+          return RefreshIndicator(
+            color: ServiceHistoryUi.primary,
+            onRefresh: _refresh,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: AppErrorView(
+                    message: orderProvider.serviceHistoryError!,
+                    onRetry: () {
+                      Provider.of<PlanProvider>(context, listen: false)
+                          .initServiceHistoryList(context);
+                    },
+                  ),
+                ),
+              ),
             ),
           );
         }
 
         if (orderProvider.serviceList.isEmpty) {
-          return const ServiceHistoryEmptyState();
+          return RefreshIndicator(
+            color: ServiceHistoryUi.primary,
+            onRefresh: _refresh,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: const ServiceHistoryEmptyState(),
+                ),
+              ),
+            ),
+          );
         }
 
-        return ListView.builder(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            16,
-            _listBottomPadding(context),
-          ),
-          itemCount: orderProvider.serviceList.length,
-          itemBuilder: (context, index) {
-            final serviceItem = orderProvider.serviceList[index];
-            return ServiceHistoryListCard(
-              item: serviceItem,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ServiceHistoryDetailScreen(
-                      serviceHistoryData: serviceItem,
+        return RefreshIndicator(
+          color: ServiceHistoryUi.primary,
+          onRefresh: _refresh,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              12,
+              16,
+              _listBottomPadding(context),
+            ),
+            itemCount: orderProvider.serviceList.length,
+            itemBuilder: (context, index) {
+              final serviceItem = orderProvider.serviceList[index];
+              return ServiceHistoryListCard(
+                item: serviceItem,
+                onRate: serviceItem.status == 2
+                    ? () => openServiceRating(context, serviceItem)
+                    : null,
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ServiceHistoryDetailScreen(
+                        serviceHistoryData: serviceItem,
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          },
+                  );
+                  if (!mounted) return;
+                  Provider.of<PlanProvider>(context, listen: false)
+                      .initServiceHistoryList(context, showLoader: false);
+                },
+              );
+            },
+          ),
         );
       }),
     );
@@ -122,51 +183,26 @@ class _RescheduleServicePopupState extends State<RescheduleServicePopup> {
     setState(() {
       _isLoading = true;
     });
-
-    final sharedPreferences = await SharedPreferences.getInstance();
-    String? token = sharedPreferences.getString(AppConstants.token);
-
-    // // Replace with your actual API endpoint
-    // const String apiUrl = "https://yourapi.com/reschedule";
-
     try {
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse(
-          '${AppConstants.baseUrl}/api/v1/customer/booking/reschedule_booking',
-        ),
+      final result = await BookingStatusHelper.updateStatus(
+        bookingId: bookingId,
+        status: status,
       );
-
-      // Add headers
-      request.headers.addAll({
-        'Authorization': 'Bearer $token',
-      });
-
-      // Add text fields
-      request.fields.addAll({
-        'booking_id': bookingId,
-        'seller_id': status,
-      });
-
-      // Send the request
-      final response = await request.send();
-
-      if (response.statusCode == 200) {
-        final responseBody = await response.stream.bytesToString();
-        final responseJson = jsonDecode(responseBody);
-
-        if (responseJson['status'] == true) {
-          Fluttertoast.showToast(msg: responseJson['message']);
-        } else {
-          Fluttertoast.showToast(msg: responseJson['message']);
+      Fluttertoast.showToast(msg: result.message);
+      if (result.ok && mounted) {
+        await Provider.of<PlanProvider>(context, listen: false)
+            .initServiceHistoryList(context);
+        if (status == '0' && mounted) {
+          await Provider.of<ProfileProvider>(context, listen: false)
+              .getUserInfo(context);
         }
-      } else {
-        print('Error: ${response.reasonPhrase}');
       }
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -221,5 +257,87 @@ class _RescheduleServicePopupState extends State<RescheduleServicePopup> {
               ),
             ],
     );
+  }
+}
+
+void openServiceRating(BuildContext context, ServiceHistoryData data) {
+  final serviceId = (data.serviceId ?? data.service?.id)?.toString();
+  if (serviceId == null || serviceId.isEmpty) return;
+  if (!Provider.of<AuthProvider>(context, listen: false).isLoggedIn()) {
+    showAnimatedDialog(context, const GuestDialog(), isFlip: true);
+    return;
+  }
+  Provider.of<ServiceReviewProvider>(context, listen: false).clearForm();
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    useSafeArea: true,
+    builder: (ctx) => ServiceReviewBottomSheet(
+      serviceId: serviceId,
+      bookingId: data.id?.toString(),
+      onSubmitted: () {
+        if (context.mounted) {
+          Provider.of<PlanProvider>(context, listen: false)
+              .initServiceHistoryList(context, showLoader: false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Review submitted')),
+          );
+        }
+      },
+    ),
+  );
+}
+
+/// Opens a booking after a notification cold start, once my-booking is loaded.
+class BookingNotificationEntry extends StatefulWidget {
+  final String bookingId;
+  const BookingNotificationEntry({Key? key, required this.bookingId})
+      : super(key: key);
+
+  @override
+  State<BookingNotificationEntry> createState() =>
+      _BookingNotificationEntryState();
+}
+
+class _BookingNotificationEntryState extends State<BookingNotificationEntry> {
+  ServiceHistoryData? _item;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final provider = Provider.of<PlanProvider>(context, listen: false);
+    await provider.initServiceHistoryList(context);
+    if (!mounted) return;
+    setState(() {
+      _item = BookingStatusHelper.find(provider.serviceList, widget.bookingId);
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: AppLoadingView());
+    }
+    final item = _item;
+    if (item == null) {
+      return Scaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(80),
+          child: CustomAppBar(title: 'Service Details'),
+        ),
+        body: const AppEmptyView(
+          icon: Icons.home_repair_service_outlined,
+          title: 'Booking not found',
+        ),
+      );
+    }
+    return ServiceHistoryDetailScreen(serviceHistoryData: item);
   }
 }

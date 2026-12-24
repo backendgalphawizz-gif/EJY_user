@@ -1,12 +1,12 @@
 buildscript {
-    ext.kotlin_version = '2.1.0'
+    ext.kotlin_version = '2.4.10'
     repositories {
         mavenCentral()
         google()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.9.1'
+        classpath 'com.android.tools.build:gradle:9.3.1'
         classpath 'com.google.gms:google-services:4.4.3'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
@@ -37,13 +37,17 @@ subprojects { subproject ->
     subproject.pluginManager.withPlugin('com.android.library') {
         def androidExt = subproject.extensions.findByName('android')
         if (androidExt != null) {
-            androidExt.compileSdkVersion 36
             if (androidExt.hasProperty('compileOptions')) {
                 androidExt.compileOptions {
                     sourceCompatibility JavaVersion.VERSION_17
                     targetCompatibility JavaVersion.VERSION_17
                 }
             }
+        }
+        // Some plugins (e.g. connectivity_plus) hard-code compileSdk 33 in their own build script,
+        // which runs after the lines above. Force 36 here, before AGP reads the DSL.
+        subproject.extensions.getByType(com.android.build.api.variant.AndroidComponentsExtension).finalizeDsl { ext ->
+            ext.compileSdk = 36
         }
     }
 }

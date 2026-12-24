@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/loyalty_point_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/date_converter.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+
 class LoyaltyPointWidget extends StatelessWidget {
   final LoyaltyPointList? loyaltyPointModel;
   const LoyaltyPointWidget({Key? key, this.loyaltyPointModel}) : super(key: key);
@@ -15,49 +17,53 @@ class LoyaltyPointWidget extends StatelessWidget {
     if (type.contains('_')){
       reformatType = type.replaceAll('_', ' ');
     }
+    final bool isCredit = loyaltyPointModel!.credit! > 0;
+    final Color statusColor = isCredit ? AppColors.success : AppColors.error;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.homePagePadding,vertical: Dimensions.paddingSizeSmall),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-              Row(
-                children: [
-                  Text('${loyaltyPointModel!.credit! > 0 ? loyaltyPointModel!.credit: loyaltyPointModel!.debit}',
-                    style: robotoRegular.copyWith(color: ColorResources.getTextTitle(context),
-                        fontSize: Dimensions.fontSizeLarge),
-                  ),
-
-                  Text(' points',
-                    style: robotoRegular.copyWith(color: ColorResources.getHint(context)),
-                  ),
-                ],
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.homePagePadding, vertical: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      decoration: appCardDecoration(context),
+      child: Row(children: [
+        Container(
+          width: 40, height: 40,
+          decoration: BoxDecoration(color: statusColor.withValues(alpha: .12), shape: BoxShape.circle),
+          child: Icon(Icons.stars_rounded, color: statusColor, size: 20),
+        ),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(
+            children: [
+              Text('${isCredit ? loyaltyPointModel!.credit: loyaltyPointModel!.debit}',
+                style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary(context)),
               ),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-
-
-              Text('$reformatType',
-                style: robotoRegular.copyWith(color: ColorResources.getHint(context)),
+              Text(' points',
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary(context)),
               ),
-            ],)),
-            Column(crossAxisAlignment: CrossAxisAlignment.end,children: [
-              
-              
-              Text(DateConverter.localDateToIsoStringAMPM(DateTime.parse(loyaltyPointModel!.createdAt!)),
-                style: robotoRegular.copyWith(color: ColorResources.getHint(context), fontSize: Dimensions.fontSizeSmall),),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-
-
-              Text( loyaltyPointModel!.credit! > 0 ? 'Credit': 'Debit',
-                style: robotoRegular.copyWith(color: loyaltyPointModel!.credit! > 0 ? Colors.green: Colors.red),
-              ),
-            ],),
-          ],),
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-            child: Divider(thickness: .4,color: Theme.of(context).hintColor.withOpacity(.8),),
+            ],
           ),
-        ],
-      ),);
+          const SizedBox(height: 2),
+          Text('$reformatType',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary(context)),
+          ),
+        ])),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+            ),
+            child: Text(isCredit ? 'Credit': 'Debit',
+              style: AppTextStyles.labelMedium.copyWith(color: statusColor),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(DateConverter.localDateToIsoStringAMPM(DateTime.parse(loyaltyPointModel!.createdAt!)),
+            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted(context)),),
+        ]),
+      ]),
+    );
   }
 }

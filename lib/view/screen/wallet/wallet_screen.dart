@@ -1234,18 +1234,20 @@ import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
 // import 'package:flutter_sixvalley_ecommerce/services/payment_service/razor_pay.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/not_loggedin_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/tracking/tracking_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/razor_pay.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/transaction_list_view.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -1274,11 +1276,6 @@ class _WalletScreenState extends State<WalletScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void activate() {
-    super.activate();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshWalletData();
     });
@@ -1319,28 +1316,25 @@ class _WalletScreenState extends State<WalletScreen>
     // PaymentGateways(
     //     image: 'assets/images/phonepe.svg', isCheck: false, title: 'PhonePe'),
     PaymentGateways(
-        image: 'assets/images/rozerpay.svg', isCheck: false, title: 'RazorPay')
+        image: Images.razorpay, isCheck: true, title: 'RazorPay')
   ];
 
   Function? dialogState;
 
   @override
   Widget build(BuildContext context) {
-    bool darkMode =
-        Provider.of<ThemeProvider>(context, listen: false).darkTheme;
     bool isGuestMode =
         !Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
 
     return Scaffold(
-        backgroundColor: ColorResources.getIconBg(context),
+        backgroundColor: AppColors.background(context),
         body: RefreshIndicator(
-          color: Theme.of(context).cardColor,
-          backgroundColor: ColorResources.white,
-          onRefresh: () async {
-            _refreshWalletData();
-          },
+          color: Theme.of(context).primaryColor,
+          backgroundColor: AppColors.surface(context),
+          onRefresh: _refreshWalletData,
           child: CustomScrollView(
             controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverAppBar(
                 floating: true,
@@ -1350,7 +1344,7 @@ class _WalletScreenState extends State<WalletScreen>
                 iconTheme: const IconThemeData(color: Colors.white),
                 title: Text(
                   getTranslated('wallet', context)!,
-                  style: const TextStyle(color: Colors.white),
+                  style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
                 ),
               ),
               SliverToBoxAdapter(
@@ -1369,19 +1363,23 @@ class _WalletScreenState extends State<WalletScreen>
                                   padding: const EdgeInsets.symmetric(
                                       horizontal:
                                           Dimensions.paddingSizeExtraLarge),
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: Dimensions.paddingSizeSmall),
+                                  margin: const EdgeInsets.fromLTRB(
+                                      Dimensions.paddingSizeDefault,
+                                      Dimensions.paddingSizeDefault,
+                                      Dimensions.paddingSizeDefault,
+                                      Dimensions.paddingSizeSmall),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context).primaryColor,
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Theme.of(context).primaryColor,
+                                        AppColors.brandPrimaryDark,
+                                      ],
+                                    ),
                                     borderRadius: BorderRadius.circular(
-                                        Dimensions.paddingSizeSmall),
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors
-                                              .grey[darkMode ? 900 : 200]!,
-                                          spreadRadius: 0.5,
-                                          blurRadius: 0.3)
-                                    ],
+                                        Dimensions.radiusLarge),
+                                    boxShadow: AppColors.cardShadow(context),
                                   ),
                                   child: Stack(
                                     children: [
@@ -1534,23 +1532,18 @@ class _WalletScreenState extends State<WalletScreen>
       child: Container(
         height: 40,
         alignment: Alignment.center,
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-            color: Color(0xff000000),
-            boxShadow: [
-              BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 7,
-                  offset: const Offset(0, 1)), // changes position of shadow
-            ],
-            borderRadius:
-                BorderRadius.circular(Dimensions.paddingSizeExtraLarge)),
-        child: Text('Add Balance',
-            style: titilliumSemiBold.copyWith(
-              fontSize: 14,
-              color: Theme.of(context).highlightColor,
-            )),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.add_rounded, size: 18, color: Theme.of(context).primaryColor),
+          const SizedBox(width: 6),
+          Text('Add Balance',
+              style: AppTextStyles.labelLarge.copyWith(
+                color: Theme.of(context).primaryColor,
+              )),
+        ]),
       ),
     );
   }
@@ -1561,7 +1554,7 @@ class _WalletScreenState extends State<WalletScreen>
         dialogState = setState;
         return Dialog(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge)),
           child: Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             child: Stack(clipBehavior: Clip.none, children: [
@@ -1595,8 +1588,8 @@ class _WalletScreenState extends State<WalletScreen>
                     child: Text(
                       'Add Money',
                       // getTranslated('ADD_MONEY', context)!,
-                      style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
+                      style: AppTextStyles.titleLarge.copyWith(
+                          color: AppColors.textPrimary(context)),
                     ),
                   ),
                   /*const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -1605,7 +1598,13 @@ class _WalletScreenState extends State<WalletScreen>
                   const SizedBox(height: Dimensions.paddingSizeLarge),
                   Form(
                     key: _formkey,
-                    child: Flexible(
+                    // Do not use Flexible/Expanded here: Dialog Column uses
+                    // mainAxisSize.min, which made the form collapse into a
+                    // blank grey region when the payment asset failed to load.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.45,
+                      ),
                       child: SingleChildScrollView(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1615,22 +1614,20 @@ class _WalletScreenState extends State<WalletScreen>
                                 padding:
                                     const EdgeInsets.fromLTRB(20.0, 0, 20.0, 0),
                                 child: TextFormField(
-                                  keyboardType: TextInputType.number,
-                                  validator: (val) => validateField(
-                                    val!,
-                                    'Field Required',
-                                    // getTranslated('FIELD_REQUIRED', context)
-                                  ),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                          decimal: true),
+                                  validator: _validateAmount,
                                   autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                   /*style: TextStyle(
                                     color:
                                         Theme.of(context).colorScheme.fontColor,
                                   ),*/
-                                  decoration: InputDecoration(
-                                    hintText: 'Amount',
-                                    // getTranslated("AMOUNT", context),
-                                  ),
+                                  decoration: appInputDecoration(context,
+                                      hintText: 'Amount',
+                                      prefixIcon: const Icon(
+                                          Icons.currency_rupee_rounded)),
                                   controller: amtC,
                                 )),
                             // Padding(
@@ -1682,32 +1679,13 @@ class _WalletScreenState extends State<WalletScreen>
                                       (element) => element.isCheck == true);
 
                                   if (index != -1) {
-                                    RazorPayHelper razorPay = RazorPayHelper(
-                                        amtC.text, context, (result) async {
-                                      if (result == "error" || _isAddingWallet) {
-                                        return;
-                                      }
-                                      _isAddingWallet = true;
-                                      try {
-                                        await Provider.of<
-                                                    WalletTransactionProvider>(
-                                                context,
-                                                listen: false)
-                                            .addWalletBalance(amtC.text, result,
-                                                "your_extra_param_here");
-                                        if (!context.mounted) return;
-                                        await _refreshWalletData();
-                                        if (!context.mounted) return;
-                                        Navigator.pop(context);
-                                      } finally {
-                                        _isAddingWallet = false;
-                                      }
-                                    });
-                                    razorPay.init();
+                                    _startAddMoney(context,
+                                        double.parse(amtC.text.trim()));
                                   } else {
                                     showCustomSnackBar(
                                         'Please select payment method',
-                                        context);
+                                        context,
+                                        isToaster: true);
                                   }
                                 }
 
@@ -1799,6 +1777,7 @@ class _WalletScreenState extends State<WalletScreen>
                         Expanded(
                           flex: 1,
                           child: CustomButton(
+                              isOutlined: true,
                               buttonText: 'No',
                               // getTranslated('No', context),
                               onTap: () => Navigator.pop(context)),
@@ -1813,6 +1792,63 @@ class _WalletScreenState extends State<WalletScreen>
         );
       },
     ), dismissible: false, isFlip: true);
+  }
+
+  String? _validateAmount(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return 'Field Required';
+    final amount = double.tryParse(text);
+    if (amount == null || !amount.isFinite || amount < 1) {
+      return 'Please enter a valid amount (minimum ₹1)';
+    }
+    if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(text)) {
+      return 'Only 2 decimal places are allowed';
+    }
+    return null;
+  }
+
+  /// [amount] is fixed when checkout opens: editing the field later can't change what is credited.
+  void _startAddMoney(BuildContext dialogContext, double amount) {
+    if (_isAddingWallet) return;
+    _isAddingWallet = true;
+    RazorPayHelper(amount, (paymentId) async {
+      try {
+        if (!mounted) return;
+        if (paymentId == null || paymentId.isEmpty) {
+          // The dialog is still open and would hide a snackbar.
+          showCustomSnackBar('Payment was not completed', context,
+              isToaster: true);
+          return;
+        }
+        final wallet =
+            Provider.of<WalletTransactionProvider>(context, listen: false);
+        final token =
+            Provider.of<AuthProvider>(context, listen: false).getUserToken();
+        final ok = await wallet.addWalletBalance(
+            amount.toStringAsFixed(2), paymentId, token);
+        if (!mounted) return;
+        if (dialogContext.mounted) Navigator.pop(dialogContext);
+        if (ok) {
+          showCustomSnackBar('Wallet balance added successfully', context,
+              isError: false);
+        } else {
+          final message =
+              wallet.addWalletError ?? 'Could not add wallet balance.';
+          showCustomSnackBar(
+              message.contains(paymentId)
+                  ? message
+                  : '$message (Payment ID: $paymentId)',
+              context);
+        }
+        // Not _refreshWalletData(): it skips while the refresh started on app resume
+        // is still running, and that one may have read the balance before the credit.
+        Provider.of<ProfileProvider>(context, listen: false)
+            .getUserInfo(context);
+        await wallet.getTransactionList(context, 1);
+      } finally {
+        _isAddingWallet = false;
+      }
+    }).init();
   }
 
   String? validateField(String value, String? msg) {
@@ -1854,9 +1890,17 @@ class _WalletScreenState extends State<WalletScreen>
             ),
           ),
           const Spacer(),
-          SvgPicture.asset(
+          Image.asset(
             paymentGateway.image,
-          )
+            height: 28,
+            width: 72,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.payment,
+              size: 28,
+              color: Theme.of(context).primaryColor,
+            ),
+          ),
         ],
       ),
     );
@@ -1883,10 +1927,10 @@ class OrderShimmer extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.only(bottom: Dimensions.marginSizeDefault),
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          color: Theme.of(context).highlightColor,
+          color: AppColors.surface(context),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: shimmerBase(context),
+            highlightColor: shimmerHighlight(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

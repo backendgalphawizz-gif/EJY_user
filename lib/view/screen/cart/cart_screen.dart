@@ -14,7 +14,9 @@ import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/guest_dialog.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/cart/widget/cart_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/checkout/checkout_screen.dart';
@@ -147,6 +149,7 @@ class CartScreenState extends State<CartScreen> {
       }
 
       return Scaffold(
+        backgroundColor: AppColors.background(context),
         bottomNavigationBar: (!widget.fromCheckout && !cart.isLoading)
             ? Container(
                 height: 80,
@@ -154,10 +157,8 @@ class CartScreenState extends State<CartScreen> {
                     horizontal: Dimensions.paddingSizeLarge,
                     vertical: Dimensions.paddingSizeDefault),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(10),
-                      topLeft: Radius.circular(10)),
+                  color: AppColors.surface(context),
+                  border: Border(top: BorderSide(color: AppColors.outline(context))),
                 ),
                 child: cartList.isNotEmpty
                     ? Row(
@@ -184,12 +185,16 @@ class CartScreenState extends State<CartScreen> {
                             Builder(
                               builder: (context) => InkWell(
                                 onTap: () {
-                                  for (ShippingModel shipping
-                                      in Provider.of<CartProvider>(context,
-                                              listen: false)
-                                          .shippingList!) {
-                                    print(
-                                        '------:${shipping.shippingIndex}/${shipping.groupId}/${shipping.shippingMethodList}');
+                                  final shippingList = Provider.of<CartProvider>(
+                                          context,
+                                          listen: false)
+                                      .shippingList;
+                                  if (shippingList != null) {
+                                    for (ShippingModel shipping
+                                        in shippingList) {
+                                      print(
+                                          '------:${shipping.shippingIndex}/${shipping.groupId}/${shipping.shippingMethodList}');
+                                    }
                                   }
                                   if (Provider.of<AuthProvider>(context,
                                           listen: false)
@@ -275,7 +280,7 @@ class CartScreenState extends State<CartScreen> {
                                   decoration: BoxDecoration(
                                     color: Theme.of(context).primaryColor,
                                     borderRadius: BorderRadius.circular(
-                                        Dimensions.paddingSizeSmall),
+                                        Dimensions.radiusDefault),
                                   ),
                                   child: Center(
                                     child: Padding(
@@ -288,7 +293,7 @@ class CartScreenState extends State<CartScreen> {
                                           style: titilliumSemiBold.copyWith(
                                             fontSize:
                                                 Dimensions.fontSizeDefault,
-                                            color: Theme.of(context).cardColor,
+                                            color: Colors.white,
                                           )),
                                     ),
                                   ),
@@ -304,15 +309,9 @@ class CartScreenState extends State<CartScreen> {
               title: getTranslated('CART', context),
               isBackButtonExist: widget.fromWhere),
           cart.isXyz
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 200.0),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Theme.of(context).primaryColor,
-                      ),
-                    ),
-                  ),
+              ? const Padding(
+                  padding: EdgeInsets.only(top: 200.0),
+                  child: AppLoadingView(),
                 )
               : sellerList.isNotEmpty
                   ? Expanded(
@@ -364,7 +363,11 @@ class CartScreenState extends State<CartScreen> {
                                                               fontSize: Dimensions
                                                                   .fontSizeLarge)))
                                               : const SizedBox(),
-                                          Card(
+                                          Container(
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: Dimensions.paddingSizeDefault),
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: appCardDecoration(context),
                                             child: Container(
                                               padding: const EdgeInsets.only(
                                                   bottom: Dimensions
@@ -449,8 +452,7 @@ class CartScreenState extends State<CartScreen> {
                                                                   border: Border.all(
                                                                       width:
                                                                           0.5,
-                                                                      color: Colors
-                                                                          .grey),
+                                                                      color: AppColors.outline(context)),
                                                                   borderRadius:
                                                                       const BorderRadius
                                                                           .all(
@@ -570,7 +572,7 @@ class CartScreenState extends State<CartScreen> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       border: Border.all(
-                                          width: 0.5, color: Colors.grey),
+                                          width: 1, color: AppColors.outline(context)),
                                       borderRadius: const BorderRadius.all(
                                           Radius.circular(10)),
                                     ),
@@ -641,7 +643,7 @@ class CartScreenState extends State<CartScreen> {
                       ),
                     )
                   : const Expanded(
-                      child: NoInternetOrDataScreen(isNoInternet: false)),
+                      child: AppEmptyView(icon: Icons.shopping_cart_outlined)),
         ]),
       );
     });

@@ -1,20 +1,69 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/base/error_response.dart';
-import 'package:flutter_sixvalley_ecommerce/main.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 
 class ApiErrorHandler {
-  static String? _extractResponseMessage(dynamic data) {
+  static bool looksLikeHtml(String text) {
+    final lower = text.trimLeft().toLowerCase();
+    return lower.startsWith('<!doctype') ||
+        lower.startsWith('<html') ||
+        lower.startsWith('<head') ||
+        lower.contains('<html') ||
+        lower.contains('<head>') ||
+        lower.contains('<body') ||
+        lower.contains('<title>');
+  }
+
+  static String formatRateLimitMessage(Response? response) {
+    final retryAfterRaw = response?.headers.value('retry-after')?.trim();
+    final seconds = retryAfterRaw != null ? int.tryParse(retryAfterRaw) : null;
+    if (seconds != null && seconds > 0) {
+      if (seconds >= 60) {
+        final minutes = (seconds / 60).ceil();
+        return 'Too many attempts. Please wait $minutes ${minutes == 1 ? 'minute' : 'minutes'} and try again.';
+      }
+      return 'Too many attempts. Please wait $seconds ${seconds == 1 ? 'second' : 'seconds'} and try again.';
+    }
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+
+  static String? _extractFromMap(Map data) {
+    final message = data['message']?.toString() ?? data['error']?.toString();
+    if (message != null &&
+        message.trim().isNotEmpty &&
+        !looksLikeHtml(message)) {
+      return message.trim();
+    }
+    return null;
+  }
+
+  static String? _extractResponseMessage(Response? response) {
+    if (response == null) return null;
+    final contentType =
+        response.headers.value('content-type')?.toLowerCase() ?? '';
+    final data = response.data;
     if (data == null) return null;
+
     if (data is String) {
       final text = data.trim();
-      return text.isEmpty ? null : text;
-    }
-    if (data is Map) {
-      final message = data['message']?.toString() ?? data['error']?.toString();
-      if (message != null && message.trim().isNotEmpty) {
-        return message.trim();
+      if (text.isEmpty) return null;
+      if (contentType.contains('text/html') || looksLikeHtml(text)) {
+        return null;
       }
+      if (text.startsWith('{') && text.endsWith('}')) {
+        try {
+          final decoded = jsonDecode(text);
+          if (decoded is Map) {
+            return _extractFromMap(decoded);
+          }
+        } catch (_) {}
+      }
+      return text;
+    }
+
+    if (data is Map) {
+      return _extractFromMap(data);
     }
     return null;
   }
@@ -23,54 +72,6 @@ class ApiErrorHandler {
     dynamic errorDescription = "";
     if (error is Exception) {
       try {
-        // if (error is DioError) {
-        //   switch (error.type) {
-        //     case DioErrorType.cancel:
-        //       errorDescription = "Request to API server was cancelled";
-        //       break;
-        //     case DioErrorType.connectTimeout:
-        //       errorDescription = "Connection timeout with API server";
-        //       break;
-        //     case DioErrorType.other:
-        //       errorDescription =
-        //       "Connection to API server failed due to internet connection";
-        //       break;
-        //     case DioErrorType.receiveTimeout:
-        //       errorDescription =
-        //       "Receive timeout in connection with API server";
-        //       break;
-        //     case DioErrorType.response:
-        //       switch (error.response!.statusCode) {
-        //         case 403:
-        //           print('<==Here is error body==${error.response!.data.toString()}===>');
-        //           errorDescription = error.response!.data['message'];
-        //           errorDescription = error.response!.data['errors'][0]['message'];
-        //           ErrorResponse errorResponse = ErrorResponse.fromJson(error.response!.data);
-        //           errorDescription = errorResponse.errors![0].message;
-        //           showCustomSnackBar(errorDescription, Get.context!);
-        //           break;
-        //         case 404:
-        //         case 500:
-        //         case 503:
-        //           errorDescription = error.response!.statusMessage;
-        //           break;
-        //         default:
-        //           ErrorResponse errorResponse =
-        //           ErrorResponse.fromJson(error.response!.data);
-        //           if (errorResponse.errors != null &&
-        //               errorResponse.errors!.isNotEmpty) {
-        //             errorDescription = errorResponse;
-        //           } else {
-        //             errorDescription =
-        //             "Failed to load data - status code: ${error.response!.statusCode}";
-        //           }
-        //       }
-        //       break;
-        //     case DioErrorType.sendTimeout:
-        //       errorDescription = "Send timeout with server";
-        //       break;
-        //   }
-        // }
         if (error is DioException) {
           switch (error.type) {
             case DioExceptionType.cancel:
@@ -88,25 +89,39 @@ class ApiErrorHandler {
               "Receive timeout in connection with API server";
               break;
             case DioExceptionType.badResponse:
-              final statusCode = error.response?.statusCode;
-              final bodyMessage =
-                  _extractResponseMessage(error.response?.data);
+              final response = error.response;
+              final statusCode = response?.statusCode;
+              if (statusCode == 429) {
+                errorDescription = formatRateLimitMessage(response);
+                break;
+              }
+
+              final bodyMessage = _extractResponseMessage(response);
               if (bodyMessage != null && bodyMessage.isNotEmpty) {
                 errorDescription = bodyMessage;
                 break;
               }
+
               switch (statusCode) {
                 case 404:
-                case 500:
-                case 503:
-                  errorDescription = error.response?.statusMessage ?? 'Server error';
+                  errorDescription = 'Requested resource was not found.';
                   break;
-                case 429:
+                case 500:
+                case 502:
+                case 503:
+                case 504:
                   errorDescription =
-                      'Too many requests. Please wait and try again.';
+                      'Server is temporarily unavailable. Please try again later.';
                   break;
                 default:
-                  final data = error.response?.data;
+                  dynamic data = response?.data;
+                  if (data is String &&
+                      !looksLikeHtml(data) &&
+                      data.trim().startsWith('{')) {
+                    try {
+                      data = jsonDecode(data);
+                    } catch (_) {}
+                  }
                   if (data is Map) {
                     try {
                       final errorResponse = ErrorResponse.fromJson(
@@ -139,10 +154,7 @@ class ApiErrorHandler {
               errorDescription = "connection error";
               break;
           }
-        }
-
-
-        else {
+        } else {
           errorDescription = "Unexpected error occured";
         }
       } on FormatException catch (e) {

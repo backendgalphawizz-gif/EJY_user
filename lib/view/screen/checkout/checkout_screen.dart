@@ -15,8 +15,11 @@ import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/amount_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/section_header.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/my_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
@@ -167,11 +170,15 @@ class CheckoutScreenState extends State<CheckoutScreen> {
       //   PaymentMethod('fawry_pay', Images.fawryPay),
       // if(_digitalPayment! && Provider.of<SplashProvider>(context, listen: false).configModel!.paymentMethods!.offlinePayment!)
       //   PaymentMethod('offline_payment', Images.offlinePay),
-      // if(_digitalPayment! && Provider.of<SplashProvider>(context, listen: false).configModel!.walletStatus == 1)
-      PaymentMethod('wallet', Images.walletPay),
+      if (Provider.of<SplashProvider>(context, listen: false)
+              .configModel
+              ?.walletStatus ==
+          1)
+        PaymentMethod('wallet', Images.walletPay),
     ];
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       resizeToAvoidBottomInset: true,
       key: _scaffoldKey,
       bottomNavigationBar:
@@ -338,22 +345,22 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     isFlip: true);
               } else if (paymentMethods[order.paymentMethodIndex].name ==
                   'wallet') {
+                await Provider.of<ProfileProvider>(context, listen: false)
+                    .getUserInfo(context);
+                if (!context.mounted) return;
+                final walletPayable = _order +
+                    widget.shippingFee -
+                    widget.discount -
+                    (_couponDiscount ?? 0) +
+                    widget.tax;
                 showAnimatedDialog(context,
                     Consumer<ProfileProvider>(builder: (context, profile, _) {
+                  final walletBalance = profile.userInfoModel?.walletBalance ?? 0;
                   return WalletPayment(
-                    currentBalance: profile.reBalance,
-                    orderAmount: _order +
-                        widget.shippingFee -
-                        widget.discount -
-                        _couponDiscount! +
-                        widget.tax,
+                    currentBalance: walletBalance,
+                    orderAmount: walletPayable,
                     onTap: () {
-                      if (profile.reBalance! <
-                          (_order +
-                              widget.shippingFee -
-                              widget.discount -
-                              _couponDiscount! +
-                              widget.tax)) {
+                      if (walletBalance + 0.001 < walletPayable) {
                         showCustomSnackBar(
                             getTranslated('insufficient_balance', context),
                             context,
@@ -448,12 +455,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
             }
           },
           child: Container(
-            height: 60,
+            height: 54,
+            margin: const EdgeInsets.fromLTRB(
+                Dimensions.paddingSizeDefault,
+                Dimensions.paddingSizeSmall,
+                Dimensions.paddingSizeDefault,
+                Dimensions.paddingSizeDefault),
             padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeLarge,
-                vertical: Dimensions.paddingSizeDefault),
+                horizontal: Dimensions.paddingSizeLarge),
             decoration: BoxDecoration(
-              color: ColorResources.getPrimary(context),
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
             child: Center(
               child: Consumer<OrderProvider>(
@@ -467,9 +479,9 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                             child: Text(
                               "Proceed",
                               // getTranslated('proceed', context)!,
-                              style: titilliumSemiBold.copyWith(
-                                fontSize: Dimensions.fontSizeExtraLarge,
-                                color: Theme.of(context).cardColor,
+                              style: AppTextStyles.labelLarge.copyWith(
+                                fontSize: Dimensions.fontSizeLarge,
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -478,9 +490,10 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                           height: 30,
                           width: 30,
                           alignment: Alignment.center,
-                          child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Theme.of(context).highlightColor)),
+                          child: const CircularProgressIndicator(
+                              strokeWidth: 2.4,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white)),
                         );
                 },
               ),
@@ -613,15 +626,14 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                     ? Dimensions.paddingSizeSmall
                                     : 0),
                             _billingAddress
-                                ? Card(
+                                ? Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal:
+                                            Dimensions.paddingSizeExtraSmall),
                                     child: Container(
                                       padding: const EdgeInsets.all(
                                           Dimensions.paddingSizeDefault),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.paddingSizeDefault),
-                                        color: Theme.of(context).cardColor,
-                                      ),
+                                      decoration: appCardDecoration(context),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -745,8 +757,8 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                         horizontal: Dimensions.paddingSizeDefault),
                     child: Text(
                       getTranslated('ORDER_DETAILS', context)!,
-                      style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
+                      style: AppTextStyles.titleMedium.copyWith(
+                          color: AppColors.textPrimary(context)),
                     ),
                   ),
                   Container(
@@ -765,17 +777,16 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                             child: Row(children: [
                               Container(
                                 decoration: BoxDecoration(
+                                  color: AppColors.surfaceVariant(context),
                                   border: Border.all(
-                                      width: .5,
-                                      color: Theme.of(context)
-                                          .primaryColor
-                                          .withOpacity(.25)),
+                                      width: 1,
+                                      color: AppColors.outline(context)),
                                   borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraExtraSmall),
+                                      Dimensions.radiusSmall),
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(
-                                      Dimensions.paddingSizeExtraExtraSmall),
+                                      Dimensions.radiusSmall),
                                   child: FadeInImage.assetNetwork(
                                     placeholder: Images.placeholder,
                                     fit: BoxFit.cover,
@@ -858,16 +869,16 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     child: Container(
                       height: 50,
                       width: MediaQuery.of(context).size.width,
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                          color: ColorResources.couponColor(context)
-                              .withOpacity(.5),
+                          color: AppColors.primarySoft(context),
                           borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
+                              Dimensions.radiusDefault),
                           border: Border.all(
-                              width: .5,
+                              width: 1,
                               color: Theme.of(context)
                                   .primaryColor
-                                  .withOpacity(.9))),
+                                  .withValues(alpha: .4))),
                       child: Row(children: [
                         Expanded(
                           child: SizedBox(
@@ -882,10 +893,17 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                       hintText: 'Have a coupon?',
                                       hintStyle: titilliumRegular.copyWith(
                                           fontSize: Dimensions.fontSizeDefault),
+                                      prefixIcon: Icon(
+                                          Icons.local_offer_outlined,
+                                          size: 20,
+                                          color:
+                                              Theme.of(context).primaryColor),
                                       filled: false,
                                       fillColor:
                                           ColorResources.getIconBg(context),
                                       border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
                                     )),
                               ),
                             ),
@@ -906,18 +924,12 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                                     width: 100,
                                     height: 60,
                                     decoration: BoxDecoration(
-                                        color: Theme.of(context).primaryColor,
-                                        borderRadius: const BorderRadius.only(
-                                            bottomRight: Radius.circular(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            topRight: Radius.circular(Dimensions
-                                                .paddingSizeExtraSmall))),
+                                        color: Theme.of(context).primaryColor),
                                     child: Center(
                                         child: Text(
                                       getTranslated('APPLY', context)!,
-                                      style: titleRegular.copyWith(
-                                          color: Theme.of(context).cardColor,
+                                      style: AppTextStyles.labelLarge.copyWith(
+                                          color: Colors.white,
                                           fontSize: Dimensions.fontSizeLarge),
                                     ))),
                               )
@@ -940,25 +952,21 @@ class CheckoutScreenState extends State<CheckoutScreen> {
                     height: Dimensions.paddingSizeSmall,
                   ),
 
-                  Container(
-                    height: 40,
-                    width: MediaQuery.of(context).size.width,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(.055),
-                    ),
-                    child: Center(
-                        child: Text(
-                      getTranslated('order_summary', context)!,
-                      style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
-                    )),
+                  SectionHeader(
+                    title: getTranslated('order_summary', context)!,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: Dimensions.paddingSizeDefault),
                   ),
                   // Total bill
                   Container(
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
+                    margin: const EdgeInsets.fromLTRB(
+                        Dimensions.paddingSizeDefault,
+                        Dimensions.paddingSizeSmall,
+                        Dimensions.paddingSizeDefault,
+                        0),
+                    padding:
+                        const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                    decoration: appCardDecoration(context),
                     child: Consumer<OrderProvider>(
                       builder: (context, order, child) {
                         _couponDiscount =
@@ -1008,18 +1016,21 @@ class CheckoutScreenState extends State<CheckoutScreen> {
 
                   // Payment Method
                   Container(
-                    height: 150,
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                    height: 160,
+                    margin: const EdgeInsets.fromLTRB(
+                        Dimensions.paddingSizeDefault,
+                        Dimensions.paddingSizeDefault,
+                        Dimensions.paddingSizeDefault,
+                        0),
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
+                    decoration: appCardDecoration(context),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             getTranslated('payment_method', context)!,
-                            style: titilliumSemiBold.copyWith(
-                                fontSize: Dimensions.fontSizeLarge),
+                            style: AppTextStyles.titleMedium.copyWith(
+                                color: AppColors.textPrimary(context)),
                           ),
                           const SizedBox(
                               height: Dimensions.paddingSizeExtraSmall),
@@ -1196,8 +1207,8 @@ class PaymentButton extends StatelessWidget {
         padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(width: 2, color: ColorResources.getGrey(context)),
-          borderRadius: BorderRadius.circular(10),
+          border: Border.all(width: 1, color: AppColors.outline(context)),
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
         ),
         child: Image.asset(image),
       ),

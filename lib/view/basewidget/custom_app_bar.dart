@@ -16,6 +16,7 @@ class CustomAppBar extends StatelessWidget {
   final Function? onActionPressed;
   final Function? onBackPressed;
   final Widget? filterIcon;
+  final bool centerTitle;
 
   const CustomAppBar({
     Key? key,
@@ -28,6 +29,7 @@ class CustomAppBar extends StatelessWidget {
     this.onActionPressed,
     this.onBackPressed,
     this.filterIcon,
+    this.centerTitle = false,
   }) : super(key: key);
 
   @override
@@ -35,90 +37,98 @@ class CustomAppBar extends StatelessWidget {
     const primary = AppColors.brandPrimary;
     final topPad = MediaQuery.of(context).padding.top;
 
+    final titleWidget = Text(
+      title ?? '',
+      style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: centerTitle ? TextAlign.center : TextAlign.start,
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppSystemUi.brand,
       child: Material(
-      color: primary,
-      child: SizedBox(
-        height: 50 + topPad,
-        child: Padding(
-          padding: EdgeInsets.only(top: topPad),
-          child: Row(
-            children: [
-              if (isBackButtonExist)
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                  onPressed: () => onBackPressed != null
-                      ? onBackPressed!()
-                      : Navigator.of(context).pop(),
-                )
-              else
-                const SizedBox(width: 8),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Text(
-                  title ?? '',
-                  style: titilliumRegular.copyWith(
-                    fontSize: 20,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              filterIcon ?? const SizedBox.shrink(),
-              if (icon != null)
-                IconButton(
-                  icon: Icon(icon, size: Dimensions.iconSizeLarge, color: Colors.white),
-                  onPressed: onActionPressed as void Function()?,
-                ),
-              if (isSkip == true)
-                InkWell(
-                  onTap: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const DashBoardScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: Text(
-                      'Skip',
-                      style: titilliumRegular.copyWith(
-                        fontSize: 20,
+        color: primary,
+        elevation: 0,
+        child: SizedBox(
+          height: Dimensions.appBarHeight + topPad,
+          child: Padding(
+            padding: EdgeInsets.only(top: topPad, right: 4),
+            child: Row(
+              children: [
+                if (isBackButtonExist)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: IconButton(
+                      splashRadius: 22,
+                      tooltip: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 20,
                         color: Colors.white,
                       ),
+                      onPressed: () => onBackPressed != null
+                          ? onBackPressed!()
+                          : Navigator.of(context).pop(),
+                    ),
+                  )
+                else
+                  const SizedBox(width: Dimensions.paddingSizeDefault),
+                if (isBackButtonExist) const SizedBox(width: 2),
+                Expanded(child: titleWidget),
+                filterIcon ?? const SizedBox.shrink(),
+                if (icon != null)
+                  IconButton(
+                    splashRadius: 22,
+                    icon: Icon(icon, size: 24, color: Colors.white),
+                    onPressed: onActionPressed as void Function()?,
+                  ),
+                if (isSkip == true)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DashBoardScreen(),
+                        ),
+                        (route) => false,
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(
+                      'Skip',
+                      style: AppTextStyles.titleSmall
+                          .copyWith(color: Colors.white),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                ),
-              if (level == true)
-                Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Text(
-                    '$levelText',
-                    style: titilliumRegular.copyWith(
-                      fontSize: 20,
-                      color: Colors.white,
+                if (level == true)
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusPill),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    child: Text(
+                      '$levelText',
+                      style: AppTextStyles.labelMedium
+                          .copyWith(color: Colors.white),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }

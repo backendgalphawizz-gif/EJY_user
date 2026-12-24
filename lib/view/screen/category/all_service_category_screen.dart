@@ -4,14 +4,16 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/category_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/category/service_card_view.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/product/brand_and_category_product_screen.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 
 class AllServiceCategoryScreen extends StatelessWidget {
@@ -22,7 +24,7 @@ class AllServiceCategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).highlightColor,
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(
@@ -42,51 +44,61 @@ class AllServiceCategoryScreen extends StatelessWidget {
                           //   boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeProvider>(context).darkTheme ? 700 : 200]!,
                           //       spreadRadius: 1, blurRadius: 1)],
                           // ),
-                          child: StaggeredGridView.countBuilder(
-                            itemCount:
-                                categoryProvider.serviceCategoryList.length,
-                            crossAxisCount: 3,
-
-                            padding: const EdgeInsets.all(0),
-                            // physics: const NeverScrollableScrollPhysics(),
-                            // shrinkWrap: true,
-                            staggeredTileBuilder: (int index) =>
-                                const StaggeredTile.fit(1),
-                            itemBuilder: (BuildContext context, int index) {
-                              Category category =
-                                  categoryProvider.serviceCategoryList[index];
-                              return InkWell(
-                                onTap: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => ServiceCardView(
-                                                isBrand: false,
-                                                id: categoryProvider
-                                                    .serviceCategoryList[index]
-                                                    .id
-                                                    .toString(),
-                                                name: categoryProvider
-                                                    .serviceCategoryList[index]
-                                                    .name,
-                                              )));
-                                },
-                                //  onTap: () => Provider.of<CategoryProvider>(context, listen: false).changeSelectedIndex(index),
-                                child: CategoryItem(
-                                  title: category.name,
-                                  icon: category.icon,
-                                  isSelected: categoryProvider
-                                          .serviceCategorySelectedIndex ==
-                                      index,
+                          child: RefreshIndicator(
+                              color: Theme.of(context).primaryColor,
+                              onRefresh: () => Provider.of<CategoryProvider>(
+                                    context,
+                                    listen: false,
+                                  ).getServiceCategoryList(true),
+                              child: GridView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemCount:
+                                    categoryProvider.serviceCategoryList.length,
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  mainAxisExtent: 142,
                                 ),
-                              );
-                            },
-                          )),
+                                padding: const EdgeInsets.all(
+                                    Dimensions.paddingSizeDefault),
+                                itemBuilder: (BuildContext context, int index) {
+                                  Category category = categoryProvider
+                                      .serviceCategoryList[index];
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusDefault),
+                                    onTap: () {
+                                      Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => ServiceCardView(
+                                                    isBrand: false,
+                                                    id: categoryProvider
+                                                        .serviceCategoryList[
+                                                            index]
+                                                        .id
+                                                        .toString(),
+                                                    name: categoryProvider
+                                                        .serviceCategoryList[
+                                                            index]
+                                                        .name,
+                                                  )));
+                                    },
+                                    //  onTap: () => Provider.of<CategoryProvider>(context, listen: false).changeSelectedIndex(index),
+                                    child: CategoryItem(
+                                      title: category.name,
+                                      icon: category.icon,
+                                      isSelected: categoryProvider
+                                              .serviceCategorySelectedIndex ==
+                                          index,
+                                    ),
+                                  );
+                                },
+                              ))),
                     ])
-                  : Center(
-                      child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).primaryColor)));
+                  : const AppLoadingView();
             },
           )),
           SizedBox(
@@ -195,20 +207,23 @@ class CategoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child:
-          Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          vertical: Dimensions.paddingSizeSmall,
+          horizontal: Dimensions.paddingSizeExtraSmall),
+      decoration: appCardDecoration(context),
+      child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(4.0),
           child: Container(
-            height: 90,
-            width: 90,
-            // decoration: BoxDecoration(
-            //   border: Border.all(width: 2, color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor),
-            //   borderRadius: BorderRadius.circular(10),
-            // ),
+            height: 72,
+            width: 72,
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(50),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
               child: FadeInImage.assetNetwork(
                 placeholder: Images.placeholder,
                 fit: BoxFit.cover,
@@ -220,18 +235,23 @@ class CategoryItem extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
+        Expanded(
+            child: Padding(
           padding: const EdgeInsets.symmetric(
               horizontal: Dimensions.paddingSizeExtraSmall),
-          child: Text(title!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: titilliumSemiBold.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Colors.black
-                  //  color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor,
-                  )),
-        ),
+          child: Center(
+            child: Text(title ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                    color: AppColors.textPrimary(context)
+                    //  color: isSelected ? Theme.of(context).highlightColor : Theme.of(context).hintColor,
+                    )),
+          ),
+        )),
       ]),
     );
   }

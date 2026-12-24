@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/transaction_model.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/wallet/widget/transaction_widget.dart';
@@ -34,7 +36,7 @@ class _TransactionListViewState extends State<TransactionListView> {
     super.dispose();
   }
 
-  void _onScroll() {
+  Future<void> _onScroll() async {
     final controller = widget.scrollController;
     if (controller == null || !controller.hasClients) return;
 
@@ -46,15 +48,21 @@ class _TransactionListViewState extends State<TransactionListView> {
       return;
     }
 
-    final pageSize = provider.transactionPageSize;
-    if (pageSize == null || _offset >= pageSize) return;
+    final total = provider.transactionPageSize;
+    if (total == null || provider.transactionList.length >= total) return;
+    // Every page was asked for: rows added meanwhile must not cause endless requests.
+    final perPage = provider.walletBalance?.limit ?? 10;
+    if (perPage > 0 && _offset * perPage >= total) return;
 
     _offset++;
     if (kDebugMode) {
       print('end of the page');
     }
     provider.showBottomLoader();
-    provider.getTransactionList(context, _offset, reload: false);
+    final loaded =
+        await provider.getTransactionList(context, _offset, reload: false);
+    // A page that failed is asked for again on the next scroll instead of being skipped.
+    if (!loaded && mounted && _offset > 1) _offset--;
   }
 
   @override
@@ -74,16 +82,19 @@ class _TransactionListViewState extends State<TransactionListView> {
           Padding(
             padding: const EdgeInsets.only(
                 left: Dimensions.homePagePadding,
-                right: Dimensions.homePagePadding),
+                right: Dimensions.homePagePadding,
+                bottom: Dimensions.paddingSizeSmall),
             child: Text(
               '${getTranslated('transaction_history', context)}',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge),
+              style: AppTextStyles.titleMedium
+                  .copyWith(color: AppColors.textPrimary(context)),
             ),
           ),
           !transactionProvider.firstLoading
               ? (transactionList.isNotEmpty)
                   ? ListView.builder(
                       shrinkWrap: true,
+                      padding: EdgeInsets.zero,
                       physics: const NeverScrollableScrollPhysics(),
                       scrollDirection: Axis.vertical,
                       itemCount: transactionList.length,
@@ -93,11 +104,13 @@ class _TransactionListViewState extends State<TransactionListView> {
                             child: TransactionWidget(
                                 transactionModel: transactionList[index]));
                       })
-                  : const SizedBox.shrink()
+                  : const AppEmptyView(
+                      compact: true,
+                      icon: Icons.receipt_long_outlined)
               : ProductShimmer(
                   isHomePage: true,
                   isEnabled: transactionProvider.firstLoading),
-          transactionProvider.isLoading
+          transactionProvider.isLoading && !transactionProvider.firstLoading
               ? Center(
                   child: Padding(
                   padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),

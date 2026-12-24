@@ -3,12 +3,14 @@ import 'package:flutter_sixvalley_ecommerce/helper/date_converter.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/notification_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/product_shimmer.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/notification/widget/notification_dialog.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -23,6 +25,7 @@ class NotificationScreen extends StatelessWidget {
     Provider.of<NotificationProvider>(context, listen: false).initNotificationList(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body:
       Column(children: [
 
@@ -39,31 +42,61 @@ class NotificationScreen extends StatelessWidget {
                 child:
                 ListView.builder(
                   itemCount: Provider.of<NotificationProvider>(context).notificationList!.length,
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   itemBuilder: (context, index) {
-                    return InkWell(
-                      onTap:() => showDialog(context: context, builder: (context) => NotificationDialog(notificationModel: notification.notificationList![index])),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                        color: Theme.of(context).cardColor,
-                        child: ListTile(
-                          leading: ClipOval(child: FadeInImage.assetNetwork(
-                            placeholder: Images.placeholder, height: 50, width: 50, fit: BoxFit.cover,
-                            image: '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.notificationImageUrl}/${notification.notificationList![index].image}',
-                            imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholder, height: 50, width: 50, fit: BoxFit.cover),
-                          )),
-                          title: Text(notification.notificationList![index].title!, style: titilliumRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall,
-                          )),
-                          subtitle: Text(DateConverter.localDateToIsoStringAMPM(DateTime.parse(notification.notificationList![index].createdAt!)),
-                            style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: ColorResources.getHint(context)),
+                    final item = notification.notificationList![index];
+                    return AppCard(
+                      margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                      onTap: () => showDialog(context: context, builder: (context) => NotificationDialog(notificationModel: item)),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                            child: FadeInImage.assetNetwork(
+                              placeholder: Images.placeholder, height: 52, width: 52, fit: BoxFit.cover,
+                              image: '${Provider.of<SplashProvider>(context, listen: false).baseUrls!.notificationImageUrl}/${item.image}',
+                              imageErrorBuilder: (c, o, s) => Container(
+                                height: 52, width: 52,
+                                color: AppColors.primarySoft(context),
+                                child: Icon(Icons.notifications_none_rounded, color: Theme.of(context).primaryColor),
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title!,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.titleSmall.copyWith(color: AppColors.textPrimary(context)),
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(Icons.schedule_rounded, size: 13, color: AppColors.textMuted(context)),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        DateConverter.localDateToIsoStringAMPM(DateTime.parse(item.createdAt!)),
+                                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted(context)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded, color: AppColors.textMuted(context)),
+                        ],
                       ),
                     );
                   },
                 ),
-              ) : const NoInternetOrDataScreen(isNoInternet: false) : const NotificationShimmer();
+              ) : const AppEmptyView(icon: Icons.notifications_off_outlined) : const NotificationShimmer();
             },
           ),
         ),
@@ -78,23 +111,39 @@ class NotificationShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final block = shimmerBase(context);
     return ListView.builder(
       itemCount: 10,
-      padding: const EdgeInsets.all(0),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       itemBuilder: (context, index) {
         return Container(
-          height: 80,
+          height: 76,
           margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-          color: ColorResources.getGrey(context),
-          alignment: Alignment.center,
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          decoration: appCardDecoration(context, showShadow: false),
           child: Shimmer.fromColors(
-            baseColor: Colors.grey[300]!,
-            highlightColor: Colors.grey[100]!,
+            baseColor: block,
+            highlightColor: shimmerHighlight(context),
             enabled: Provider.of<NotificationProvider>(context).notificationList == null,
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.notifications)),
-              title: Container(height: 20, color: ColorResources.white),
-              subtitle: Container(height: 10, width: 50, color: ColorResources.white),
+            child: Row(
+              children: [
+                Container(
+                  height: 52, width: 52,
+                  decoration: BoxDecoration(color: block, borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                ),
+                const SizedBox(width: Dimensions.paddingSizeSmall),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(height: 14, color: block),
+                      const SizedBox(height: 8),
+                      Container(height: 10, width: 90, color: block),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -102,4 +151,3 @@ class NotificationShimmer extends StatelessWidget {
     );
   }
 }
-

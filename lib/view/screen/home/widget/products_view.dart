@@ -85,8 +85,10 @@ class ProductView extends StatelessWidget {
           productList = prodProvider.sellerProductList;
         }
 
-        return  SizedBox(
-          height: 300,
+        final railHeight =
+            (MediaQuery.of(context).size.width * 0.72).clamp(240.0, 320.0);
+        return SizedBox(
+          height: railHeight,
           child: ListView.builder(
             // padding: EdgeInsets.all(.1),
             itemCount:productList?.length ?? 0,

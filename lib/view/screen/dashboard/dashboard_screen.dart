@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/back_press_handler.dart';
-import 'package:flutter_sixvalley_ecommerce/helper/network_info.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/force_update_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/plan_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/ServiceHistory/service_history_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/chat/inbox_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/home/home_screens.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/more/more_screen.dart';
@@ -26,7 +28,8 @@ class DashBoardScreen extends StatefulWidget {
 
   final int initialPageIndex;
 
-  const DashBoardScreen({Key? key, this.initialPageIndex = 0}) : super(key: key);
+  const DashBoardScreen({Key? key, this.initialPageIndex = 0})
+      : super(key: key);
 
   @override
   DashBoardScreenState createState() => DashBoardScreenState();
@@ -102,10 +105,9 @@ class DashBoardScreenState extends State<DashBoardScreen>
       // singleVendor ? const SizedBox() : const MoreScreen(),
     ];
 
-    NetworkInfo.checkConnectivity(context);
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      ForceUpdateHelper.check(context);
       if (_pageIndex == 0) {
         _onHomeTabActive();
       } else {
@@ -129,9 +131,13 @@ class DashBoardScreenState extends State<DashBoardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      ForceUpdateHelper.check(context);
       if (_pageIndex == 0) {
         _refreshHomeIfNeeded();
         _startHomeAutoRefresh();
+      } else if (_pageIndex == DashBoardScreen.servicesTabIndex) {
+        Provider.of<PlanProvider>(context, listen: false)
+            .initServiceHistoryList(context, showLoader: false);
       }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
@@ -145,19 +151,7 @@ class DashBoardScreenState extends State<DashBoardScreen>
       onWillPop: () => _backExit.handle(context),
       child: Scaffold(
         key: _scaffoldKey,
-        bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: Theme.of(context).highlightColor,
-          selectedItemColor: AppColors.brandPrimary,
-          unselectedItemColor: Theme.of(context).textTheme.bodyLarge!.color,
-          showUnselectedLabels: true,
-          currentIndex: _pageIndex,
-          type: BottomNavigationBarType.fixed,
-          items: _getBottomWidget(singleVendor),
-          onTap: (int index) {
-            _backExit.reset();
-            _setPage(index);
-          },
-        ),
+        bottomNavigationBar: _buildBottomBar(context),
         body: PageView.builder(
           controller: _pageController,
           itemCount: _screens.length,
@@ -170,15 +164,52 @@ class DashBoardScreenState extends State<DashBoardScreen>
     );
   }
 
+  Widget _buildBottomBar(BuildContext context) {
+    final items = _getBottomWidget(singleVendor);
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface(context),
+        border: Border(top: BorderSide(color: AppColors.outline(context))),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: List.generate(items.length, (index) {
+              return Expanded(
+                child: _NavItem(
+                  item: items[index],
+                  selected: index == _pageIndex,
+                  onTap: () {
+                    _backExit.reset();
+                    _setPage(index);
+                  },
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
   BottomNavigationBarItem _barItem(String icon, String? label, int index) {
     return BottomNavigationBarItem(
       icon: Image.asset(
         icon,
         color: index == _pageIndex
             ? AppColors.brandPrimary
-            : Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.5),
-        height: 20,
-        width: 20,
+            : AppColors.textMuted(context),
+        height: 22,
+        width: 22,
       ),
       label: label,
     );
@@ -194,8 +225,11 @@ class DashBoardScreenState extends State<DashBoardScreen>
     } else {
       _stopHomeAutoRefresh();
       if (pageIndex == DashBoardScreen.servicesTabIndex) {
-        Provider.of<PlanProvider>(context, listen: false)
-            .initServiceHistoryList(context);
+        final planProvider = Provider.of<PlanProvider>(context, listen: false);
+        planProvider.initServiceHistoryList(
+          context,
+          showLoader: planProvider.serviceList.isEmpty,
+        );
       }
     }
   }
@@ -233,4 +267,57 @@ class DashBoardScreenState extends State<DashBoardScreen>
   //
   //   return list;
   // }
+}
+
+class _NavItem extends StatelessWidget {
+  final BottomNavigationBarItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color =
+        selected ? AppColors.brandPrimary : AppColors.textMuted(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppColors.primarySoft(context)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+              ),
+              child: item.icon,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.labelMedium.copyWith(
+                fontSize: 12,
+                color: color,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

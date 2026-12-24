@@ -13,7 +13,9 @@ import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -60,6 +62,12 @@ class ProfileScreenState extends State<ProfileScreen> {
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _confirmPasswordFocus = FocusNode();
   bool _isProgress = false;
+  final ScrollController _scrollController = ScrollController();
+  String? _fNameError;
+  String? _lNameError;
+  String? _addressError;
+  String? _passwordError;
+  String? _confirmPasswordError;
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -88,7 +96,8 @@ class ProfileScreenState extends State<ProfileScreen> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Dimensions.radiusExtraLarge)),
       ),
       builder: (BuildContext ctx) {
         return SafeArea(
@@ -100,7 +109,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: AppColors.outline(ctx),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -143,97 +152,118 @@ class ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  _updateUserAccount() async {
-    String firstName = _firstNameController.text.trim();
-    String lastName = _lastNameController.text.trim();
-    String email = _emailController.text.trim();
-    String phoneNumber = _phoneController.text.trim();
-    String password = _passwordController.text.trim();
-    String confirmPassword = _confirmPasswordController.text.trim();
+  static final RegExp _nameRegex = RegExp(r"^[a-zA-Z][a-zA-Z .'-]*$");
 
-    // if (Provider.of<ProfileProvider>(context, listen: false)
-    //             .userInfoModel!
-    //             .fName ==
-    //         _firstNameController.text &&
-    //     Provider.of<ProfileProvider>(context, listen: false)
-    //             .userInfoModel!
-    //             .lName ==
-    //         _lastNameController.text &&
-    //     Provider.of<ProfileProvider>(context, listen: false)
-    //             .userInfoModel!
-    //             .phone ==
-    //         _phoneController.text &&
-    //     file == null &&
-    //     _passwordController.text.isEmpty &&
-    //     _confirmPasswordController.text.isEmpty) {
-    //   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-    //       content: Text('Change something to update'),
-    //       backgroundColor: ColorResources.red));
-    // } else
-    if (firstName.isEmpty || lastName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('NAME_FIELD_MUST_BE_REQUIRED', context)!),
-          backgroundColor: ColorResources.red));
-    } else if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('EMAIL_MUST_BE_REQUIRED', context)!),
-          backgroundColor: ColorResources.red));
-    } else if (phoneNumber.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('PHONE_MUST_BE_REQUIRED', context)!),
-          backgroundColor: ColorResources.red));
-    } else if ((password.isNotEmpty && password.length < 6) ||
-        (confirmPassword.isNotEmpty && confirmPassword.length < 6)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Password should be at least 6 character'),
-          backgroundColor: ColorResources.red));
-    } else if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(getTranslated('PASSWORD_DID_NOT_MATCH', context)!),
-          backgroundColor: ColorResources.red));
-    } else {
-      UserInfoModel updateUserInfoModel =
-          Provider.of<ProfileProvider>(context, listen: false).userInfoModel!;
-      updateUserInfoModel.method = 'put';
-      updateUserInfoModel.fName = _firstNameController.text;
-      updateUserInfoModel.lName = _lastNameController.text;
-      updateUserInfoModel.phone = _phoneController.text;
-      updateUserInfoModel.zipcode = _zipCodeController.text;
-      updateUserInfoModel.state = _stateController.text;
-      updateUserInfoModel.city = _cityController.text;
-      updateUserInfoModel.area = _areaController.text;
-      updateUserInfoModel.address = _addressController.text;
-      updateUserInfoModel.lat = _latController.text;
-      updateUserInfoModel.long = _longController.text;
-      print('fsafsafsafasf111${_zipCodeController.text}');
-      String pass = _passwordController.text;
+  String? _validateName(String value, String label) {
+    if (value.isEmpty) return '$label is required';
+    if (value.length < 2) return '$label must be at least 2 characters';
+    if (value.length > 50) return '$label must be at most 50 characters';
+    if (!_nameRegex.hasMatch(value)) {
+      return '$label can contain only letters';
+    }
+    return null;
+  }
 
-      final response =
-          await Provider.of<ProfileProvider>(context, listen: false)
-              .updateUserInfo(
-        updateUserInfoModel,
-        pass,
-        file,
-        Provider.of<AuthProvider>(context, listen: false).getUserToken(),
-      );
-      print('uffffffffffffffffffffffff:_____${file}______');
-      if (!mounted) return;
-      if (response.isSuccess) {
-        await Provider.of<ProfileProvider>(context, listen: false)
-            .getUserInfo(context);
-        if (!mounted) return;
-        _passwordController.clear();
-        _confirmPasswordController.clear();
-        setState(() {
-          file = null; // clear local file so updated network image reflects
-        });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Updated Successfully'),
-            backgroundColor: Colors.green));
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(response.message!), backgroundColor: Colors.red));
+  bool _validateForm() {
+    final password = _passwordController.text.trim();
+    final confirmPassword = _confirmPasswordController.text.trim();
+    setState(() {
+      _fNameError =
+          _validateName(_firstNameController.text.trim(), 'First name');
+      _lNameError = _validateName(_lastNameController.text.trim(), 'Last name');
+      _addressError = _addressController.text.trim().isEmpty
+          ? 'Please select your address'
+          : null;
+      _passwordError = password.isNotEmpty && password.length < 6
+          ? 'Password must be at least 6 characters'
+          : null;
+      _confirmPasswordError = password.isEmpty && confirmPassword.isEmpty
+          ? null
+          : confirmPassword.isEmpty
+              ? 'Please re-enter your password'
+              : password != confirmPassword
+                  ? 'Passwords do not match'
+                  : null;
+    });
+
+    final topError =
+        _fNameError != null || _lNameError != null || _addressError != null;
+    final bottomError = _passwordError != null || _confirmPasswordError != null;
+    if (topError || bottomError) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          topError ? 0 : _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
       }
+      return false;
+    }
+    return true;
+  }
+
+  Widget _fieldLabel(IconData icon, String text, {bool required = false}) {
+    return Row(
+      children: [
+        Icon(icon, color: Theme.of(context).primaryColor, size: 20),
+        const SizedBox(width: Dimensions.marginSizeExtraSmall),
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              text: text,
+              children: [
+                if (required)
+                  TextSpan(
+                    text: ' *',
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.bold),
+                  ),
+              ],
+            ),
+            style: titilliumRegular,
+          ),
+        ),
+      ],
+    );
+  }
+
+  _updateUserAccount() async {
+    FocusScope.of(context).unfocus();
+    if (!_validateForm()) return;
+
+    UserInfoModel updateUserInfoModel =
+        Provider.of<ProfileProvider>(context, listen: false).userInfoModel!;
+    updateUserInfoModel.method = 'put';
+    updateUserInfoModel.fName = _firstNameController.text.trim();
+    updateUserInfoModel.lName = _lastNameController.text.trim();
+    updateUserInfoModel.phone = _phoneController.text;
+    updateUserInfoModel.zipcode = _zipCodeController.text;
+    updateUserInfoModel.state = _stateController.text;
+    updateUserInfoModel.city = _cityController.text;
+    updateUserInfoModel.area = _areaController.text;
+    updateUserInfoModel.address = _addressController.text;
+    updateUserInfoModel.lat = _latController.text;
+    updateUserInfoModel.long = _longController.text;
+    String pass = _passwordController.text.trim();
+
+    final response = await Provider.of<ProfileProvider>(context, listen: false)
+        .updateUserInfo(
+      updateUserInfoModel,
+      pass,
+      file,
+      Provider.of<AuthProvider>(context, listen: false).getUserToken(),
+    );
+    if (!mounted) return;
+    if (response.isSuccess) {
+      await Provider.of<ProfileProvider>(context, listen: false)
+          .getUserInfo(context);
+      if (!mounted) return;
+      showCustomSnackBarTop('Profile updated successfully', context,
+          isError: false);
+      Navigator.of(context).pop();
+    } else {
+      showCustomSnackBarTop(response.message, context);
     }
   }
 
@@ -267,6 +297,12 @@ class ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _fillControllersFromProfile() {
     final data = Provider.of<ProfileProvider>(context, listen: false);
     if (data.userInfoModel == null) return;
@@ -292,6 +328,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       bottom: true,
       child: Scaffold(
         key: _scaffoldKey,
+        backgroundColor: AppColors.background(context),
         body: Consumer<ProfileProvider>(
           builder: (context, profile, child) {
             // Provider.of<
@@ -315,8 +352,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                     fit: BoxFit.fill,
                     height: 500,
                     color: Provider.of<ThemeProvider>(context).darkTheme
-                        ? Colors.black
-                        : Color(0xffFF3030),
+                        ? AppColors.darkSurface
+                        : Theme.of(context).primaryColor,
                   ),
                 ),
                 Container(
@@ -328,8 +365,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(width: 10),
                     Text(getTranslated('PROFILE', context)!,
-                        style: titilliumRegular.copyWith(
-                            fontSize: 20, color: Colors.white),
+                        style: AppTextStyles.titleLarge
+                            .copyWith(color: Colors.white),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis),
                   ]),
@@ -380,7 +417,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                   right: -10,
                                   child: CircleAvatar(
                                     backgroundColor:
-                                        ColorResources.lightSkyBlue,
+                                        Theme.of(context).primaryColor,
                                     radius: 14,
                                     child: IconButton(
                                       onPressed: _choose,
@@ -394,10 +431,17 @@ class ProfileScreenState extends State<ProfileScreen> {
                               ],
                             ),
                           ),
-                          Text(
-                            '${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
-                            style: titilliumSemiBold.copyWith(
-                                color: ColorResources.white, fontSize: 20.0),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: Dimensions.paddingSizeDefault),
+                            child: Text(
+                              '${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.titleLarge
+                                  .copyWith(color: ColorResources.white),
+                            ),
                           )
                         ],
                       ),
@@ -405,14 +449,15 @@ class ProfileScreenState extends State<ProfileScreen> {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                              color: ColorResources.getIconBg(context),
+                              color: AppColors.background(context),
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(
-                                    Dimensions.marginSizeDefault),
+                                    Dimensions.radiusExtraLarge),
                                 topRight: Radius.circular(
-                                    Dimensions.marginSizeDefault),
+                                    Dimensions.radiusExtraLarge),
                               )),
                           child: ListView(
+                            controller: _scrollController,
                             physics: const BouncingScrollPhysics(),
                             children: [
                               Container(
@@ -420,35 +465,33 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     left: Dimensions.marginSizeDefault,
                                     right: Dimensions.marginSizeDefault),
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Expanded(
                                         child: Column(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Icon(Icons.person,
-                                                color: ColorResources
-                                                    .getLightSkyBlue(context),
-                                                size: 20),
-                                            const SizedBox(
-                                                width: Dimensions
-                                                    .marginSizeExtraSmall),
-                                            Text(
-                                                getTranslated(
-                                                    'FIRST_NAME', context)!,
-                                                style: titilliumRegular)
-                                          ],
-                                        ),
+                                        _fieldLabel(
+                                            Icons.person,
+                                            getTranslated(
+                                                'FIRST_NAME', context)!,
+                                            required: true),
                                         const SizedBox(
                                             height: Dimensions.marginSizeSmall),
                                         CustomTextField(
                                           textInputType: TextInputType.name,
+                                          capitalization:
+                                              TextCapitalization.words,
                                           focusNode: _fNameFocus,
                                           nextNode: _lNameFocus,
-                                          hintText:
-                                              profile.userInfoModel!.fName ??
-                                                  '',
+                                          hintText: 'First name',
                                           controller: _firstNameController,
+                                          errorText: _fNameError,
+                                          onChanged: (_) {
+                                            if (_fNameError != null) {
+                                              setState(
+                                                  () => _fNameError = null);
+                                            }
+                                          },
                                         ),
                                       ],
                                     )),
@@ -457,30 +500,28 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     Expanded(
                                         child: Column(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Icon(Icons.person,
-                                                color: ColorResources
-                                                    .getLightSkyBlue(context),
-                                                size: 20),
-                                            const SizedBox(
-                                                width: Dimensions
-                                                    .marginSizeExtraSmall),
-                                            Text(
-                                                getTranslated(
-                                                    'LAST_NAME', context)!,
-                                                style: titilliumRegular)
-                                          ],
-                                        ),
+                                        _fieldLabel(
+                                            Icons.person,
+                                            getTranslated(
+                                                'LAST_NAME', context)!,
+                                            required: true),
                                         const SizedBox(
                                             height: Dimensions.marginSizeSmall),
                                         CustomTextField(
                                           textInputType: TextInputType.name,
+                                          capitalization:
+                                              TextCapitalization.words,
                                           focusNode: _lNameFocus,
                                           nextNode: _emailFocus,
-                                          hintText:
-                                              profile.userInfoModel!.lName,
+                                          hintText: 'Last name',
                                           controller: _lastNameController,
+                                          errorText: _lNameError,
+                                          onChanged: (_) {
+                                            if (_lNameError != null) {
+                                              setState(
+                                                  () => _lNameError = null);
+                                            }
+                                          },
                                         ),
                                       ],
                                     )),
@@ -499,8 +540,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                       children: [
                                         Icon(Icons.alternate_email,
                                             color:
-                                                ColorResources.getLightSkyBlue(
-                                                    context),
+                                                Theme.of(context).primaryColor,
                                             size: 20),
                                         const SizedBox(
                                           width:
@@ -574,8 +614,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                       children: [
                                         Icon(Icons.dialpad,
                                             color:
-                                                ColorResources.getLightSkyBlue(
-                                                    context),
+                                                Theme.of(context).primaryColor,
                                             size: 20),
                                         const SizedBox(
                                             width: Dimensions
@@ -600,26 +639,35 @@ class ProfileScreenState extends State<ProfileScreen> {
                                   ],
                                 ),
                               ),
-                              SizedBox(
-                                height: 10,
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    top: Dimensions.marginSizeDefault,
+                                    left: Dimensions.marginSizeDefault,
+                                    right: Dimensions.marginSizeDefault,
+                                    bottom: Dimensions.marginSizeSmall),
+                                child: _fieldLabel(
+                                    Icons.location_on_outlined, 'Address',
+                                    required: true),
                               ),
                               InkWell(
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.only(left: 8, right: 8),
-                                  child: Card(
-                                    elevation: null,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8)),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: Dimensions.marginSizeDefault),
+                                  child: Material(
+                                    color: Colors.transparent,
                                     child: Container(
-                                      //
-                                      // margin: const EdgeInsets.only(
-                                      //     left: Dimensions.marginSizeDefault,
-                                      //     right: Dimensions.marginSizeDefault,
-                                      //     top: Dimensions.marginSizeSmall),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
+                                        color: Theme.of(context).highlightColor,
+                                        border: Border.all(
+                                            color: _addressError != null
+                                                ? Theme.of(context)
+                                                    .colorScheme
+                                                    .error
+                                                : AppColors.outline(context)),
+                                        borderRadius: BorderRadius.circular(
+                                            Dimensions.radiusDefault),
                                       ),
                                       child: Row(
                                         children: [
@@ -635,7 +683,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                                             _addressController.text == ''
                                                 ? 'Address'
                                                 : _addressController.text,
-                                            style: TextStyle(fontSize: 16),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles
+                                                .bodyMedium
+                                                .copyWith(
+                                                    color: _addressController
+                                                                .text ==
+                                                            ''
+                                                        ? AppColors.textMuted(
+                                                            context)
+                                                        : AppColors.textPrimary(
+                                                            context)),
                                           )),
                                         ],
                                       ),
@@ -662,6 +721,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     autoFillIfEmpty: true,
                                     onPicked: (picked) {
                                       setState(() {
+                                        _addressError = null;
                                         _addressController.text =
                                             picked.formattedAddress;
                                         if (picked.state != null) {
@@ -750,6 +810,21 @@ class ProfileScreenState extends State<ProfileScreen> {
                                   // );
                                 },
                               ),
+                              if (_addressError != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                      left: Dimensions.marginSizeDefault + 12,
+                                      right: Dimensions.marginSizeDefault,
+                                      top: 6),
+                                  child: Text(
+                                    _addressError!,
+                                    style: TextStyle(
+                                        color:
+                                            Theme.of(context).colorScheme.error,
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        height: 1.3),
+                                  ),
+                                ),
                               // Consumer<LocationProvider>(
                               //     builder: (context, locationProvider, child) {
                               //   return Container(
@@ -910,7 +985,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                                       controller: _passwordController,
                                       focusNode: _passwordFocus,
                                       nextNode: _confirmPasswordFocus,
+                                      hintTxt: 'Leave blank to keep current',
                                       textInputAction: TextInputAction.next,
+                                      errorText: _passwordError,
+                                      onChanged: (_) {
+                                        if (_passwordError != null ||
+                                            _confirmPasswordError != null) {
+                                          setState(() {
+                                            _passwordError = null;
+                                            _confirmPasswordError = null;
+                                          });
+                                        }
+                                      },
                                     ),
                                   ],
                                 ),
@@ -943,45 +1029,21 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     CustomPasswordTextField(
                                       controller: _confirmPasswordController,
                                       focusNode: _confirmPasswordFocus,
+                                      hintTxt: 'Re-enter new password',
                                       textInputAction: TextInputAction.done,
+                                      errorText: _confirmPasswordError,
+                                      onChanged: (_) {
+                                        if (_confirmPasswordError != null) {
+                                          setState(() =>
+                                              _confirmPasswordError = null);
+                                        }
+                                      },
                                     ),
                                     const SizedBox(
                                         height: Dimensions.marginSizeSmall),
                                     // downloadInvoice(profile),
                                     const SizedBox(
                                         height: Dimensions.paddingSizeLarge),
-                                    InkWell(
-                                      onTap: () => showAnimatedDialog(
-                                          context,
-                                          SignOutConfirmationDialog(
-                                            isDelete: true,
-                                            customerId:
-                                                profile.userInfoModel!.id,
-                                          ),
-                                          isFlip: true),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                              alignment: Alignment.center,
-                                              height: Dimensions.iconSizeSmall,
-                                              child:
-                                                  Image.asset(Images.delete)),
-                                          const SizedBox(
-                                            width:
-                                                Dimensions.paddingSizeDefault,
-                                          ),
-                                          Text(
-                                            getTranslated(
-                                                'delete_account', context)!,
-                                            style: robotoRegular.copyWith(),
-                                          ),
-                                        ],
-                                      ),
-                                    )
                                   ],
                                 ),
                               ),
@@ -998,10 +1060,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 onTap: _updateUserAccount,
                                 buttonText:
                                     getTranslated('UPDATE_ACCOUNT', context))
-                            : Center(
-                                child: CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        Theme.of(context).primaryColor))),
+                            : const AppLoadingView(),
                       ),
                     ],
                   ),
@@ -1033,7 +1092,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               style: Theme.of(context)
                   .textTheme
                   .titleSmall!
-                  .copyWith(color: Theme.of(context).colorScheme.surfaceTint),
+                  .copyWith(color: Theme.of(context).primaryColor),
             ),
           ),
           onTap: () async {

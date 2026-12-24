@@ -3,7 +3,8 @@ import 'package:flutter_sixvalley_ecommerce/provider/chat_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/chat/chat_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
@@ -16,9 +17,10 @@ class SellerSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
       padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.marginSizeExtraLarge),
-      color: Theme.of(context).highlightColor,
+          horizontal: Dimensions.paddingSizeDefault),
+      decoration: appCardDecoration(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
           onTap: () {
@@ -47,7 +49,7 @@ class SellerSection extends StatelessWidget {
                     ? 'Admin'
                     : '${order!.orderDetails![0].seller?.shop?.name ?? '${getTranslated('seller_not_available', context)}'} ',
                 style: titilliumRegular.copyWith(
-                    color: ColorResources.hintTextColor),
+                    color: AppColors.textSecondary(context)),
               ),
               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
               // Icon(Icons.chat, color: Theme.of(context).primaryColor, size: 20),

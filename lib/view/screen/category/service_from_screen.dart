@@ -1,16 +1,22 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter_sixvalley_ecommerce/data/model/response/service_model.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/price_converter.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/razorpay_branding.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/service_booking_price_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/wallet_transaction_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/amount_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/animated_custom_dialog.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/section_header.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/textfield/custom_textfield.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/checkout/widget/wallet_payment.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/payment/payment_screen.dart';
 import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
@@ -32,7 +38,6 @@ import '../../../provider/plan_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../../../provider/theme_provider.dart';
 import '../../../utill/app_constants.dart';
-import '../../../utill/color_resources.dart';
 import '../../../utill/custom_themes.dart';
 import '../../../utill/dimensions.dart';
 import '../../../utill/images.dart';
@@ -60,9 +65,11 @@ class ServiceFromScreen extends StatefulWidget {
 class _ServiceFromScreenState extends State<ServiceFromScreen> {
   late Razorpay _razorpay;
   bool paymentSucess = false;
+  bool _useWallet = false;
+  final TextEditingController _walletAmountController = TextEditingController();
+  String _pendingPaidAmount = '0';
+  String _pendingWalletAmount = '0';
 
-  final LayerLink _couponLayerLink = LayerLink();
-  OverlayEntry? _couponOverlayEntry;
   bool _isCouponDropdownOpen = false;
 
   void _openCouponDropdown() {
@@ -74,90 +81,90 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
         Provider.of<CouponProvider>(context, listen: false).couponList;
     if (couponList.isEmpty) return;
 
-    _isCouponDropdownOpen = true;
-    _couponOverlayEntry = OverlayEntry(
-      builder: (ctx) => GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: _closeCouponDropdown,
-        child: Stack(
-          children: [
-            Positioned.fill(child: Container(color: Colors.transparent)),
-            CompositedTransformFollower(
-              link: _couponLayerLink,
-              showWhenUnlinked: false,
-              offset: const Offset(0, 52),
-              child: Material(
-                elevation: 6,
-                borderRadius: BorderRadius.circular(8),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  child: ListView.separated(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: couponList.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      final c = couponList[i];
-                      final code = c['code']?.toString() ?? '';
-                      final title = c['title']?.toString() ?? '';
-                      final discount = c['discount'];
-                      final discountType = c['discount_type']?.toString() ?? '';
-                      final minPurchase = c['min_purchase'];
-                      final discountStr = discountType == 'percent'
-                          ? '$discount%'
-                          : '₹$discount';
-                      return InkWell(
-                        onTap: () {
-                          _controller.text = code;
-                          _closeCouponDropdown();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.local_offer,
-                                  size: 18, color: Color(0xffFF3030)),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '$title  •  $code',
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13),
-                                    ),
-                                    Text(
-                                      'Discount: $discountStr   Min: ₹$minPurchase',
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey[600]),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    Overlay.of(context).insert(_couponOverlayEntry!);
+    FocusScope.of(context).unfocus();
+    setState(() => _isCouponDropdownOpen = true);
   }
 
   void _closeCouponDropdown() {
-    _couponOverlayEntry?.remove();
-    _couponOverlayEntry = null;
-    _isCouponDropdownOpen = false;
+    if (mounted && _isCouponDropdownOpen) {
+      setState(() => _isCouponDropdownOpen = false);
+    } else {
+      _isCouponDropdownOpen = false;
+    }
+  }
+
+  Widget _buildCouponDropdownList(List couponList) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 6),
+      constraints: const BoxConstraints(maxHeight: 220),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface(context),
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        border: Border.all(color: AppColors.outline(context)),
+      ),
+      child: ListView.separated(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        primary: false,
+        itemCount: couponList.length,
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, color: AppColors.outline(context)),
+        itemBuilder: (_, i) {
+          final c = couponList[i];
+          final code = c['code']?.toString() ?? '';
+          final title = c['title']?.toString() ?? '';
+          final discount = c['discount'];
+          final discountType = c['discount_type']?.toString() ?? '';
+          final minPurchase = c['min_purchase'];
+          final discountStr =
+              discountType == 'percent' ? '$discount%' : '₹$discount';
+          return InkWell(
+            onTap: () {
+              _controller.text = code;
+              _closeCouponDropdown();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(Icons.local_offer,
+                      size: 18, color: Theme.of(context).primaryColor),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$title  •  $code',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              color: AppColors.textPrimary(context)),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Discount: $discountStr   Min: ₹$minPurchase',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted(context)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -171,6 +178,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       Provider.of<CouponProvider>(context, listen: false)
           .removePrevCouponData();
       Provider.of<CouponProvider>(context, listen: false).fetchCouponList();
+      Provider.of<WalletTransactionProvider>(context, listen: false)
+          .getTransactionList(context, 1, reload: true);
       _prefillAddressFromProfile();
     });
   }
@@ -217,32 +226,42 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   @override
   void dispose() {
-    _closeCouponDropdown();
+    _walletAmountController.dispose();
+    _controller.dispose();
+    noteController.dispose();
+    nameController.dispose();
+    mobileController.dispose();
+    alternateMobileController.dispose();
+    emailController.dispose();
+    addressController.dispose();
     _razorpay.clear();
     super.dispose();
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
     log('Success Response:  $response');
-    Fluttertoast.showToast(
-        msg: "SUCCESS: ${response.paymentId}", toastLength: Toast.LENGTH_SHORT);
+    final paymentId = response.paymentId?.trim();
+    if (paymentId == null || paymentId.isEmpty) {
+      Fluttertoast.showToast(
+        msg: 'Payment id missing. Booking was not created.',
+      );
+      return;
+    }
     paymentSucess = true;
-
-    setState(() {});
     bookServiceApi(
       isPaid: true,
       paymentMethod: 'razor_pay',
-      transaction_id: response.paymentId.toString(),
-      paidAmount: _formatPayableAmount(),
+      transaction_id: paymentId,
+      walletAmount: _pendingWalletAmount,
+      paidAmount: _pendingPaidAmount,
     );
-    print("anjali plan id__________}");
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
     log('Error Response: ${response.code} - ${response.message}');
     paymentSucess = false;
     Fluttertoast.showToast(
-      msg: "ERROR: ${response.code} - ${response.message}",
+      msg: 'Payment was not completed',
       toastLength: Toast.LENGTH_SHORT,
     );
   }
@@ -256,11 +275,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   Future<void> openRazorpay(String? amount) async {
     final payable = double.tryParse(amount ?? '') ?? _totalPayable;
-    var options = {
-      'key': 'rzp_test_UUBtmcArqOLqIY',
-      'amount': (payable * 100).round(),
-      'description': 'EJY',
-      'prefill': {'contact': '8888888888', 'email': 'test@razorpay.com'},
+    final branding = await RazorpayBranding.options();
+    final options = <String, dynamic>{
+      ...branding,
+      'amount': RazorpayBranding.toPaise(payable),
     };
     try {
       _razorpay.open(options);
@@ -332,6 +350,53 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
     return DateFormat('HH:mm:ss').format(dt);
   }
 
+  bool _isSameCalendarDay(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  DateTime? _parseSlotTime(String? raw) {
+    final text = (raw ?? '').trim();
+    if (text.isEmpty) return null;
+    final date = selectedDate ?? DateTime.now();
+    final formats = <DateFormat>[
+      DateFormat('HH:mm:ss'),
+      DateFormat('HH:mm'),
+      DateFormat('hh:mm:ss a'),
+      DateFormat('hh:mm a'),
+      DateFormat('h:mm a'),
+    ];
+    for (final format in formats) {
+      try {
+        final parsed = format.parse(text);
+        return DateTime(
+          date.year,
+          date.month,
+          date.day,
+          parsed.hour,
+          parsed.minute,
+          parsed.second,
+        );
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Today's slots whose start time has already passed cannot be booked.
+  bool _isSlotPast(TimeSlotData? slot) {
+    if (slot == null || selectedDate == null) return false;
+    final now = DateTime.now();
+    if (!_isSameCalendarDay(selectedDate!, now)) return false;
+    final start =
+        _parseSlotTime(slot.fromTime) ?? _parseSlotTime(slot.fromTimeDisplay);
+    if (start == null) return false;
+    return !start.isAfter(now);
+  }
+
+  bool _isSlotUnavailable(TimeSlotData? slot) {
+    if (slot == null) return true;
+    return slot.isBooked.toString() == '1' || _isSlotPast(slot);
+  }
+
   List<XFile> _images = [];
   final ImagePicker _picker = ImagePicker();
 
@@ -366,6 +431,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
   Widget build(BuildContext context) {
     print(
         "jhgjjjjjfhj${PaymentMethod} ddassss ${_digitalPayment} asadad ${_cod} asddsdadwqdw ${widget.onlyDigital}");
+    final walletEnabled = Provider.of<SplashProvider>(context, listen: false)
+            .configModel
+            ?.walletStatus ==
+        1;
     List<PaymentMethod> paymentMethods = [
       // if ((_cod ?? false) && !widget.onlyDigital)
       PaymentMethod('cash_on_delivery', Images.cod),
@@ -376,40 +445,32 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       //             ?.razorPay ??
       //         false))
       PaymentMethod('razor_pay', Images.razorpay),
-      // if ((_digitalPayment ?? false) &&
-      //     (Provider.of<SplashProvider>(context, listen: false)
-      //             .configModel
-      //             ?.walletStatus ==
-      //         1))
-      PaymentMethod('wallet', Images.walletPay),
+      if (walletEnabled) PaymentMethod('wallet', Images.walletPay),
     ];
 
     return SafeArea(
       top: false,
       bottom: true,
       child: Scaffold(
+        backgroundColor: AppColors.background(context),
         appBar: AppBar(
+          titleSpacing: 0,
           title: Row(children: [
-            InkWell(
-              onTap: () {
+            IconButton(
+              tooltip: 'Home',
+              onPressed: () {
                 Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => HomePage(),
                     ));
               },
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: const Icon(Icons.home, color: Colors.white, size: 20),
-              ),
+              icon:
+                  const Icon(Icons.home_rounded, color: Colors.white, size: 22),
             ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
             Text(
               'Book Service',
-              style: robotoRegular.copyWith(
-                fontSize: 18,
-                color: Colors.white,
-              ),
+              style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
             ),
           ]),
           automaticallyImplyLeading: false,
@@ -424,10 +485,13 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
             child: Form(
               key: _formKey,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // SizedBox(
-                  //   height: 20,
-                  // ),
+                  const SectionHeader(
+                    title: 'Contact Details',
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                  ),
                   // Name Field
                   TextFormField(
                     controller: nameController,
@@ -438,19 +502,10 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.person,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Name',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -458,29 +513,20 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   // Email Field
                   TextFormField(
                     controller: emailController,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                      if (!emailRegex.hasMatch(value)) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.email,
-                        size: 25,
-                      ),
-                      isDense: true,
-                      hintText: 'Email',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
+                    // validator: (value) {
+                    //   if (value == null || value.trim().isEmpty) {
+                    //     return 'Please enter your email';
+                    //   }
+                    //   final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+                    //   if (!emailRegex.hasMatch(value)) {
+                    //     return 'Please enter a valid email';
+                    //   }
+                    //   return null;
+                    // },
+                    decoration: appInputDecoration(
+                      context,
+                      hintText: 'Email(Optional)',
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                   ),
                   const SizedBox(height: 15),
@@ -499,21 +545,11 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       }
                       return null;
                     },
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.phone_outlined,
-                        size: 25,
-                      ),
-                      isDense: true,
+                    decoration: appInputDecoration(
+                      context,
                       hintText: 'Mobile',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
-                    ),
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                    ).copyWith(counterText: ''),
                   ),
                   const SizedBox(height: 15),
 
@@ -522,30 +558,20 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     maxLength: 10,
                     keyboardType: TextInputType.number,
                     controller: alternateMobileController,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your mobile number';
-                      }
-                      if (value.length != 10) {
-                        return 'Mobile number must be 10 digits';
-                      }
-                      return null;
-                    },
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                      prefixIcon: Icon(
-                        Icons.phone_outlined,
-                        size: 25,
-                      ),
-                      isDense: true,
-                      hintText: 'Alternate Mobile No.',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Colors.black),
-                      ),
-                    ),
+                    // validator: (value) {
+                    //   if (value == null || value.trim().isEmpty) {
+                    //     return 'Please enter your mobile number';
+                    //   }
+                    //   if (value.length != 10) {
+                    //     return 'Mobile number must be 10 digits';
+                    //   }
+                    //   return null;
+                    // },
+                    decoration: appInputDecoration(
+                      context,
+                      hintText: 'Alternate Mobile No.(Optional)',
+                      prefixIcon: const Icon(Icons.phone_iphone_rounded),
+                    ).copyWith(counterText: ''),
                   ),
                   const SizedBox(height: 15),
 
@@ -563,45 +589,21 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                       final addressText = addressController.text.trim();
                       return InkWell(
                         onTap: _openAddressMapPicker,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius:
+                            BorderRadius.circular(Dimensions.radiusDefault),
                         child: InputDecorator(
                           isEmpty: addressText.isEmpty,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor:
-                                ColorResources.lightSkyBlue.withOpacity(.3),
-                            prefixIcon: const Icon(
-                              Icons.location_on_outlined,
-                              size: 25,
-                            ),
-                            isDense: true,
+                          decoration: appInputDecoration(
+                            context,
                             hintText: 'Address',
-                            errorText: field.errorText,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide:
-                                  const BorderSide(color: Colors.black),
-                            ),
-                            errorBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: Colors.red),
-                            ),
-                          ),
+                            prefixIcon: const Icon(Icons.location_on_outlined),
+                            suffixIcon: Icon(Icons.map_outlined,
+                                color: Theme.of(context).primaryColor),
+                          ).copyWith(errorText: field.errorText),
                           child: Text(
                             addressText,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.black,
+                            style: AppTextStyles.bodyLarge.copyWith(
+                              color: AppColors.textPrimary(context),
                             ),
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
@@ -611,123 +613,172 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     },
                   ),
 
-                  const SizedBox(height: 15),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Select Time Slot',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
+                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                  const SectionHeader(
+                    title: 'Select Time Slot',
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
 
-                  InkWell(
-                    onTap: () {
-                      _selectDate(context);
-                    },
-                    child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                          color: ColorResources.lightSkyBlue.withOpacity(.3),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: ColorResources.black)),
-                      width: MediaQuery.sizeOf(context).width,
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Icon(Icons.calendar_month),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          Text(
-                              selectedDate == null
-                                  ? 'Select Date'
-                                  : _formatDate(),
-                              style: TextStyle(
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.bold)),
-                        ],
+                  Material(
+                    color: AppColors.surfaceVariant(context),
+                    borderRadius:
+                        BorderRadius.circular(Dimensions.radiusDefault),
+                    child: InkWell(
+                      borderRadius:
+                          BorderRadius.circular(Dimensions.radiusDefault),
+                      onTap: () {
+                        _selectDate(context);
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
+                            border:
+                                Border.all(color: AppColors.outline(context))),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                color: Theme.of(context).primaryColor),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                  selectedDate == null
+                                      ? 'Select Date'
+                                      : _formatDate(),
+                                  style: AppTextStyles.bodyLarge.copyWith(
+                                    color: selectedDate == null
+                                        ? AppColors.textMuted(context)
+                                        : AppColors.textPrimary(context),
+                                    fontWeight: FontWeight.w500,
+                                  )),
+                            ),
+                            Icon(Icons.keyboard_arrow_down_rounded,
+                                color: AppColors.textMuted(context)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: 12),
                   timeSlotList.isEmpty
-                      ? const Center(
-                          child: Text(
-                          'No Slot',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ))
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface(context),
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
+                            border:
+                                Border.all(color: AppColors.outline(context)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.schedule_rounded,
+                                  size: 18,
+                                  color: AppColors.textMuted(context)),
+                              const SizedBox(width: 6),
+                              Text(
+                                'No Slot',
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                    color: AppColors.textSecondary(context)),
+                              ),
+                            ],
+                          ),
+                        )
                       : SizedBox(
-                          height: 70,
-                          child: ListView.builder(
+                          height: 72,
+                          child: ListView.separated(
                             shrinkWrap: true,
                             scrollDirection: Axis.horizontal,
                             itemCount: timeSlotList?.length ?? 0,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 10),
                             itemBuilder: (context, index) {
+                              final slot = timeSlotList[index];
+                              final isBooked = slot.isBooked.toString() == '1';
+                              final isPast = _isSlotPast(slot);
+                              final isUnavailable = isBooked || isPast;
+                              final isSelected = !isUnavailable &&
+                                  timeSlot?.slotId.toString() ==
+                                      slot.slotId.toString();
+                              final Color fg = isUnavailable
+                                  ? AppColors.textMuted(context)
+                                  : isSelected
+                                      ? Colors.white
+                                      : AppColors.textPrimary(context);
                               return InkWell(
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusDefault),
                                   onTap: () {
-                                    if (timeSlotList?[index]
-                                            .isBooked
-                                            .toString() ==
-                                        '1') {
+                                    if (isBooked) {
                                       Fluttertoast.showToast(
                                           msg: 'Slot Already Booked');
+                                    } else if (isPast) {
+                                      Fluttertoast.showToast(
+                                          msg:
+                                              'This time has passed. Please select a later slot or change the date');
                                     } else {
-                                      timeSlot = timeSlotList?[index];
+                                      timeSlot = slot;
                                       setState(() {});
                                     }
                                   },
-                                  child: Card(
-                                      elevation: 7,
-                                      child: Container(
-                                        width: 100,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            color: timeSlotList?[index]
-                                                        .isBooked
-                                                        .toString() ==
-                                                    '1'
-                                                ? Colors.grey
-                                                : timeSlot?.slotId.toString() ==
-                                                        timeSlotList?[index]
-                                                            .slotId
-                                                            .toString()
-                                                    ? Colors.lightBlueAccent
-                                                    : Colors.white),
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                timeSlotList[index]
-                                                        .fromTimeDisplay ??
-                                                    timeSlotList[index]
-                                                        .fromTime ??
-                                                    '',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                              Text('To',
-                                                  style:
-                                                      TextStyle(fontSize: 10)),
-                                              Text(
-                                                timeSlotList[index]
-                                                        .toTimeDisplay ??
-                                                    timeSlotList[index]
-                                                        .toTime ??
-                                                    '',
-                                                style: TextStyle(fontSize: 11),
-                                              ),
-                                            ],
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 104,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                          Dimensions.radiusDefault),
+                                      color: isUnavailable
+                                          ? AppColors.surfaceVariant(context)
+                                          : isSelected
+                                              ? Theme.of(context).primaryColor
+                                              : AppColors.surface(context),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Theme.of(context).primaryColor
+                                            : AppColors.outline(context),
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            slot.fromTimeDisplay ??
+                                                slot.fromTime ??
+                                                '',
+                                            style: AppTextStyles.labelMedium
+                                                .copyWith(
+                                              color: fg,
+                                              decoration: isUnavailable
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
                                           ),
-                                        ),
-                                      )));
+                                          Text('To',
+                                              style: AppTextStyles.caption
+                                                  .copyWith(color: fg)),
+                                          Text(
+                                            slot.toTimeDisplay ??
+                                                slot.toTime ??
+                                                '',
+                                            style: AppTextStyles.labelMedium
+                                                .copyWith(
+                                              color: fg,
+                                              decoration: isUnavailable
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ));
                             },
                           ),
                         ),
@@ -766,177 +817,178 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   //     ),
                   //   ),
                   // ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  const SizedBox(
-                    height: 20,
+                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                  const SectionHeader(
+                    title: 'Note',
+                    padding:
+                        EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   ),
                   TextFormField(
                     controller: noteController,
                     maxLines: 4,
-                    decoration: InputDecoration(
-                        filled: true,
-                        fillColor: ColorResources.lightSkyBlue.withOpacity(.3),
-                        hintText: 'Enter Note',
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: Colors.black))),
+                    decoration: appInputDecoration(
+                      context,
+                      hintText: 'Enter Note(Optional)',
+                    ),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
+                  const SizedBox(height: Dimensions.paddingSizeLarge),
 
                   Padding(
                     padding: const EdgeInsets.only(
-                        left: Dimensions.paddingSizeDefault,
-                        right: Dimensions.paddingSizeDefault,
                         bottom: Dimensions.paddingSizeDefault),
-                    child: Container(
-                      height: 50,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: BoxDecoration(
-                          color: ColorResources.couponColor(context)
-                              .withOpacity(.5),
-                          borderRadius: BorderRadius.circular(
-                              Dimensions.paddingSizeExtraSmall),
-                          border: Border.all(
-                              width: .5,
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withOpacity(.9))),
-                      child: Row(children: [
-                        Expanded(
-                          child: CompositedTransformTarget(
-                            link: _couponLayerLink,
-                            child: SizedBox(
-                              height: 50,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                    left: Dimensions.paddingSizeSmall,
-                                    bottom: 5),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _controller,
-                                        decoration: InputDecoration(
-                                          hintText: 'Have a coupon?',
-                                          hintStyle: titilliumRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeDefault),
-                                          filled: false,
-                                          border: InputBorder.none,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            height: 52,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                                color: AppColors.primarySoft(context),
+                                borderRadius: BorderRadius.circular(
+                                    Dimensions.radiusDefault),
+                                border: Border.all(
+                                    color: Theme.of(context)
+                                        .primaryColor
+                                        .withValues(alpha: 0.35))),
+                            child: Row(children: [
+                              Expanded(
+                                child: SizedBox(
+                                  height: 50,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                        left: Dimensions.paddingSizeDefault),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _controller,
+                                            textAlignVertical:
+                                                TextAlignVertical.center,
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              contentPadding: EdgeInsets.zero,
+                                              hintText: 'Have a coupon?',
+                                              hintStyle:
+                                                  titilliumRegular.copyWith(
+                                                      color:
+                                                          AppColors.textMuted(
+                                                              context),
+                                                      fontSize: Dimensions
+                                                          .fontSizeDefault),
+                                              filled: false,
+                                              border: InputBorder.none,
+                                              enabledBorder: InputBorder.none,
+                                              focusedBorder: InputBorder.none,
+                                              icon: Icon(
+                                                  Icons.local_offer_outlined,
+                                                  size: 20,
+                                                  color: Theme.of(context)
+                                                      .primaryColor),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    Consumer<CouponProvider>(
-                                      builder: (_, cp, __) => cp.isListLoading
-                                          ? const Padding(
-                                              padding:
-                                                  EdgeInsets.only(right: 8),
-                                              child: SizedBox(
-                                                  width: 16,
-                                                  height: 16,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                          strokeWidth: 2)),
-                                            )
-                                          : cp.couponList.isEmpty
-                                              ? const SizedBox.shrink()
-                                              : GestureDetector(
-                                                  onTap: _openCouponDropdown,
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            right: 8),
-                                                    child: Icon(
-                                                      _isCouponDropdownOpen
-                                                          ? Icons.arrow_drop_up
-                                                          : Icons
-                                                              .arrow_drop_down,
-                                                      color: Theme.of(context)
-                                                          .primaryColor,
+                                        Consumer<CouponProvider>(
+                                          builder: (_, cp, __) => cp
+                                                  .isListLoading
+                                              ? const Padding(
+                                                  padding:
+                                                      EdgeInsets.only(right: 8),
+                                                  child: SizedBox(
+                                                      width: 16,
+                                                      height: 16,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                              strokeWidth: 2)),
+                                                )
+                                              : cp.couponList.isEmpty
+                                                  ? const SizedBox.shrink()
+                                                  : GestureDetector(
+                                                      onTap:
+                                                          _openCouponDropdown,
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(right: 8),
+                                                        child: Icon(
+                                                          _isCouponDropdownOpen
+                                                              ? Icons
+                                                                  .arrow_drop_up
+                                                              : Icons
+                                                                  .arrow_drop_down,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .primaryColor,
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
+                              const SizedBox(
+                                  width: Dimensions.paddingSizeSmall),
+                              !Provider.of<CouponProvider>(context).isLoading
+                                  ? InkWell(
+                                      onTap: () {
+                                        if (_controller.text.isNotEmpty) {
+                                          Provider.of<CouponProvider>(context,
+                                                  listen: false)
+                                              .initCoupon(
+                                                  context,
+                                                  _controller.text,
+                                                  _servicePrice);
+                                        }
+                                      },
+                                      child: Container(
+                                          width: 96,
+                                          height: 52,
+                                          color: Theme.of(context).primaryColor,
+                                          child: Center(
+                                              child: Text(
+                                            getTranslated('APPLY', context)!,
+                                            style: AppTextStyles.labelLarge
+                                                .copyWith(color: Colors.white),
+                                          ))),
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.all(
+                                          Dimensions.paddingSizeSmall),
+                                      child: SizedBox(
+                                          width: 30,
+                                          height: 30,
+                                          child: CircularProgressIndicator(
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                      Theme.of(context)
+                                                          .primaryColor))),
+                                    ),
+                            ]),
                           ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-                        !Provider.of<CouponProvider>(context).isLoading
-                            ? InkWell(
-                                onTap: () {
-                                  if (_controller.text.isNotEmpty) {
-                                    Provider.of<CouponProvider>(context,
-                                            listen: false)
-                                        .initCoupon(
-                                            context,
-                                            _controller.text,
-                                            _servicePrice);
-                                  }
-                                },
-                                child: Container(
-                                    width: 100,
-                                    height: 60,
-                                    decoration: BoxDecoration(
-                                        color: Theme.of(context).primaryColor,
-                                        borderRadius: const BorderRadius.only(
-                                            bottomRight: Radius.circular(
-                                                Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            topRight: Radius.circular(Dimensions
-                                                .paddingSizeExtraSmall))),
-                                    child: Center(
-                                        child: Text(
-                                      getTranslated('APPLY', context)!,
-                                      style: titleRegular.copyWith(
-                                          color: Theme.of(context).cardColor,
-                                          fontSize: Dimensions.fontSizeLarge),
-                                    ))),
-                              )
-                            : Padding(
-                                padding: const EdgeInsets.all(
-                                    Dimensions.paddingSizeSmall),
-                                child: SizedBox(
-                                    width: 30,
-                                    height: 30,
-                                    child: CircularProgressIndicator(
-                                        valueColor: AlwaysStoppedAnimation<
-                                                Color>(
-                                            Theme.of(context).primaryColor))),
-                              ),
-                      ]),
-                    ),
+                          if (_isCouponDropdownOpen)
+                            Consumer<CouponProvider>(
+                              builder: (_, cp, __) => cp.couponList.isEmpty
+                                  ? const SizedBox.shrink()
+                                  : _buildCouponDropdownList(cp.couponList),
+                            ),
+                        ]),
                   ),
 
                   const SizedBox(
                     height: Dimensions.paddingSizeSmall,
                   ),
 
-                  Container(
-                    height: 40,
-                    width: MediaQuery.of(context).size.width,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor.withOpacity(.055),
-                    ),
-                    child: Center(
-                        child: Text(
-                      getTranslated('order_summary', context)!,
-                      style: titilliumSemiBold.copyWith(
-                          fontSize: Dimensions.fontSizeLarge),
-                    )),
+                  SectionHeader(
+                    title: getTranslated('order_summary', context)!,
+                    padding: const EdgeInsets.only(
+                        bottom: Dimensions.paddingSizeSmall),
                   ),
                   // Total bill
-                  Container(
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: Dimensions.paddingSizeDefault,
+                        vertical: Dimensions.paddingSizeSmall),
                     child: Consumer<OrderProvider>(
                       builder: (context, order, child) {
                         _couponDiscount =
@@ -969,8 +1021,8 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                                   amount: PriceConverter.convertPrice(
                                       context, _couponDiscount)),
                               Divider(
-                                  height: 5,
-                                  color: Theme.of(context).hintColor),
+                                  height: 12,
+                                  color: AppColors.outline(context)),
                               AmountWidget(
                                   title:
                                       getTranslated('TOTAL_PAYABLE', context),
@@ -985,22 +1037,17 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                     height: Dimensions.paddingSizeSmall,
                   ),
                   // Payment Method — COD, Razorpay, Wallet (vertical, no scroll)
-                  Container(
-                    width: double.infinity,
-                    margin:
-                        const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                  SectionHeader(
+                    title: getTranslated('payment_method', context)!,
+                    padding: const EdgeInsets.only(
+                        top: Dimensions.paddingSizeSmall,
+                        bottom: Dimensions.paddingSizeSmall),
+                  ),
+                  AppCard(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    color: Theme.of(context).highlightColor,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          getTranslated('payment_method', context)!,
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge),
-                        ),
-                        const SizedBox(
-                            height: Dimensions.paddingSizeExtraSmall),
                         ...List.generate(paymentMethods.length, (index) {
                           return CustomCheckBox(
                             index: index,
@@ -1008,6 +1055,73 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                             fullWidth: true,
                           );
                         }),
+                        Consumer2<OrderProvider, WalletTransactionProvider>(
+                          builder: (context, order, wallet, _) {
+                            final selected = order.paymentMethodIndex <
+                                    paymentMethods.length
+                                ? paymentMethods[order.paymentMethodIndex].name
+                                : '';
+                            if (!walletEnabled || selected == 'wallet') {
+                              return const SizedBox.shrink();
+                            }
+                            final balance = wallet.displayWalletBalance;
+                            final cap = math.min(balance, _totalPayable);
+                            final entered = _useWallet
+                                ? (double.tryParse(
+                                        _walletAmountController.text.trim()) ??
+                                    0)
+                                : 0.0;
+                            final walletPart = entered.clamp(0, cap).toDouble();
+                            final remainder = (_totalPayable - walletPart)
+                                .clamp(0, _totalPayable);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('Use wallet'),
+                                  subtitle: Text(
+                                    'Balance: ${PriceConverter.convertPrice(context, balance)}',
+                                  ),
+                                  value: _useWallet,
+                                  onChanged: balance <= 0
+                                      ? null
+                                      : (value) {
+                                          setState(() {
+                                            _useWallet = value;
+                                            _walletAmountController.text = value
+                                                ? _money(cap.toDouble())
+                                                : '';
+                                          });
+                                        },
+                                ),
+                                if (_useWallet) ...[
+                                  TextField(
+                                    controller: _walletAmountController,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                    decoration: InputDecoration(
+                                      labelText: 'Wallet amount',
+                                      helperText:
+                                          'Max ${PriceConverter.convertPrice(context, cap.toDouble())}',
+                                    ),
+                                    onChanged: (_) => setState(() {}),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    selected == 'razor_pay'
+                                        ? 'Razorpay will charge ${PriceConverter.convertPrice(context, remainder.toDouble())}'
+                                        : 'Pay ${PriceConverter.convertPrice(context, remainder.toDouble())} in cash',
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.textSecondary(context),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -1018,162 +1132,89 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      InkWell(
-                        onTap: () {
+                      OutlinedButton.icon(
+                        onPressed: () {
                           _selectImages();
                         },
-                        child: Container(
-                          width: 100,
-                          height: 40,
-                          child: Center(
-                              child: Text(
-                            'Add Images',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white),
-                          )),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: Colors.black),
-                        ),
+                        icon: const Icon(Icons.add_photo_alternate_outlined,
+                            size: 20),
+                        label: const Text('Add Images'),
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 130,
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _images.length,
-                      itemBuilder: (context, index) {
-                        return Stack(
-                          alignment: Alignment.topRight,
-                          children: [
-                            Container(
-                              margin: const EdgeInsets.all(8.0),
-                              child: Image.file(
-                                File(_images[index].path),
-                                width: 150,
-                                fit: BoxFit.cover,
+                  if (_images.isNotEmpty)
+                    SizedBox(
+                      height: 130,
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _images.length,
+                        itemBuilder: (context, index) {
+                          return Stack(
+                            alignment: Alignment.topRight,
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.all(8.0),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusDefault),
+                                  child: Image.file(
+                                    File(_images[index].path),
+                                    width: 150,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.cancel,
-                                color: Colors.red,
+                              IconButton(
+                                icon: Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.cancel,
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                                onPressed: () => _removeImage(index),
                               ),
-                              onPressed: () => _removeImage(index),
-                            ),
-                          ],
-                        );
-                      },
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
                   const SizedBox(
-                    height: 40,
+                    height: 28,
                   ),
                   Consumer<OrderProvider>(builder: (context, order, child) {
-                    return InkWell(
-                        // onTap: () {
-
-                        // },
+                    return CustomButton(
+                        buttonText: 'Book Now',
+                        radius: Dimensions.radiusDefault,
+                        isLoading: isLoading,
                         onTap: () async {
-                          if (_formKey.currentState!.validate()) {
+                          if (!_formKey.currentState!.validate()) {
+                            // The wrong field can be scrolled out of view.
+                            Fluttertoast.showToast(
+                                msg: 'Please check your contact details');
+                          } else {
                             if (selectedDate == null) {
                               Fluttertoast.showToast(msg: 'Please Select Date');
                             } else if (timeSlot == null) {
                               Fluttertoast.showToast(
                                   msg: 'Please Select TimeSlot');
-                            } else if (noteController.text.trim().isEmpty) {
-                              Fluttertoast.showToast(msg: 'Please Enter Note');
+                            } else if (_isSlotUnavailable(timeSlot)) {
+                              Fluttertoast.showToast(
+                                  msg:
+                                      'This time has passed. Please select a later slot or change the date');
+                              timeSlot = null;
+                              setState(() {});
                             } else {
-                              if (paymentMethods[order.paymentMethodIndex]
-                                      .name ==
-                                  'cash_on_delivery') {
-                                bookServiceApi(
-                                  isPaid: false,
-                                  paymentMethod: 'cash_on_delivery',
-                                  paidAmount: _formatPayableAmount(),
-                                );
-                              } else if (paymentMethods[
-                                          order.paymentMethodIndex]
-                                      .name ==
-                                  'wallet') {
-                                await Provider.of<WalletTransactionProvider>(
-                                        context,
-                                        listen: false)
-                                    .getTransactionList(context, 1,
-                                        reload: true);
-                                if (!context.mounted) return;
-                                showAnimatedDialog(
-                                  context,
-                                  Consumer<WalletTransactionProvider>(
-                                    builder: (context, walletTransaction, _) {
-                                      return WalletPayment(
-                                        currentBalance: walletTransaction
-                                            .displayWalletBalance,
-                                        orderAmount: _totalPayable,
-                                        onTap: () {
-                                          final walletBal = walletTransaction
-                                              .displayWalletBalance;
-
-                                          if (walletBal < _totalPayable) {
-                                            showCustomSnackBar(
-                                              getTranslated(
-                                                  'insufficient_balance',
-                                                  context),
-                                              context,
-                                              isToaster: true,
-                                            );
-                                          } else {
-                                            Navigator.pop(context);
-
-                                            bookServiceApi(
-                                              isPaid: true,
-                                              paymentMethod: 'wallet',
-                                              walletAmount:
-                                                  _formatPayableAmount(),
-                                              paidAmount:
-                                                  _formatPayableAmount(),
-                                            );
-                                          }
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  dismissible: false,
-                                  isFlip: true,
-                                );
-                              } else {
-                                String userID =
-                                    await Provider.of<ProfileProvider>(
-                                  context,
-                                  listen: false,
-                                ).getUserInfo(context);
-
-                                openRazorpay(_formatPayableAmount());
-                              }
+                              await _submitBooking(
+                                paymentMethods[order.paymentMethodIndex].name,
+                              );
                             }
                           }
-                        },
-                        child: Center(
-                            child: isLoading
-                                ? CircularProgressIndicator()
-                                : Container(
-                                    height: 50,
-                                    width: 250,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Center(
-                                        child: Text(
-                                      'Book Now',
-                                      style: TextStyle(
-                                          color: ColorResources.white,
-                                          fontWeight: FontWeight.bold),
-                                    )),
-                                  )));
+                        });
                   }),
                   SizedBox(
                     height: 20,
@@ -1201,12 +1242,102 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
 
   double get _totalPayable => _priceSummary().totalPayable;
 
-  String _formatPayableAmount() {
-    final decimals = Provider.of<SplashProvider>(context, listen: false)
-            .configModel
-            ?.decimalPointSetting ??
-        2;
-    return _totalPayable.toStringAsFixed(decimals);
+  int get _moneyDecimals =>
+      Provider.of<SplashProvider>(context, listen: false)
+          .configModel
+          ?.decimalPointSetting ??
+      2;
+
+  String _money(double value) => value.toStringAsFixed(_moneyDecimals);
+
+  String _formatPayableAmount() => _money(_totalPayable);
+
+  double get _walletBalance =>
+      Provider.of<WalletTransactionProvider>(context, listen: false)
+          .displayWalletBalance;
+
+  double _typedWalletAmount() {
+    if (!_useWallet) return 0;
+    final raw = double.tryParse(_walletAmountController.text.trim()) ?? 0;
+    return raw < 0 ? 0 : raw;
+  }
+
+  Future<void> _submitBooking(String methodName) async {
+    final total = _totalPayable;
+    final totalText = _formatPayableAmount();
+    if (methodName == 'wallet') {
+      await Provider.of<WalletTransactionProvider>(context, listen: false)
+          .getTransactionList(context, 1, reload: true);
+      if (!mounted) return;
+      showAnimatedDialog(
+        context,
+        Consumer<WalletTransactionProvider>(
+          builder: (context, walletTransaction, _) {
+            return WalletPayment(
+              currentBalance: walletTransaction.displayWalletBalance,
+              orderAmount: total,
+              onTap: () {
+                final walletBal = walletTransaction.displayWalletBalance;
+                if (walletBal + 0.001 < total) {
+                  Fluttertoast.showToast(
+                    msg:
+                        'Insufficient wallet balance. Your balance is: ${_money(walletBal)}',
+                  );
+                } else {
+                  Navigator.pop(context);
+                  bookServiceApi(
+                    isPaid: true,
+                    paymentMethod: 'wallet',
+                    walletAmount: totalText,
+                    paidAmount: totalText,
+                  );
+                }
+              },
+            );
+          },
+        ),
+        dismissible: false,
+        isFlip: true,
+      );
+      return;
+    }
+
+    var walletUsed = _typedWalletAmount();
+    if (walletUsed > _walletBalance + 0.001) {
+      Fluttertoast.showToast(
+        msg:
+            'Insufficient wallet balance. Your balance is: ${_money(_walletBalance)}',
+      );
+      return;
+    }
+    if (walletUsed > total) walletUsed = total;
+    final remainder = total - walletUsed;
+    final walletText = _money(walletUsed);
+    final coversAll = walletUsed > 0 && remainder <= 0.009;
+
+    if (coversAll) {
+      bookServiceApi(
+        isPaid: true,
+        paymentMethod: 'wallet',
+        walletAmount: totalText,
+        paidAmount: totalText,
+      );
+      return;
+    }
+
+    if (methodName == 'cash_on_delivery') {
+      bookServiceApi(
+        isPaid: false,
+        paymentMethod: 'cash_on_delivery',
+        walletAmount: walletText,
+        paidAmount: totalText,
+      );
+      return;
+    }
+
+    _pendingPaidAmount = totalText;
+    _pendingWalletAmount = walletText;
+    openRazorpay(_money(remainder));
   }
 
   Future<void> bookServiceApi(
@@ -1214,9 +1345,12 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
       required String paymentMethod,
       String? walletAmount,
       String? transaction_id,
-      required String paidAmount}) async {
+      required String paidAmount,
+      int attempt = 1}) async {
     isLoading = true;
     setState(() {});
+    final paymentNote =
+        transaction_id == null ? '' : ' (Payment ID: $transaction_id)';
 
     final sharedPreferences = await SharedPreferences.getInstance();
     String? token = sharedPreferences.getString(AppConstants.token);
@@ -1270,38 +1404,71 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
           ),
         );
       }
+      if (paymentMethod == 'razor_pay' &&
+          (transaction_id == null || transaction_id.trim().isEmpty)) {
+        Fluttertoast.showToast(
+          msg: 'Payment id missing. Booking was not created.',
+        );
+        return;
+      }
       print("servicebooking____________${request.fields}");
       final response = await request.send();
-
-      if (response.statusCode == 200) {
-        final responseBody = await response.stream.bytesToString();
-        final responseJson = jsonDecode(responseBody);
-
-        if (responseJson['status'] == true) {
-          Fluttertoast.showToast(msg: responseJson['message']);
-          await Provider.of<PlanProvider>(context, listen: false)
-              .initServiceHistoryList(context);
-          if (!mounted) return;
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const DashBoardScreen(
-                initialPageIndex: DashBoardScreen.servicesTabIndex,
-              ),
-            ),
-            (route) => false,
-          );
-        } else {
-          Fluttertoast.showToast(msg: responseJson['message']);
+      final responseBody = await response.stream.bytesToString();
+      Map<String, dynamic>? responseJson;
+      try {
+        final decoded = jsonDecode(responseBody);
+        if (decoded is Map) {
+          responseJson = Map<String, dynamic>.from(decoded);
         }
+      } catch (_) {}
+      final message = responseJson?['message']?.toString().trim();
+
+      if (response.statusCode == 200 && responseJson?['status'] == true) {
+        Fluttertoast.showToast(
+          msg:
+              (message == null || message.isEmpty) ? 'Booking placed' : message,
+        );
+        await Provider.of<PlanProvider>(context, listen: false)
+            .initServiceHistoryList(context);
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const DashBoardScreen(
+              initialPageIndex: DashBoardScreen.servicesTabIndex,
+            ),
+          ),
+          (route) => false,
+        );
       } else {
-        print('Error: ${response.reasonPhrase}');
+        Fluttertoast.showToast(
+          msg: ((message == null || message.isEmpty)
+                  ? 'Could not book this service'
+                  : message) +
+              paymentNote,
+        );
       }
     } catch (e) {
-      print('Exception: $e');
+      // The online payment is already made: send the same one again instead of
+      // asking the customer to pay twice. The server books it only once.
+      if (transaction_id != null && attempt < 3 && mounted) {
+        await Future.delayed(const Duration(seconds: 3));
+        if (!mounted) return;
+        return await bookServiceApi(
+          isPaid: isPaid,
+          paymentMethod: paymentMethod,
+          walletAmount: walletAmount,
+          transaction_id: transaction_id,
+          paidAmount: paidAmount,
+          attempt: attempt + 1,
+        );
+      }
+      Fluttertoast.showToast(
+        msg: 'Could not book this service. Please try again.$paymentNote',
+      );
     } finally {
       isLoading = false;
-      setState(() {});
+      if (mounted) setState(() {});
     }
   }
 
@@ -1346,6 +1513,9 @@ class _ServiceFromScreenState extends State<ServiceFromScreen> {
           timeSlotList = (responseJson['data'] as List)
               .map((e) => TimeSlotData.fromJson(e))
               .toList();
+          if (_isSlotUnavailable(timeSlot)) {
+            timeSlot = null;
+          }
 
           print('SLOTS COUNT: ${timeSlotList.length}'); // DEBUG
           setState(() {});

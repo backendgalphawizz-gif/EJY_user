@@ -4,12 +4,14 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/address_model.dart';
 import 'package:flutter_sixvalley_ecommerce/data/model/response/restricted_zip_model.dart';
+import 'package:flutter_sixvalley_ecommerce/helper/map_location_helper.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/main.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/location_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/profile_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -131,6 +133,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     // Provider.of<ProfileProvider>(context, listen: false).initAddressTypeList(context);
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -355,37 +358,39 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                   ),
                                   child: Text(
                                     getTranslated('delivery_address', context)!,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .displaySmall!
-                                        .copyWith(
-                                            color:
-                                                ColorResources.getHint(context),
-                                            fontSize: Dimensions.fontSizeLarge),
+                                    style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary(context)),
                                   ),
                                 ),
 
                                 // for Address Field
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
-                                CustomTextField(
-                                  hintText:
-                                      getTranslated('address_line_02', context),
-                                  textInputType: TextInputType.streetAddress,
-                                  prefixIcon: const Icon(Icons.location_off),
-                                  textInputAction: TextInputAction.next,
-                                  focusNode: _addressNode,
-                                  nextNode: _nameNode,
-                                  controller:
-                                      locationProvider.locationController,
+                                GestureDetector(
+                                  onTap: () =>
+                                      _openAddressPicker(locationProvider),
+                                  child: AbsorbPointer(
+                                    child: CustomTextField(
+                                      hintText: getTranslated(
+                                          'address_line_02', context),
+                                      textInputType:
+                                          TextInputType.streetAddress,
+                                      prefixIcon: const Icon(
+                                          Icons.location_on_outlined),
+                                      textInputAction: TextInputAction.next,
+                                      focusNode: _addressNode,
+                                      nextNode: _nameNode,
+                                      isReadOnly: true,
+                                      controller:
+                                          locationProvider.locationController,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(
                                     height:
                                         Dimensions.paddingSizeDefaultAddress),
                                 Text(
                                   getTranslated('city', context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: ColorResources.getHint(context)),
+                                  style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary(context)),
                                 ),
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
@@ -403,8 +408,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                         Dimensions.paddingSizeDefaultAddress),
                                 Text(
                                   getTranslated('zip', context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: ColorResources.getHint(context)),
+                                  style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary(context)),
                                 ),
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
@@ -476,8 +480,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                   padding: const EdgeInsets.only(bottom: 8.0),
                                   child: Text(
                                     getTranslated('country', context)!,
-                                    style: robotoRegular.copyWith(
-                                        color: ColorResources.getHint(context)),
+                                    style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary(context)),
                                   ),
                                 ),
                                 Consumer<LocationProvider>(
@@ -543,14 +546,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                                         .paddingSizeSmall,
                                                     vertical: Dimensions
                                                         .paddingSizeSmall),
-                                                decoration: BoxDecoration(
-                                                    border: Border.all(
-                                                        color: Theme.of(context)
-                                                            .hintColor
-                                                            .withOpacity(.25)),
-                                                    borderRadius: BorderRadius
-                                                        .circular(Dimensions
-                                                            .paddingSizeExtraSmall)),
+                                                decoration: BoxDecoration(color: AppColors.surfaceVariant(context), border: Border.all(color: AppColors.outline(context)), borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
                                                 child: CountryPickerDropdown(
                                                   initialValue: country,
                                                   itemBuilder:
@@ -575,8 +571,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                 Text(
                                   getTranslated(
                                       'contact_person_name', context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: ColorResources.getHint(context)),
+                                  style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary(context)),
                                 ),
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
@@ -599,8 +594,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                                 Text(
                                   getTranslated(
                                       'contact_person_number', context)!,
-                                  style: robotoRegular.copyWith(
-                                      color: ColorResources.getHint(context)),
+                                  style: AppTextStyles.labelMedium.copyWith(color: AppColors.textSecondary(context)),
                                 ),
                                 const SizedBox(
                                     height: Dimensions.paddingSizeSmall),
@@ -788,6 +782,23 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _openAddressPicker(LocationProvider locationProvider) {
+    FocusScope.of(context).unfocus();
+    MapLocationHelper.openPicker(
+      context,
+      lat: locationProvider.position.latitude,
+      lng: locationProvider.position.longitude,
+      existingAddress: locationProvider.locationController.text,
+      autoFillIfEmpty: true,
+      onPicked: (picked) {
+        locationProvider.setPickedAddress(
+            picked.formattedAddress, picked.lat, picked.lng);
+        if (picked.city != null) _cityController.text = picked.city!;
+        if (picked.pincode != null) _zipCodeController.text = picked.pincode!;
+      },
     );
   }
 

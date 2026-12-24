@@ -22,6 +22,8 @@ import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_snakbar.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/cart/cart_screen.dart';
@@ -84,18 +86,20 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
+          Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      decoration: appCardDecoration(context),
       child: Column(
         children: [
-          const SizedBox(height: Dimensions.paddingSizeLarge),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               ClipRRect(
                 borderRadius:
-                    BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                    BorderRadius.circular(Dimensions.radiusSmall),
                 child: FadeInImage.assetNetwork(
                   placeholder: Images.placeholder,
                   fit: BoxFit.scaleDown,
@@ -400,15 +404,18 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                       padding: EdgeInsets.symmetric(vertical: 12),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: Colors.blue,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.primarySoft(context),
+                        border: Border.all(
+                            color: Theme.of(context).primaryColor),
+                        borderRadius:
+                            BorderRadius.circular(Dimensions.radiusDefault),
                       ),
                       child: Center(
                         child: Text(
                           "Download Invoice",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: Theme.of(context).primaryColor,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -426,13 +433,14 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                     _reorder();
                   },
                   child: _isLoading
-                      ? Center(child: CircularProgressIndicator())
+                      ? const Center(child: CircularProgressIndicator())
                       : Container(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Colors.blue,
-                            borderRadius: BorderRadius.circular(8),
+                            color: Theme.of(context).primaryColor,
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusDefault),
                           ),
                           child: Text(
                             "Re Order",
@@ -607,7 +615,7 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                       height: 38,
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(
-                              Dimensions.fontSizeExtraSmall),
+                              Dimensions.radiusDefault),
                           color: Theme.of(context).primaryColor),
                       alignment: Alignment.center,
                       child: Center(
@@ -633,7 +641,7 @@ class _OrderDetailsWidgetState extends State<OrderDetailsWidget> {
                   );
                 })
               : const SizedBox(),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
         ],
       ),
     );

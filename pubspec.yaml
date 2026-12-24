@@ -3,7 +3,7 @@ description: A new Flutter setup application for starting a project.
 
 publish_to: 'none'
 
-version: 1.0.2+8
+version: 1.0.3+18
 
 environment:
   sdk: '>=2.12.0 <4.0.0'
@@ -68,6 +68,7 @@ dependencies:
   map_location_picker: ^2.0.0+2
   sms_autofill: ^2.4.1
   flutter_xlider: ^3.5.0
+  in_app_update: ^4.2.3
 
 
 
@@ -83,13 +84,16 @@ flutter:
   assets:
     - assets/images/
     - assets/language/
+    - assets/sounds/business_ringer_lucky.mp3
 
   fonts:
     - family: Ubuntu
       fonts:
+        - asset: assets/fonts/ubuntu/Ubuntu-Light.ttf
+          weight: 300
         - asset: assets/fonts/ubuntu/Ubuntu-Regular.ttf
           weight: 400
         - asset: assets/fonts/ubuntu/Ubuntu-Medium.ttf
           weight: 500
         - asset: assets/fonts/ubuntu/Ubuntu-Bold.ttf
-          weight: 600
+          weight: 700

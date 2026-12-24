@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/model/response/MyTeamModel.dart';
+import '../../utill/app_colors.dart';
+import '../../utill/custom_themes.dart';
+import '../../utill/dimensions.dart';
+import '../basewidget/app_card.dart';
+import '../basewidget/app_state_views.dart';
 import '../basewidget/custom_app_bar.dart';
 
 class TeamDetails extends StatefulWidget {
@@ -17,6 +22,7 @@ class _TeamDetailsState extends State<TeamDetails> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       appBar: PreferredSize(
           preferredSize: Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -25,116 +31,119 @@ class _TeamDetailsState extends State<TeamDetails> {
             // level: true,
             // levelText: widget.LevalName,
           )),
-      body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: widget.model?.userData.length == null ||
-                  widget.model?.userData.length == "" ||
-                  widget.model?.userData.length == 0
-              ? const Center(
-                  child: Text(
-                    "No Data Found",
-                    style: TextStyle(fontSize: 14),
-                  ),
-                )
-              : ListView.builder(
-                  itemCount: widget.model?.userData.length ?? 0,
-                  shrinkWrap: true,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemBuilder: (c, i) {
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+      body: widget.model?.userData.length == null ||
+              widget.model?.userData.length == "" ||
+              widget.model?.userData.length == 0
+          ? const AppEmptyView(
+              icon: Icons.groups_outlined,
+              title: "No Data Found",
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              itemCount: widget.model?.userData.length ?? 0,
+              shrinkWrap: true,
+              physics: const AlwaysScrollableScrollPhysics(),
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: Dimensions.paddingSizeSmall),
+              itemBuilder: (c, i) {
+                final bool isActive = widget.model?.userData[i].status == 0;
+                final Color statusColor =
+                    isActive ? AppColors.success : AppColors.error;
+                return AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft(context),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.person_rounded,
+                              color: Theme.of(context).primaryColor,
+                            ),
+                          ),
+                          const SizedBox(width: Dimensions.paddingSizeSmall),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  Icons.person,
-                                  color: Theme.of(context).primaryColor,
-                                ),
-                                const SizedBox(width: 8),
                                 Text(
-                                  "${widget.model!.userData[i].firstName}",
-                                  style: TextStyle(
-                                    color: Theme.of(context).primaryColor,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
+                                  "${widget.model!.userData[i].firstName} ${widget.model?.userData[i].lastName}",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.titleMedium.copyWith(
+                                      color: AppColors.textPrimary(context)),
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(height: 2),
                                 Text(
-                                  "${widget.model?.userData[i].lastName}",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Theme.of(context).primaryColor,
-                                  ),
+                                  '${widget.model?.userData[i].phone}',
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                      color: AppColors.textSecondary(context)),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Registration Date'),
-                                Text(
-                                    '${DateFormat('dd/MM/yyyy').format(DateTime.parse(widget.model?.userData[i].registeredDate ?? ''))}'),
-                                // Text(
-                                //     '${widget.model?.userData[i].registeredDate}')
-                              ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: .12),
+                              borderRadius:
+                                  BorderRadius.circular(Dimensions.radiusPill),
                             ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${widget.model?.userData[i].phone}',
-                                      style:
-                                          const TextStyle(color: Colors.black),
-                                    ),
-                                  ],
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Daily Bonus',
-                                      style: TextStyle(color: Colors.black),
-                                    ),
-                                    widget.model?.userData[i].status == 0
-                                        ? Text(
-                                            "Active",
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              color: widget.model?.userData[i]
-                                                          .status ==
-                                                      0
-                                                  ? Colors.green
-                                                  : Colors.red,
-                                            ),
-                                          )
-                                        : Text(
-                                            "InActive",
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              color: widget.model?.userData[i]
-                                                          .status ==
-                                                      0
-                                                  ? Colors.green
-                                                  : Colors.red,
-                                            ),
-                                          )
-                                  ],
-                                ),
-                              ],
+                            child: Text(
+                              isActive ? "Active" : "InActive",
+                              style: AppTextStyles.labelMedium
+                                  .copyWith(color: statusColor),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    );
-                  })),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      Divider(height: 1, color: AppColors.outline(context)),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Registration Date',
+                            style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary(context)),
+                          ),
+                          Text(
+                            '${DateFormat('dd/MM/yyyy').format(DateTime.parse(widget.model?.userData[i].registeredDate ?? ''))}',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary(context)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Daily Bonus',
+                            style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary(context)),
+                          ),
+                          Text(
+                            isActive ? "Active" : "InActive",
+                            style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: statusColor),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              }),
     );
   }
 }

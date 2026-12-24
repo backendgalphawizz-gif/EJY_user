@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/order_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:provider/provider.dart';
 
@@ -20,26 +21,32 @@ class CustomCheckBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<OrderProvider>(
       builder: (context, order, child) {
-        return InkWell(
-          onTap: () => order.setPaymentMethod(index),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
+        final bool selected = order.paymentMethodIndex == index;
+        final Color primary = Theme.of(context).primaryColor;
+        return Padding(
+          padding: const EdgeInsets.all(6.0),
+          child: InkWell(
+            onTap: () => order.setPaymentMethod(index),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
               width: fullWidth ? double.infinity : null,
               padding: const EdgeInsets.symmetric(
                   horizontal: Dimensions.paddingSizeSmall,
                   vertical: Dimensions.paddingSizeExtraSmall),
               decoration: BoxDecoration(
-                color: order.paymentMethodIndex == index? Theme.of(context).primaryColor.withOpacity(.5) : Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                boxShadow: [BoxShadow(color: order.paymentMethodIndex == index?
-                Theme.of(context).hintColor.withOpacity(.2):Theme.of(context).hintColor.withOpacity(.1), spreadRadius: 1, blurRadius: 1, offset: const Offset(0,1))]
+                color: selected ? AppColors.primarySoft(context) : AppColors.surface(context),
+                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                border: Border.all(
+                  color: selected ? primary : AppColors.outline(context),
+                  width: selected ? 1.4 : 1,
+                ),
               ),
               child: Row(children: [
                 Checkbox(
                   shape: const CircleBorder(),
-                  value: order.paymentMethodIndex == index,
-                  activeColor: Theme.of(context).primaryColor,
+                  value: selected,
+                  activeColor: primary,
                   onChanged: (bool? isChecked) => order.setPaymentMethod(index),
                 ),
                 if (fullWidth)

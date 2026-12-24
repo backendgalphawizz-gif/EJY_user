@@ -11,6 +11,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/cart_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_details_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/seller_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -55,11 +56,12 @@ class CartBottomSheetState extends State<CartBottomSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
-            color: Theme.of(context).highlightColor,
+            color: AppColors.surface(context),
             borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(20), topLeft: Radius.circular(20)),
+                topRight: Radius.circular(Dimensions.radiusExtraLarge),
+                topLeft: Radius.circular(Dimensions.radiusExtraLarge)),
           ),
           child: Consumer<ProductDetailsProvider>(
             builder: (ctx, details, child) {
@@ -150,20 +152,14 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                         child: InkWell(
                           onTap: () => Navigator.pop(context),
                           child: Container(
-                            width: 25,
-                            height: 25,
+                            width: 32,
+                            height: 32,
                             decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Theme.of(context).highlightColor,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Theme.of(context).hintColor,
-                                    spreadRadius: 1,
-                                    blurRadius: 5,
-                                  )
-                                ]),
-                            child: const Icon(Icons.clear,
-                                size: Dimensions.iconSizeSmall),
+                                color: AppColors.surfaceVariant(context)),
+                            child: Icon(Icons.close_rounded,
+                                size: Dimensions.iconSizeSmall,
+                                color: AppColors.textSecondary(context)),
                           ),
                         )),
 
@@ -178,15 +174,15 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                 width: 100,
                                 height: 100,
                                 decoration: BoxDecoration(
-                                    color: ColorResources.getImageBg(context),
-                                    borderRadius: BorderRadius.circular(5),
+                                    color: AppColors.surfaceVariant(context),
+                                    borderRadius: BorderRadius.circular(
+                                        Dimensions.radiusDefault),
                                     border: Border.all(
-                                        width: .5,
-                                        color: Theme.of(context)
-                                            .primaryColor
-                                            .withOpacity(.20))),
+                                        width: 1,
+                                        color: AppColors.outline(context))),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(5),
+                                  borderRadius: BorderRadius.circular(
+                                      Dimensions.radiusDefault),
                                   child: FadeInImage.assetNetwork(
                                     placeholder: Images.placeholder,
                                     image: (widget.product!.colors != null &&
@@ -205,17 +201,18 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(widget.product!.name ?? '',
-                                          style: titilliumRegular.copyWith(
-                                              fontSize:
-                                                  Dimensions.fontSizeLarge),
+                                          style: AppTextStyles.titleMedium
+                                              .copyWith(
+                                                  color: AppColors.textPrimary(
+                                                      context)),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis),
                                       const SizedBox(
                                           height: Dimensions.paddingSizeSmall),
                                       Row(
                                         children: [
-                                          const Icon(Icons.star,
-                                              color: Colors.orange),
+                                          const Icon(Icons.star_rounded,
+                                              color: AppColors.accentOrange),
                                           Text(
                                               double.parse(ratting)
                                                   .toStringAsFixed(1),
@@ -254,10 +251,12 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: Theme.of(context).primaryColor,
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(
+                                          Dimensions.radiusPill),
                                     ),
                                     child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8.0, vertical: 6.0),
                                       child: Text(
                                         PriceConverter.percentageCalculation(
                                             context,
@@ -265,7 +264,7 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                             widget.product!.discount,
                                             widget.product!.discountType),
                                         style: titilliumRegular.copyWith(
-                                            color: Theme.of(context).cardColor,
+                                            color: Colors.white,
                                             fontSize:
                                                 Dimensions.fontSizeDefault),
                                       ),
@@ -279,7 +278,7 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                     PriceConverter.convertPrice(
                                         context, widget.product!.unitPrice),
                                     style: titilliumRegular.copyWith(
-                                        color: ColorResources.getRed(context),
+                                        color: AppColors.textMuted(context),
                                         decoration: TextDecoration.lineThrough),
                                   )
                                 : const SizedBox(),
@@ -290,7 +289,7 @@ class CartBottomSheetState extends State<CartBottomSheet> {
                                   context, widget.product!.unitPrice,
                                   discountType: widget.product!.discountType,
                                   discount: widget.product!.discount),
-                              style: titilliumRegular.copyWith(
+                              style: titilliumBold.copyWith(
                                   color: ColorResources.getPrimary(context),
                                   fontSize: Dimensions.fontSizeExtraLarge),
                             ),
@@ -831,9 +830,11 @@ class QuantityButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border:
-                Border.all(width: 1, color: Theme.of(context).primaryColor)),
+            color: AppColors.primarySoft(context),
+            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+            border: Border.all(
+                width: 1,
+                color: Theme.of(context).primaryColor.withValues(alpha: .4))),
         child: Icon(
           isIncrement ? Icons.add : Icons.remove,
           color: isIncrement

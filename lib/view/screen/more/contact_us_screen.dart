@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,6 +34,7 @@ class ContactUsScreen extends StatelessWidget {
     final whatsapp = _clean(details?.whatsapp);
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(title: title ?? getTranslated('contact_us', context)),
@@ -44,9 +47,8 @@ class ContactUsScreen extends StatelessWidget {
                   if (companyName != null) ...[
                     Text(
                       companyName,
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeExtraLarge,
-                        color: ColorResources.getTextTitle(context),
+                      style: AppTextStyles.headlineMedium.copyWith(
+                        color: AppColors.textPrimary(context),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -92,14 +94,12 @@ class ContactUsScreen extends StatelessWidget {
                       email == null &&
                       address == null &&
                       whatsapp == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 48),
-                      child: Text(
-                        'Contact details are not available.',
-                        style: robotoRegular.copyWith(
-                          color: Theme.of(context).hintColor,
-                        ),
-                        textAlign: TextAlign.center,
+                    const Padding(
+                      padding: EdgeInsets.only(top: 48),
+                      child: AppEmptyView(
+                        compact: true,
+                        icon: Icons.support_agent_rounded,
+                        message: 'Contact details are not available.',
                       ),
                     ),
                 ],
@@ -171,8 +171,8 @@ class _ContactTile extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.primarySoft(context),
+              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
             child: Icon(icon, color: primary),
           ),
@@ -183,9 +183,8 @@ class _ContactTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).hintColor,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textSecondary(context),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -195,14 +194,14 @@ class _ContactTile extends StatelessWidget {
                     fontSize: Dimensions.fontSizeDefault,
                     color: onTap != null
                         ? primary
-                        : ColorResources.getTextTitle(context),
+                        : AppColors.textPrimary(context),
                   ),
                 ),
               ],
             ),
           ),
           if (onTap != null)
-            Icon(Icons.arrow_forward_ios, size: 16, color: primary),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textMuted(context)),
         ],
       ),
     );
@@ -210,13 +209,14 @@ class _ContactTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
       child: Material(
-        color: Theme.of(context).cardColor,
-        elevation: 1,
-        shadowColor: Colors.black12,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+        color: AppColors.surface(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          side: BorderSide(color: AppColors.outline(context)),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
           child: content,
         ),
       ),

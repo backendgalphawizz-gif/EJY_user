@@ -58,24 +58,17 @@ class ServiceBookingPriceSummary {
     final taxValue = _parseNum(tax);
     if (taxValue <= 0) return 0;
 
-    final excluded = isTaxExcluded(taxModel);
     final percent = isPercentTax(taxType);
 
-    if (excluded) {
-      if (percent) {
-        return PriceConverter.calculation(
-          basePrice,
-          taxValue,
-          'percent',
-          1,
-        );
-      }
-      return taxValue;
-    }
-
-    // Tax included in price — show extracted/flat tax for summary line.
+    // Same % of discounted price for both include & exclude.
+    // Include only changes whether tax is added to total (see compute).
     if (percent) {
-      return basePrice * taxValue / (100 + taxValue);
+      return PriceConverter.calculation(
+        basePrice,
+        taxValue,
+        'percent',
+        1,
+      );
     }
     return taxValue;
   }

@@ -7,7 +7,9 @@ import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/custom_app_bar.dart';
-import 'package:flutter_sixvalley_ecommerce/view/basewidget/no_internet_screen.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_state_views.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/not_loggedin_widget.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/show_custom_modal_dialog.dart';
 import 'package:flutter_sixvalley_ecommerce/view/screen/address/add_new_address_screen.dart';
@@ -27,6 +29,7 @@ class AddressListScreen extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       floatingActionButton: isGuestMode
           ? null
           : FloatingActionButton(
@@ -34,7 +37,7 @@ class AddressListScreen extends StatelessWidget {
                   builder: (BuildContext context) =>
                       const AddNewAddressScreen(isBilling: false))),
               backgroundColor: ColorResources.getPrimary(context),
-              child: Icon(Icons.add, color: Theme.of(context).highlightColor),
+              child: const Icon(Icons.add_rounded, color: Colors.white),
             ),
       body: Column(
         children: [
@@ -56,10 +59,16 @@ class AddressListScreen extends StatelessWidget {
                               },
                               backgroundColor: Theme.of(context).highlightColor,
                               child: ListView.builder(
-                                padding: const EdgeInsets.all(0),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: Dimensions.paddingSizeSmall),
                                 itemCount:
                                     profileProvider.shippingAddressList.length,
-                                itemBuilder: (context, index) => Card(
+                                itemBuilder: (context, index) => Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: Dimensions.paddingSizeDefault,
+                                      vertical: Dimensions.paddingSizeExtraSmall),
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: appCardDecoration(context),
                                   child: Stack(
                                     children: [
                                       ListTile(
@@ -77,8 +86,10 @@ class AddressListScreen extends StatelessWidget {
                                           ],
                                         ),
                                         trailing: IconButton(
-                                          icon: const Icon(Icons.delete_forever,
-                                              color: Colors.red),
+                                          icon: Icon(Icons.delete_outline_rounded,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .error),
                                           onPressed: () {
                                             showCustomModalDialog(
                                               context,
@@ -157,9 +168,8 @@ class AddressListScreen extends StatelessWidget {
                                                         'billing_address',
                                                         context)!,
                                                 style: robotoRegular.copyWith(
-                                                    fontSize: 8,
-                                                    color: Theme.of(context)
-                                                        .cardColor),
+                                                    fontSize: 9,
+                                                    color: Colors.white),
                                               ),
                                             ),
                                           ),
@@ -172,7 +182,8 @@ class AddressListScreen extends StatelessWidget {
                             ),
                           )
                         : const Expanded(
-                            child: NoInternetOrDataScreen(isNoInternet: false));
+                            child: AppEmptyView(
+                                icon: Icons.location_off_outlined));
                   },
                 ),
         ],

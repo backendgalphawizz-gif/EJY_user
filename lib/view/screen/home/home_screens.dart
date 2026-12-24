@@ -22,6 +22,7 @@ import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/theme_provider.dart';
 // import 'package:flutter_sixvalley_ecommerce/provider/top_restaurants_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/top_seller_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
@@ -360,15 +361,19 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           ),
                         ],
                       ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(Dimensions.radiusLarge),
+                        ),
+                      ),
                       bottom: PreferredSize(
-                        preferredSize: const Size.fromHeight(58),
-                        child: Container(
-                          color: ColorResources.getHomeBg(context),
+                        preferredSize: const Size.fromHeight(62),
+                        child: Padding(
                           padding: const EdgeInsets.fromLTRB(
                             Dimensions.homePagePadding,
-                            8,
+                            4,
                             Dimensions.homePagePadding,
-                            10,
+                            14,
                           ),
                           child: _buildLocationField(context),
                         ),
@@ -507,8 +512,8 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(
                             Dimensions.homePagePadding,
-                            12,
-                            Dimensions.paddingSizeDefault,
+                            16,
+                            Dimensions.homePagePadding,
                             0),
                         child: Column(
                           children: [
@@ -970,6 +975,14 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _refreshForNewLocation() async {
+    Provider.of<ProductProvider>(Get.context!, listen: false)
+        .clearServiceListCache();
+    await Provider.of<CategoryProvider>(Get.context!, listen: false)
+        .getServiceCategoryList(true);
+    if (mounted) setState(() {});
+  }
+
   void _openLocationPicker(BuildContext context) {
     MapLocationHelper.openPicker(
       context,
@@ -990,53 +1003,56 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
         Provider.of<ProfileProvider>(Get.context!, listen: false)
             .setSelectCity(city ?? '');
         _persistSelectedLocation();
+        _refreshForNewLocation();
       },
     );
   }
 
   Widget _buildLocationField(BuildContext context) {
-    return InkWell(
-      onTap: () => _openLocationPicker(context),
-      child: Container(
-        height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.location_on_outlined,
-              color: Theme.of(context).primaryColor,
-              size: 22,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                address?.isNotEmpty == true
-                    ? address!
-                    : 'Select your location',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: titilliumRegular.copyWith(
-                  fontSize: 14,
-                  color: ColorResources.black,
+    final hasAddress = address?.isNotEmpty == true;
+    return Material(
+      color: AppColors.surface(context),
+      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        onTap: () => _openLocationPicker(context),
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft(context),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.location_on_rounded,
+                  color: Theme.of(context).primaryColor,
+                  size: 17,
                 ),
               ),
-            ),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: Theme.of(context).hintColor,
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  hasAddress ? address! : 'Select your location',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: hasAddress
+                        ? AppColors.textPrimary(context)
+                        : AppColors.textMuted(context),
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: AppColors.textMuted(context),
+              ),
+            ],
+          ),
         ),
       ),
     );

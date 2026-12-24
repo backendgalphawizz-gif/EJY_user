@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dart';
-import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/view/basewidget/button/custom_button.dart';
@@ -15,37 +15,45 @@ class MyDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color accent = isFailed ? AppColors.error : AppColors.success;
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusLarge)),
       child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Stack(clipBehavior: Clip.none, children: [
-
-          Positioned(
-            left: 0, right: 0, top: -55,
-            child: Container(
-              height: 80,
-              width: 80,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: isFailed ? ColorResources.getRed(context) : Theme.of(context).primaryColor, shape: BoxShape.circle),
-              child: Transform.rotate(angle: rotateAngle, child: Icon(icon, size: 40, color: Colors.white)),
+        padding: const EdgeInsets.fromLTRB(
+          Dimensions.paddingSizeLarge,
+          Dimensions.paddingSizeExtraLarge,
+          Dimensions.paddingSizeLarge,
+          Dimensions.paddingSizeLarge,
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            height: 72,
+            width: 72,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Transform.rotate(
+              angle: rotateAngle,
+              child: Icon(icon, size: 36, color: accent),
             ),
           ),
-
-          Padding(
-            padding: const EdgeInsets.only(top: 40),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(title!, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              Text(description!, textAlign: TextAlign.center, style: titilliumRegular),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                child: CustomButton(buttonText: getTranslated('ok', context), onTap: () => Navigator.pop(context)),
-              ),
-            ]),
+          const SizedBox(height: Dimensions.paddingSizeDefault),
+          Text(
+            title!,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.titleLarge.copyWith(color: AppColors.textPrimary(context)),
           ),
-
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(
+            description!,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary(context)),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+          CustomButton(buttonText: getTranslated('ok', context), onTap: () => Navigator.pop(context)),
         ]),
       ),
     );

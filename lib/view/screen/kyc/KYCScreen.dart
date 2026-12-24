@@ -785,8 +785,13 @@ class _KYCScreenState extends State<KYCScreen> {
         register.bank_name = bankName.text;
         register.type = "user";
         await Provider.of<ProfileProvider>(context, listen: false)
-            .updateKYC(register, _panimagef, _aadharimagef, _aadharimageb,
-                _accountimageb, "")
+            .updateKYC(
+                register,
+                _panimagef,
+                _aadharimagef,
+                _aadharimageb,
+                _accountimageb,
+                Provider.of<AuthProvider>(context, listen: false).getUserToken())
             .then((value) {
           Fluttertoast.showToast(msg: "$value");
 

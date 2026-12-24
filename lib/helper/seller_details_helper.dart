@@ -165,6 +165,7 @@ class SellerDetailsHelper {
     BuildContext context, {
     int? sellerId,
     ResolvedSellerInfo? seed,
+    bool force = false,
   }) async {
     var info = seed ?? const ResolvedSellerInfo();
     if (sellerId == null) return info;
@@ -178,7 +179,7 @@ class SellerDetailsHelper {
     final needsApi = clean(info.phone) == null ||
         clean(info.address) == null ||
         info.name == 'Seller';
-    if (!needsApi) return info;
+    if (!needsApi && !force) return info;
 
     await Provider.of<SellerProvider>(context, listen: false)
         .initSeller(sellerId.toString(), context);

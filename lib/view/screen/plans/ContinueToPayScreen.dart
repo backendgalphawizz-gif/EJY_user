@@ -12,12 +12,15 @@ import '../../../helper/price_converter.dart';
 import '../../../localization/language_constrants.dart';
 import '../../../provider/auth_provider.dart';
 import '../../../provider/plan_provider.dart';
-import '../../../provider/theme_provider.dart';
 import '../../../provider/wallet_transaction_provider.dart';
+import '../../../utill/app_colors.dart';
 import '../../../utill/app_constants.dart';
+import '../../../utill/custom_themes.dart';
 import '../../../utill/dimensions.dart';
 import '../../../utill/images.dart';
+import '../../basewidget/app_card.dart';
 import '../../basewidget/custom_app_bar.dart';
+import '../../basewidget/textfield/custom_textfield.dart';
 import '../dashboard/dashboard_screen.dart';
 
 class ContinueToPayScreen extends StatefulWidget {
@@ -74,11 +77,10 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    bool darkMode =
-        Provider.of<ThemeProvider>(context, listen: false).darkTheme;
     Provider.of<WalletTransactionProvider>(context, listen: false)
         .getTransactionList(context, 1);
     return Scaffold(
+      backgroundColor: AppColors.background(context),
       appBar: PreferredSize(
           preferredSize: const Size.fromHeight(80.0),
           child: CustomAppBar(
@@ -102,21 +104,21 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                         children: [
                           Container(
                             height: MediaQuery.of(context).size.width / 2.85,
-                            width: MediaQuery.of(context).size.width / 2.28,
+                            width: MediaQuery.of(context).size.width - 32,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: Dimensions.paddingSizeSmall),
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeSmall),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Theme.of(context).primaryColor,
+                                  AppColors.brandPrimaryDark,
+                                ],
+                              ),
                               borderRadius: BorderRadius.circular(
-                                  Dimensions.paddingSizeSmall),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.grey[darkMode ? 900 : 200]!,
-                                    spreadRadius: 0.5,
-                                    blurRadius: 0.3)
-                              ],
+                                  Dimensions.radiusLarge),
+                              boxShadow: AppColors.cardShadow(context),
                             ),
                             child: Center(
                               child: Row(
@@ -142,7 +144,7 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                                               fontWeight: FontWeight.w400,
                                               color: Colors.white,
                                               fontSize:
-                                                  Dimensions.fontSizeSmall)),
+                                                  Dimensions.fontSizeDefault)),
                                       const SizedBox(
                                         height: Dimensions.paddingSizeSmall,
                                       ),
@@ -163,7 +165,7 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                                               fontWeight: FontWeight.w700,
                                               color: Colors.white,
                                               fontSize:
-                                                  Dimensions.fontSizeDefault)),
+                                                  Dimensions.fontSizeOverLarge)),
                                     ],
                                   ),
                                   const SizedBox(
@@ -181,7 +183,10 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                       SizedBox(
                         height: 20,
                       ),
-                      ElevatedButton(
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
                         onPressed: () {
                           int _randomNumber = 0;
 
@@ -222,18 +227,27 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                           // }
                         },
                         child: Text('Purchase plan'),
-                      ),
+                      )),
                     ],
                   );
                 }),
                 SizedBox(
                   height: Dimensions.paddingSizeDefault,
                 ),
-                Image.asset('assets/images/qr.jpeg'),
+                Container(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  decoration: appCardDecoration(context),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                    child: Image.asset('assets/images/qr.jpeg'),
+                  ),
+                ),
                 SizedBox(height: 16.0),
                 Text(
                   'Upload screeenshot of payment , enter amount and transaction id',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.titleSmall
+                      .copyWith(color: AppColors.textPrimary(context)),
                 ),
                 SizedBox(height: 16.0),
                 GestureDetector(
@@ -242,25 +256,42 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                       ? Container(
                           height: 150,
                           width: 150,
-                          color: Colors.grey[300],
-                          child:
-                              Icon(Icons.camera_alt, color: Colors.grey[700]),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceVariant(context),
+                            borderRadius:
+                                BorderRadius.circular(Dimensions.radiusLarge),
+                            border: Border.all(color: AppColors.outline(context)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_a_photo_outlined,
+                                  size: 32,
+                                  color: AppColors.textSecondary(context)),
+                              const SizedBox(height: 6),
+                              Text('Upload',
+                                  style: AppTextStyles.labelMedium.copyWith(
+                                      color: AppColors.textSecondary(context))),
+                            ],
+                          ),
                         )
-                      : Image.file(
-                          _image!,
-                          height: 150,
-                          width: 150,
-                          fit: BoxFit.cover,
+                      : ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(Dimensions.radiusLarge),
+                          child: Image.file(
+                            _image!,
+                            height: 150,
+                            width: 150,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                 ),
                 SizedBox(height: 16.0),
                 TextFormField(
                   controller: _transactionIdController,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    labelText: 'Transaction ID',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: appInputDecoration(context,
+                          prefixIcon: const Icon(Icons.tag_rounded))
+                      .copyWith(labelText: 'Transaction ID'),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a transaction ID';
@@ -272,11 +303,9 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                 TextFormField(
                   keyboardType: TextInputType.number,
                   controller: _amountController,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    labelText: 'Enter Amount',
-                    border: OutlineInputBorder(),
-                  ),
+                  decoration: appInputDecoration(context,
+                          prefixIcon: const Icon(Icons.currency_rupee_rounded))
+                      .copyWith(labelText: 'Enter Amount'),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter a amount';
@@ -285,7 +314,10 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                   },
                 ),
                 SizedBox(height: 16.0),
-                ElevatedButton(
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
                       // Process the data
@@ -300,7 +332,7 @@ class _ContinueToPayScreenState extends State<ContinueToPayScreen> {
                     }
                   },
                   child: Text('Upload'),
-                ),
+                )),
               ],
             ),
           ),

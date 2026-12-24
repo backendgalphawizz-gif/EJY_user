@@ -65,3 +65,74 @@ const robotoBoldwhite = TextStyle(
     fontSize: Dimensions.fontSizeDefault,
     fontWeight: FontWeight.w700,
     color: Colors.white);
+
+/// Semantic type scale used by the refreshed design system.
+class AppTextStyles {
+  AppTextStyles._();
+
+  static const TextStyle headlineLarge = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+  );
+  static const TextStyle headlineMedium = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+  static const TextStyle titleLarge = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+  );
+  static const TextStyle titleMedium = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+  );
+  static const TextStyle titleSmall = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.35,
+  );
+  static const TextStyle bodyLarge = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 15,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+  );
+  static const TextStyle bodyMedium = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.4,
+  );
+  static const TextStyle bodySmall = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 1.35,
+  );
+  static const TextStyle labelLarge = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.2,
+  );
+  static const TextStyle labelMedium = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+  );
+  static const TextStyle caption = TextStyle(
+    fontFamily: 'Ubuntu',
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    height: 1.3,
+  );
+}

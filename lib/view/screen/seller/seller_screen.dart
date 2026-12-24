@@ -6,7 +6,9 @@ import 'package:flutter_sixvalley_ecommerce/localization/language_constrants.dar
 import 'package:flutter_sixvalley_ecommerce/provider/auth_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/product_provider.dart';
 import 'package:flutter_sixvalley_ecommerce/provider/splash_provider.dart';
+import 'package:flutter_sixvalley_ecommerce/utill/app_colors.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/color_resources.dart';
+import 'package:flutter_sixvalley_ecommerce/view/basewidget/app_card.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/custom_themes.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/dimensions.dart';
 import 'package:flutter_sixvalley_ecommerce/utill/images.dart';
@@ -53,7 +55,7 @@ class _SellerScreenState extends State<SellerScreen> {
         : "0";
 
     return Scaffold(
-      backgroundColor: ColorResources.getIconBg(context),
+      backgroundColor: AppColors.background(context),
       body: Column(
         children: [
           CustomAppBar(
@@ -68,9 +70,9 @@ class _SellerScreenState extends State<SellerScreen> {
               children: [
                 // Banner
                 Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
                     child: FadeInImage.assetNetwork(
                       placeholder: Images.placeholder,
                       height: 120,
@@ -86,13 +88,15 @@ class _SellerScreenState extends State<SellerScreen> {
                 ),
 
                 Container(
-                  color: Theme.of(context).highlightColor,
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: Dimensions.paddingSizeDefault),
+                  decoration: appCardDecoration(context),
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: Column(children: [
                     // Seller Info
                     Row(children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                         child: FadeInImage.assetNetwork(
                           placeholder: Images.placeholder,
                           height: 80,

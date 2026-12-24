@@ -254,10 +254,6 @@ class SignInWithOTPWidgetState extends State<SignInWithOTPWidget> {
       children: [
         AuthPhoneBadge(phone: phone),
         const SizedBox(height: 20),
-        if (_currentServerOtp != null && _currentServerOtp!.length == 4) ...[
-          AuthOtpDisplayBox(otp: _currentServerOtp!),
-          const SizedBox(height: 18),
-        ],
         Text(
           'Enter OTP',
           style: titilliumSemiBold.copyWith(
@@ -271,7 +267,7 @@ class SignInWithOTPWidgetState extends State<SignInWithOTPWidget> {
           Text(
             _otpErrorText!,
             textAlign: TextAlign.center,
-            style: titilliumRegular.copyWith(color: Colors.red),
+            style: titilliumRegular.copyWith(color: Theme.of(context).colorScheme.error),
           ),
         ],
         Center(child: _buildOtpTimerRow(context)),
@@ -327,18 +323,7 @@ class SignInWithOTPWidgetState extends State<SignInWithOTPWidget> {
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         animationType: AnimationType.fade,
         textStyle: titilliumSemiBold.copyWith(fontSize: 20),
-        pinTheme: PinTheme(
-          shape: PinCodeFieldShape.box,
-          fieldHeight: 52,
-          fieldWidth: 48,
-          borderRadius: BorderRadius.circular(12),
-          selectedColor: Theme.of(context).primaryColor,
-          selectedFillColor: Colors.white,
-          inactiveFillColor: ColorResources.getGrey(context),
-          inactiveColor: Colors.grey.shade300,
-          activeColor: Theme.of(context).primaryColor,
-          activeFillColor: Colors.white,
-        ),
+        pinTheme: AuthFormStyles.pinTheme(context),
         animationDuration: const Duration(milliseconds: 300),
         backgroundColor: Colors.transparent,
         enableActiveFill: true,
